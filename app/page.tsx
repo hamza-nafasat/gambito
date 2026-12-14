@@ -732,7 +732,6 @@ export default function Home() {
                   onBack={handleBack}
                   onForward={handleForward}
                   onUndo={handleUndo}
-                  onNewGame={reset}
                   onFlip={flipBoard}
                 />
                 <ReviewPanel
@@ -746,6 +745,13 @@ export default function Home() {
                   onRun={runReview}
                   onJump={jumpTo}
                 />
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="focus-visible:ring-primary/70 min-h-11 w-full rounded-full bg-white/5 px-5 text-sm font-semibold ring-1 ring-white/10 ring-inset transition duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
+                >
+                  Reset
+                </button>
               </div>
             ) : (
               <div className="flex min-h-0 flex-1 flex-col gap-5">

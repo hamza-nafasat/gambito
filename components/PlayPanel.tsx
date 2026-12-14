@@ -2,13 +2,7 @@ import MoveList from "./MoveList";
 import HintButton from "./HintButton";
 import IconButton from "./IconButton";
 import Toast from "./Toast";
-import {
-  BackIcon,
-  FlipIcon,
-  ForwardIcon,
-  NewGameIcon,
-  UndoIcon,
-} from "./Icons";
+import { BackIcon, FlipIcon, ForwardIcon, UndoIcon } from "./Icons";
 import Suggestions from "./Suggestions";
 import type { Quality, Suggestion } from "@/lib/review";
 
@@ -27,7 +21,6 @@ type Props = {
   onBack: () => void;
   onForward: () => void;
   onUndo: () => void;
-  onNewGame: () => void;
   onFlip: () => void;
 };
 
@@ -57,9 +50,6 @@ export default function PlayPanel(props: Props) {
             </IconButton>
             <IconButton label="Flip board" onClick={props.onFlip}>
               <FlipIcon />
-            </IconButton>
-            <IconButton label="New game" onClick={props.onNewGame}>
-              <NewGameIcon />
             </IconButton>
           </div>
           <HintButton thinking={props.thinking} onClick={props.onHint} />
