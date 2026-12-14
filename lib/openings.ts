@@ -21,7 +21,7 @@ export function variationsOf(family: string) {
 }
 
 // Family lines that still agree with the game and have a move left to play.
-function liveLines(family: string, history: string[]) {
+export function liveLines(family: string, history: string[]) {
   return variationsOf(family).filter(
     (opening) =>
       opening.moves.length > history.length &&

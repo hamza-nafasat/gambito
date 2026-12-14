@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Chess } from "chess.js";
 import Board from "@/components/Board";
 import SidePanel from "@/components/SidePanel";
+import type { Mode } from "@/components/ModeSwitch";
 import { getBestMove, type Difficulty } from "@/lib/stockfish";
 import {
   commonFamilyMove,
@@ -12,6 +13,8 @@ import {
   randomFamilyMove,
 } from "@/lib/openings";
 import { getTrap, trapMessage } from "@/lib/traps";
+import { expectedMoves, lineComplete, lineLength } from "@/lib/learn";
+import { bestReply, describeStats } from "@/lib/explorer";
 import { bookMoveAt, playUciMove, uciSquares } from "@/lib/helpers";
 
 type Color = "white" | "black";
@@ -52,6 +55,7 @@ function messageFor(choice: Choice, history: string[], playerColor: Color) {
 export default function Home() {
   const [game] = useState(() => new Chess());
   const [fen, setFen] = useState(game.fen());
+  const [mode, setMode] = useState<Mode>("play");
   const [playerColor, setPlayerColor] = useState<Color>("white");
   const [orientation, setOrientation] = useState<Color>("white");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
@@ -63,13 +67,16 @@ export default function Home() {
   const [hintTrapId, setHintTrapId] = useState("");
   const [hint, setHint] = useState<Hint | null>(null);
   const [message, setMessage] = useState("");
+  const [stats, setStats] = useState("");
   const [thinking, setThinking] = useState(false);
 
   const playerTurn = game.turn() === playerColor[0];
+  // Traps belong to Play mode only.
+  const trapId = mode === "play" ? coachTrapId : "";
   const coachChoice = {
     family: coachFamily,
     variationId: coachVariationId,
-    trapId: coachTrapId,
+    trapId,
   };
 
   function refresh() {
@@ -77,7 +84,8 @@ export default function Home() {
     setFen(game.fen());
   }
 
-  // The coach replies whenever the position settles on its turn.
+  // The opponent replies whenever the position settles on its turn. In Learn
+  // mode it only plays book moves, so the line simply stops at the end.
   useEffect(() => {
     if (playerTurn || game.isGameOver()) return;
 
@@ -86,7 +94,7 @@ export default function Home() {
       const choice = {
         family: coachFamily,
         variationId: coachVariationId,
-        trapId: coachTrapId,
+        trapId,
       };
       const book = resolveLine(choice, game.history(), true);
       let played = false;
@@ -96,13 +104,16 @@ export default function Home() {
         if (played) game.move(book.move);
       }
       if (!played) {
+        if (mode === "learn") return;
         const best = await getBestMove(game.fen(), difficulty);
         if (!active || !best) return;
         playUciMove(game, best);
       }
 
       if (!active) return;
-      setMessage(messageFor(choice, game.history(), playerColor));
+      if (mode !== "learn") {
+        setMessage(messageFor(choice, game.history(), playerColor));
+      }
       setFen(game.fen());
     }, 300);
 
@@ -113,9 +124,10 @@ export default function Home() {
   }, [
     fen,
     playerTurn,
+    mode,
     coachFamily,
     coachVariationId,
-    coachTrapId,
+    trapId,
     difficulty,
     playerColor,
     game,
@@ -123,18 +135,72 @@ export default function Home() {
 
   function handleDrop(from: string, to: string) {
     if (!playerTurn) return false;
+
+    let move;
     try {
-      game.move({ from, to, promotion: "q" });
+      move = game.move({ from, to, promotion: "q" });
     } catch {
       return false;
     }
+
+    // In Learn mode only the book move is allowed.
+    if (mode === "learn") {
+      const expected = expectedMoves(
+        coachFamily,
+        coachVariationId,
+        game.history().slice(0, -1),
+      );
+      if (expected.length > 0 && !expected.includes(move.san)) {
+        game.undo();
+        setMessage("Not the book move, try again");
+        return false;
+      }
+      setMessage("");
+    }
+
     setHint(null);
-    refresh();
+    setStats("");
+    if (mode !== "learn") refresh();
+    else setFen(game.fen());
     return true;
   }
 
   async function handleHint() {
     if (game.isGameOver()) return;
+
+    if (mode === "learn") {
+      const expected = expectedMoves(
+        coachFamily,
+        coachVariationId,
+        game.history(),
+      );
+      const move = game
+        .moves({ verbose: true })
+        .find((option) => option.san === expected[0]);
+      if (move) setHint({ from: move.from, to: move.to });
+      return;
+    }
+
+    if (mode === "beat") {
+      setThinking(true);
+      const best = await bestReply(game.fen(), playerColor);
+      const move = best
+        ? game
+            .moves({ verbose: true })
+            .find((option) => option.san === best.san)
+        : undefined;
+      if (best && move) {
+        setHint({ from: move.from, to: move.to });
+        setStats(describeStats(best));
+        setThinking(false);
+        return;
+      }
+      const fallback = await getBestMove(game.fen(), difficulty);
+      setThinking(false);
+      setStats("No explorer data, using Stockfish");
+      if (fallback) setHint(uciSquares(fallback));
+      return;
+    }
 
     const trap = getTrap(hintTrapId);
     // When the coach is the one setting the trap, the hint is the way out,
@@ -168,10 +234,12 @@ export default function Home() {
     if (trap && !follow) setMessage(`Escape: ${trap.note}`);
   }
 
-  function handleNewGame() {
+  function reset() {
     game.reset();
     setHint(null);
-    refresh();
+    setMessage("");
+    setStats("");
+    setFen(game.fen());
   }
 
   // Undo the coach's reply too, so the player gets their own move back.
@@ -179,26 +247,30 @@ export default function Home() {
     game.undo();
     if (game.turn() !== playerColor[0]) game.undo();
     setHint(null);
-    refresh();
+    setMessage("");
+    setFen(game.fen());
+  }
+
+  function handleMode(next: Mode) {
+    setMode(next);
+    reset();
   }
 
   function handlePlayerColor(color: Color) {
     setPlayerColor(color);
     setOrientation(color);
-    game.reset();
-    setHint(null);
-    setMessage("");
-    setFen(game.fen());
+    reset();
   }
 
   function handleCoachFamily(family: string) {
     setCoachFamily(family);
     setCoachVariationId("");
+    reset();
   }
 
-  function handleHintFamily(family: string) {
-    setHintFamily(family);
-    setHintVariationId("");
+  function handleCoachVariationId(id: string) {
+    setCoachVariationId(id);
+    reset();
   }
 
   function status() {
@@ -210,7 +282,7 @@ export default function Home() {
 
   // What the coach is actually playing right now.
   function variation() {
-    const trap = getTrap(coachTrapId);
+    const trap = getTrap(trapId);
     if (trap) return trap.name;
     const opening = getOpening(coachVariationId);
     if (opening) return opening.name;
@@ -218,12 +290,24 @@ export default function Home() {
     return "";
   }
 
+  function progress() {
+    if (mode !== "learn" || (!coachFamily && !coachVariationId)) return "";
+    const history = game.history();
+    if (expectedMoves(coachFamily, coachVariationId, history).length > 0) {
+      const total = lineLength(coachFamily, coachVariationId, history);
+      return `Move ${history.length + 1} of ${total}`;
+    }
+    return lineComplete(coachFamily, coachVariationId, history)
+      ? "Line complete!"
+      : "Out of book";
+  }
+
   return (
     <main className="mx-auto w-full max-w-6xl px-6 py-10">
       <header className="mb-8">
         <h1 className="text-2xl font-semibold tracking-tight">OpenSage</h1>
         <p className="text-text-secondary mt-1 text-sm">
-          Pick an opening or a trap and play it against the coach.
+          Play an opening, learn its theory, or practise beating it.
         </p>
       </header>
 
@@ -238,6 +322,7 @@ export default function Home() {
         </div>
 
         <SidePanel
+          mode={mode}
           playerColor={playerColor}
           difficulty={difficulty}
           coachFamily={coachFamily}
@@ -248,19 +333,22 @@ export default function Home() {
           hintTrapId={hintTrapId}
           history={game.history()}
           variation={variation()}
+          progress={progress()}
+          stats={stats}
           status={status()}
           message={message}
           thinking={thinking}
+          onMode={handleMode}
           onPlayerColor={handlePlayerColor}
           onDifficulty={setDifficulty}
           onCoachFamily={handleCoachFamily}
-          onCoachVariationId={setCoachVariationId}
-          onHintFamily={handleHintFamily}
+          onCoachVariationId={handleCoachVariationId}
+          onHintFamily={setHintFamily}
           onHintVariationId={setHintVariationId}
           onCoachTrapId={setCoachTrapId}
           onHintTrapId={setHintTrapId}
           onHint={handleHint}
-          onNewGame={handleNewGame}
+          onNewGame={reset}
           onUndo={handleUndo}
           onFlip={() =>
             setOrientation(orientation === "white" ? "black" : "white")
