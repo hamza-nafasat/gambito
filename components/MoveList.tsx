@@ -2,10 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import { toMovePairs } from "@/lib/helpers";
+import { QUALITY } from "@/lib/review";
+import type { Quality } from "@/lib/review";
 
-type Props = { history: string[]; current: number };
+type Props = {
+  history: string[];
+  current: number;
+  qualities: (Quality | null)[];
+};
 
-export default function MoveList({ history, current }: Props) {
+export default function MoveList({ history, current, qualities }: Props) {
   const pairs = toMovePairs(history);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -37,18 +43,31 @@ export default function MoveList({ history, current }: Props) {
                 <span className="text-text-secondary tabular-nums">
                   {index + 1}.
                 </span>
-                {pair.map((san, half) => (
-                  <span
-                    key={half}
-                    className={`rounded-md px-1.5 py-0.5 ${
-                      index * 2 + half === current
-                        ? "bg-primary/20 text-primary font-semibold"
-                        : ""
-                    }`}
-                  >
-                    {san}
-                  </span>
-                ))}
+                {pair.map((san, half) => {
+                  const ply = index * 2 + half;
+                  const quality = qualities[ply];
+
+                  return (
+                    <span
+                      key={half}
+                      className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 ${
+                        ply === current
+                          ? "bg-primary/20 text-primary font-semibold"
+                          : ""
+                      }`}
+                    >
+                      {san}
+                      {quality && (
+                        <span
+                          className={`text-xs font-bold ${QUALITY[quality].color}`}
+                          title={QUALITY[quality].label}
+                        >
+                          {QUALITY[quality].glyph}
+                        </span>
+                      )}
+                    </span>
+                  );
+                })}
               </li>
             ))}
           </ol>

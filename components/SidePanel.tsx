@@ -9,6 +9,7 @@ import Toast from "./Toast";
 import { families, variationsOf } from "@/lib/openings";
 import { traps } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
+import type { Quality } from "@/lib/review";
 
 type Props = {
   mode: Mode;
@@ -21,6 +22,7 @@ type Props = {
   coachTrapId: string;
   hintTrapId: string;
   history: string[];
+  qualities: (Quality | null)[];
   current: number;
   stats: string;
   status: string;
@@ -173,7 +175,11 @@ export default function SidePanel(props: Props) {
           <Toast message={props.message} />
         </div>
 
-        <MoveList history={props.history} current={props.current} />
+        <MoveList
+          history={props.history}
+          current={props.current}
+          qualities={props.qualities}
+        />
 
         <div className="flex flex-col gap-3">
           <div className="max-lg:hidden">

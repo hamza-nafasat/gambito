@@ -9,6 +9,14 @@
   --color-primary-hover: #a3d160;
   --color-text-secondary: #bababa;
 
+  /* Move quality */
+  --color-brilliant: #26c2a3;
+  --color-best: #81b64c;
+  --color-good: #a8b89a;
+  --color-inaccuracy: #f7c631;
+  --color-mistake: #ffa459;
+  --color-blunder: #fa412d;
+
   /* Board square overlays */
   --color-square-hint: oklch(0.72 0.14 134 / 0.55);
   --color-square-last: oklch(0.91 0.13 100 / 0.38);

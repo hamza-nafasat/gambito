@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import Board from "@/components/Board";
+import EvalBar from "@/components/EvalBar";
 import ActionBar from "@/components/ActionBar";
 import SidePanel from "@/components/SidePanel";
 import type { Mode } from "@/components/Segmented";
-import { getBestMove, type Difficulty } from "@/lib/stockfish";
+import { evaluate, getBestMove } from "@/lib/stockfish";
+import type { Difficulty, Score } from "@/lib/stockfish";
+import { QUALITY, classify, terminalScore } from "@/lib/review";
 import {
   commonFamilyMove,
   currentVariation,
@@ -79,6 +82,9 @@ export default function Home() {
   const [thinking, setThinking] = useState(false);
   // How many plies the board is showing; null means the live position.
   const [reviewIndex, setReviewIndex] = useState<number | null>(null);
+  // Scores are keyed by position, so they survive undo and a new game.
+  const [evals, setEvals] = useState<Record<string, Score>>({});
+  const pending = useRef(new Set<string>());
 
   const playerTurn = game.turn() === playerColor[0];
   const moves = game.history({ verbose: true });
@@ -92,6 +98,24 @@ export default function Home() {
     ? { from: shownMove.from, to: shownMove.to }
     : null;
   const checkSquare = checkIn(viewFen);
+  // Only the live position can be finished, and a result stands in for a score.
+  const endScore = terminalScore(fen);
+  const finished = endScore !== null;
+
+  function scoreAt(position: string) {
+    if (endScore && position === fen) return endScore;
+    return evals[position] ?? null;
+  }
+
+  const shownScore = scoreAt(viewFen);
+
+  // A move's quality is the drop between the scores either side of it.
+  const qualities = moves.map((move) => {
+    const before = scoreAt(move.before);
+    const after = scoreAt(move.after);
+    return before && after ? classify(move, before, after) : null;
+  });
+  const shownQuality = shown > 0 ? qualities[shown - 1] : null;
   // Traps belong to Play mode only.
   const trapId = mode === "play" ? coachTrapId : "";
   const coachChoice = {
@@ -104,6 +128,17 @@ export default function Home() {
     setMessage(messageFor(coachChoice, game.history(), playerColor));
     setFen(game.fen());
   }
+
+  // Score each position the board reaches, for the bar and the move marks.
+  useEffect(() => {
+    if (finished || evals[fen] || pending.current.has(fen)) return;
+
+    pending.current.add(fen);
+    evaluate(fen).then((score) => {
+      pending.current.delete(fen);
+      setEvals((prev) => ({ ...prev, [fen]: score }));
+    });
+  }, [fen, evals, finished]);
 
   // The opponent replies whenever the position settles on its turn. In Learn
   // mode it only plays book moves, so the line simply stops at the end.
@@ -352,7 +387,11 @@ export default function Home() {
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
           <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
             {/* Board is capped by viewport height so it never overflows. */}
-            <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl md:max-w-none lg:max-w-[min(100%,calc(100dvh-13rem))]">
+            <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl md:max-w-none lg:max-w-[min(100%,calc(100dvh-14rem))]">
+              <div className="mb-2.5 px-4 sm:px-0">
+                <EvalBar score={shownScore} orientation={orientation} />
+              </div>
+
               <Board
                 fen={viewFen}
                 orientation={orientation}
@@ -364,8 +403,15 @@ export default function Home() {
               />
             </div>
 
-            {(variation() || progress()) && (
+            {(variation() || progress() || shownQuality) && (
               <div className="flex flex-wrap items-center justify-center gap-2">
+                {shownQuality && (
+                  <span
+                    className={`rounded-full bg-white/5 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/10 ring-inset ${QUALITY[shownQuality].color}`}
+                  >
+                    {QUALITY[shownQuality].glyph} {QUALITY[shownQuality].label}
+                  </span>
+                )}
                 {variation() && (
                   <span className="rounded-full bg-white/5 px-3 py-1.5 text-xs font-medium ring-1 ring-white/10 ring-inset">
                     {variation()}
@@ -392,6 +438,7 @@ export default function Home() {
             hintTrapId={hintTrapId}
             history={game.history()}
             current={shown - 1}
+            qualities={qualities}
             stats={stats}
             status={status()}
             message={message}
