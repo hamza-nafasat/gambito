@@ -21,10 +21,13 @@ type Props = {
   coachTrapId: string;
   hintTrapId: string;
   history: string[];
+  current: number;
   stats: string;
   status: string;
   message: string;
   thinking: boolean;
+  canBack: boolean;
+  canForward: boolean;
   onMode: (mode: Mode) => void;
   onPlayerColor: (color: "white" | "black") => void;
   onDifficulty: (difficulty: Difficulty) => void;
@@ -35,6 +38,8 @@ type Props = {
   onCoachTrapId: (id: string) => void;
   onHintTrapId: (id: string) => void;
   onHint: () => void;
+  onBack: () => void;
+  onForward: () => void;
   onNewGame: () => void;
   onUndo: () => void;
   onFlip: () => void;
@@ -56,19 +61,6 @@ const SIDE_LABEL: Record<Mode, string> = {
   play: "Play as",
   learn: "Side to learn",
   beat: "Play as",
-};
-
-export const HINT_LABEL: Record<Mode, string> = {
-  play: "Show hint",
-  learn: "Show move",
-  beat: "Show best reply",
-};
-
-// The sticky phone bar has room for one word.
-export const SHORT_HINT_LABEL: Record<Mode, string> = {
-  play: "Hint",
-  learn: "Move",
-  beat: "Best",
 };
 
 function variationItems(family: string): PickerItem[] {
@@ -171,11 +163,7 @@ export default function SidePanel(props: Props) {
       <div className="flex flex-col gap-6 md:col-span-2">
         <div className="flex flex-col gap-3">
           <div className="max-lg:hidden">
-            <HintButton
-              label={HINT_LABEL[mode]}
-              thinking={props.thinking}
-              onClick={props.onHint}
-            />
+            <HintButton thinking={props.thinking} onClick={props.onHint} />
           </div>
           {props.stats && (
             <p className="text-text-secondary text-center text-xs">
@@ -185,11 +173,15 @@ export default function SidePanel(props: Props) {
           <Toast message={props.message} />
         </div>
 
-        <MoveList history={props.history} />
+        <MoveList history={props.history} current={props.current} />
 
         <div className="flex flex-col gap-3">
           <div className="max-lg:hidden">
             <Controls
+              canBack={props.canBack}
+              canForward={props.canForward}
+              onBack={props.onBack}
+              onForward={props.onForward}
               onNewGame={props.onNewGame}
               onUndo={props.onUndo}
               onFlip={props.onFlip}

@@ -1,47 +1,54 @@
 import HintButton from "./HintButton";
-import { secondaryButton } from "./Controls";
+import IconButton from "./IconButton";
+import {
+  BackIcon,
+  FlipIcon,
+  ForwardIcon,
+  NewGameIcon,
+  UndoIcon,
+} from "./Icons";
 
 type Props = {
-  hintLabel: string;
   thinking: boolean;
+  canBack: boolean;
+  canForward: boolean;
   onHint: () => void;
-  onNewGame: () => void;
+  onBack: () => void;
+  onForward: () => void;
   onUndo: () => void;
+  onNewGame: () => void;
   onFlip: () => void;
 };
 
 // Sticky bar for phones, where the panel's own buttons are out of reach.
 export default function ActionBar(props: Props) {
   return (
-    <div className="bg-panel/90 fixed inset-x-0 bottom-0 z-40 border-t border-white/10 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
-      <div className="mx-auto flex max-w-xl gap-2 [&_button]:whitespace-nowrap">
-        <HintButton
-          compact
-          label={props.hintLabel}
-          thinking={props.thinking}
-          onClick={props.onHint}
-        />
-        <button
-          type="button"
-          onClick={props.onUndo}
-          className={secondaryButton}
+    <div className="bg-panel/90 fixed inset-x-0 bottom-0 z-40 border-t border-white/10 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
+      <div className="mx-auto flex max-w-xl items-center gap-1.5">
+        <HintButton compact thinking={props.thinking} onClick={props.onHint} />
+        <IconButton
+          label="Previous move"
+          onClick={props.onBack}
+          disabled={!props.canBack}
         >
-          Undo
-        </button>
-        <button
-          type="button"
-          onClick={props.onNewGame}
-          className={secondaryButton}
+          <BackIcon />
+        </IconButton>
+        <IconButton
+          label="Next move"
+          onClick={props.onForward}
+          disabled={!props.canForward}
         >
-          New
-        </button>
-        <button
-          type="button"
-          onClick={props.onFlip}
-          className={secondaryButton}
-        >
-          Flip
-        </button>
+          <ForwardIcon />
+        </IconButton>
+        <IconButton label="Undo" onClick={props.onUndo}>
+          <UndoIcon />
+        </IconButton>
+        <IconButton label="New game" onClick={props.onNewGame}>
+          <NewGameIcon />
+        </IconButton>
+        <IconButton label="Flip board" onClick={props.onFlip}>
+          <FlipIcon />
+        </IconButton>
       </div>
     </div>
   );

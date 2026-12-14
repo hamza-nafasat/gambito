@@ -19,6 +19,7 @@ type Props = {
   hint: Square | null;
   lastMove: Square | null;
   checkSquare: string | null;
+  interactive: boolean;
   onDrop: (from: string, to: string) => boolean;
 };
 
@@ -35,6 +36,7 @@ export default function Board({
   hint,
   lastMove,
   checkSquare,
+  interactive,
   onDrop,
 }: Props) {
   const reduced = useSyncExternalStore(
@@ -62,6 +64,17 @@ export default function Board({
           position: fen,
           boardOrientation: orientation,
           squareStyles,
+          allowDragging: interactive,
+          allowDrawingArrows: false,
+          arrows: hint
+            ? [
+                {
+                  startSquare: hint.from,
+                  endSquare: hint.to,
+                  color: "var(--color-primary)",
+                },
+              ]
+            : [],
           showNotation: true,
           showAnimations: animate,
           animationDurationInMs: animate ? 180 : 0,

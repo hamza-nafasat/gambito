@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 import { toMovePairs } from "@/lib/helpers";
 
-export default function MoveList({ history }: { history: string[] }) {
+type Props = { history: string[]; current: number };
+
+export default function MoveList({ history, current }: Props) {
   const pairs = toMovePairs(history);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -13,15 +15,16 @@ export default function MoveList({ history }: { history: string[] }) {
     if (list) list.scrollTop = list.scrollHeight;
   }, [history.length]);
 
-  const current = history.length - 1;
-
   return (
     <div>
       <span className="text-text-secondary mb-2 block text-[11px] font-medium tracking-[0.08em] uppercase">
         Moves
       </span>
 
-      <div ref={listRef} className="scroll-soft h-40 overflow-y-auto rounded-2xl bg-white/5 p-1 ring-1 ring-white/10 ring-inset">
+      <div
+        ref={listRef}
+        className="scroll-soft h-40 overflow-y-auto rounded-2xl bg-white/5 p-1 ring-1 ring-white/10 ring-inset"
+      >
         {pairs.length === 0 ? (
           <p className="text-text-secondary px-3 py-3 text-sm">No moves yet.</p>
         ) : (

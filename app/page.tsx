@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Chess } from "chess.js";
 import Board from "@/components/Board";
 import ActionBar from "@/components/ActionBar";
-import SidePanel, { SHORT_HINT_LABEL } from "@/components/SidePanel";
+import SidePanel from "@/components/SidePanel";
 import type { Mode } from "@/components/Segmented";
 import { getBestMove, type Difficulty } from "@/lib/stockfish";
 import {
@@ -53,6 +53,13 @@ function messageFor(choice: Choice, history: string[], playerColor: Color) {
   return resolveLine(choice, history, false) ? "" : "Out of book";
 }
 
+const START_FEN = new Chess().fen();
+
+function checkIn(fen: string) {
+  const position = new Chess(fen);
+  return position.isCheck() ? kingSquare(position) : null;
+}
+
 export default function Home() {
   const [game] = useState(() => new Chess());
   const [fen, setFen] = useState(game.fen());
@@ -70,12 +77,21 @@ export default function Home() {
   const [message, setMessage] = useState("");
   const [stats, setStats] = useState("");
   const [thinking, setThinking] = useState(false);
+  // How many plies the board is showing; null means the live position.
+  const [reviewIndex, setReviewIndex] = useState<number | null>(null);
 
   const playerTurn = game.turn() === playerColor[0];
   const moves = game.history({ verbose: true });
-  const last = moves[moves.length - 1];
-  const lastMove = last ? { from: last.from, to: last.to } : null;
-  const checkSquare = game.isCheck() ? kingSquare(game) : null;
+
+  // The board shows an earlier position while reviewing, the live one otherwise.
+  const shown = reviewIndex ?? moves.length;
+  const reviewing = reviewIndex !== null;
+  const shownMove = shown > 0 ? moves[shown - 1] : null;
+  const viewFen = reviewing ? (shownMove ? shownMove.after : START_FEN) : fen;
+  const lastMove = shownMove
+    ? { from: shownMove.from, to: shownMove.to }
+    : null;
+  const checkSquare = checkIn(viewFen);
   // Traps belong to Play mode only.
   const trapId = mode === "play" ? coachTrapId : "";
   const coachChoice = {
@@ -138,8 +154,18 @@ export default function Home() {
     game,
   ]);
 
+  function handleBack() {
+    setHint(null);
+    setReviewIndex(Math.max(0, shown - 1));
+  }
+
+  function handleForward() {
+    const next = shown + 1;
+    setReviewIndex(next >= moves.length ? null : next);
+  }
+
   function handleDrop(from: string, to: string) {
-    if (!playerTurn) return false;
+    if (!playerTurn || reviewing) return false;
 
     let move;
     try {
@@ -172,6 +198,7 @@ export default function Home() {
 
   async function handleHint() {
     if (game.isGameOver()) return;
+    setReviewIndex(null);
 
     if (mode === "learn") {
       const expected = expectedMoves(
@@ -241,6 +268,7 @@ export default function Home() {
 
   function reset() {
     game.reset();
+    setReviewIndex(null);
     setHint(null);
     setMessage("");
     setStats("");
@@ -251,6 +279,7 @@ export default function Home() {
   function handleUndo() {
     game.undo();
     if (game.turn() !== playerColor[0]) game.undo();
+    setReviewIndex(null);
     setHint(null);
     setMessage("");
     setFen(game.fen());
@@ -279,6 +308,7 @@ export default function Home() {
   }
 
   function status() {
+    if (reviewing) return `Reviewing move ${shown} of ${moves.length}`;
     if (game.isCheckmate())
       return game.turn() === "w" ? "Black wins." : "White wins.";
     if (game.isDraw()) return "Draw.";
@@ -324,11 +354,12 @@ export default function Home() {
             {/* Board is capped by viewport height so it never overflows. */}
             <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl md:max-w-none lg:max-w-[min(100%,calc(100dvh-13rem))]">
               <Board
-                fen={fen}
+                fen={viewFen}
                 orientation={orientation}
                 hint={hint}
                 lastMove={lastMove}
                 checkSquare={checkSquare}
+                interactive={!reviewing}
                 onDrop={handleDrop}
               />
             </div>
@@ -360,10 +391,13 @@ export default function Home() {
             coachTrapId={coachTrapId}
             hintTrapId={hintTrapId}
             history={game.history()}
+            current={shown - 1}
             stats={stats}
             status={status()}
             message={message}
             thinking={thinking}
+            canBack={shown > 0}
+            canForward={reviewing}
             onMode={handleMode}
             onPlayerColor={handlePlayerColor}
             onDifficulty={setDifficulty}
@@ -374,6 +408,8 @@ export default function Home() {
             onCoachTrapId={setCoachTrapId}
             onHintTrapId={setHintTrapId}
             onHint={handleHint}
+            onBack={handleBack}
+            onForward={handleForward}
             onNewGame={reset}
             onUndo={handleUndo}
             onFlip={() =>
@@ -384,9 +420,12 @@ export default function Home() {
       </main>
 
       <ActionBar
-        hintLabel={SHORT_HINT_LABEL[mode]}
         thinking={thinking}
+        canBack={shown > 0}
+        canForward={reviewing}
         onHint={handleHint}
+        onBack={handleBack}
+        onForward={handleForward}
         onNewGame={reset}
         onUndo={handleUndo}
         onFlip={() =>
