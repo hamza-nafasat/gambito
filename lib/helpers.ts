@@ -29,3 +29,16 @@ export function toMovePairs(history: string[]) {
   }
   return pairs;
 }
+
+// Square of the king that is to move, for the check highlight.
+export function kingSquare(game: Chess) {
+  const color = game.turn();
+  for (const row of game.board()) {
+    for (const piece of row) {
+      if (piece && piece.type === "k" && piece.color === color) {
+        return piece.square;
+      }
+    }
+  }
+  return null;
+}

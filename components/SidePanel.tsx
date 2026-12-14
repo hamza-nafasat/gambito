@@ -1,9 +1,11 @@
-import Select from "./Select";
+import Segmented, { type Mode } from "./Segmented";
 import Picker, { type PickerItem } from "./Picker";
 import LinePicker from "./LinePicker";
-import ModeSwitch, { type Mode } from "./ModeSwitch";
 import MoveList from "./MoveList";
 import Controls from "./Controls";
+import HintButton from "./HintButton";
+import Section from "./Section";
+import Toast from "./Toast";
 import { families, variationsOf } from "@/lib/openings";
 import { traps } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
@@ -19,8 +21,6 @@ type Props = {
   coachTrapId: string;
   hintTrapId: string;
   history: string[];
-  variation: string;
-  progress: string;
   stats: string;
   status: string;
   message: string;
@@ -58,6 +58,19 @@ const SIDE_LABEL: Record<Mode, string> = {
   beat: "Play as",
 };
 
+export const HINT_LABEL: Record<Mode, string> = {
+  play: "Show hint",
+  learn: "Show move",
+  beat: "Show best reply",
+};
+
+// The sticky phone bar has room for one word.
+export const SHORT_HINT_LABEL: Record<Mode, string> = {
+  play: "Hint",
+  learn: "Move",
+  beat: "Best",
+};
+
 function variationItems(family: string): PickerItem[] {
   return variationsOf(family).map((opening) => ({
     id: opening.id,
@@ -70,11 +83,21 @@ export default function SidePanel(props: Props) {
   const { mode } = props;
 
   return (
-    <aside className="bg-panel flex w-full flex-col gap-5 rounded-2xl p-6 lg:w-96">
-      <ModeSwitch mode={mode} onChange={props.onMode} />
+    <aside className="bg-panel/80 flex w-full flex-col gap-6 rounded-[20px] p-5 ring-1 ring-white/10 ring-inset backdrop-blur-xl sm:p-6 md:grid md:grid-cols-2 md:items-start lg:flex lg:flex-col lg:items-stretch">
+      <div className="md:col-span-2 lg:col-span-1">
+        <Segmented
+          value={mode}
+          options={[
+            { value: "play", label: "Play" },
+            { value: "learn", label: "Learn" },
+            { value: "beat", label: "Beat" },
+          ]}
+          onChange={(value) => props.onMode(value as Mode)}
+        />
+      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-        <Select
+      <div className="grid gap-4 sm:grid-cols-2 md:contents lg:grid lg:grid-cols-1">
+        <Segmented
           label={SIDE_LABEL[mode]}
           value={props.playerColor}
           options={[
@@ -84,7 +107,7 @@ export default function SidePanel(props: Props) {
           onChange={(value) => props.onPlayerColor(value as "white" | "black")}
         />
         {mode !== "learn" && (
-          <Select
+          <Segmented
             label="Difficulty"
             value={props.difficulty}
             options={[
@@ -97,20 +120,20 @@ export default function SidePanel(props: Props) {
         )}
       </div>
 
-      <LinePicker
-        label={LINE_LABEL[mode]}
-        groupLabel="No opening"
-        group={props.coachFamily}
-        lineId={props.coachVariationId}
-        groups={families}
-        lines={variationItems(props.coachFamily)}
-        anyLabel="Any variation"
-        onGroup={props.onCoachFamily}
-        onLine={props.onCoachVariationId}
-      />
+      <Section title="Opening">
+        <LinePicker
+          label={LINE_LABEL[mode]}
+          groupLabel="No opening"
+          group={props.coachFamily}
+          lineId={props.coachVariationId}
+          groups={families}
+          lines={variationItems(props.coachFamily)}
+          anyLabel="Any variation"
+          onGroup={props.onCoachFamily}
+          onLine={props.onCoachVariationId}
+        />
 
-      {mode === "play" && (
-        <>
+        {mode === "play" && (
           <LinePicker
             label="Hints follow"
             groupLabel="No opening"
@@ -122,6 +145,11 @@ export default function SidePanel(props: Props) {
             onGroup={props.onHintFamily}
             onLine={props.onHintVariationId}
           />
+        )}
+      </Section>
+
+      {mode === "play" && (
+        <Section title="Traps">
           <Picker
             label="Coach trap"
             value={props.coachTrapId}
@@ -136,48 +164,42 @@ export default function SidePanel(props: Props) {
             emptyLabel="No trap"
             onChange={props.onHintTrapId}
           />
-        </>
+        </Section>
       )}
 
-      {props.progress && (
-        <p className="text-center text-sm font-medium">{props.progress}</p>
-      )}
+      {/* One full-width row on tablet, where the sticky bar owns the buttons. */}
+      <div className="flex flex-col gap-6 md:col-span-2">
+        <div className="flex flex-col gap-3">
+          <div className="max-lg:hidden">
+            <HintButton
+              label={HINT_LABEL[mode]}
+              thinking={props.thinking}
+              onClick={props.onHint}
+            />
+          </div>
+          {props.stats && (
+            <p className="text-text-secondary text-center text-xs">
+              {props.stats}
+            </p>
+          )}
+          <Toast message={props.message} />
+        </div>
 
-      <button
-        onClick={props.onHint}
-        disabled={props.thinking}
-        className="bg-primary hover:bg-primary-hover w-full rounded-xl px-4 py-3 text-sm font-medium text-black transition active:scale-95 disabled:opacity-50"
-      >
-        {props.thinking
-          ? "Thinking…"
-          : mode === "learn"
-            ? "Show move"
-            : "Show Hint"}
-      </button>
+        <MoveList history={props.history} />
 
-      {props.stats && (
-        <p className="text-text-secondary text-center text-xs">{props.stats}</p>
-      )}
-
-      {props.message && (
-        <p className="bg-primary/15 text-primary rounded-xl px-4 py-3 text-center text-sm">
-          {props.message}
-        </p>
-      )}
-
-      {props.variation && (
-        <p className="text-sm font-medium">{props.variation}</p>
-      )}
-
-      <MoveList history={props.history} />
-
-      <Controls
-        onNewGame={props.onNewGame}
-        onUndo={props.onUndo}
-        onFlip={props.onFlip}
-      />
-
-      <p className="text-text-secondary text-center text-sm">{props.status}</p>
+        <div className="flex flex-col gap-3">
+          <div className="max-lg:hidden">
+            <Controls
+              onNewGame={props.onNewGame}
+              onUndo={props.onUndo}
+              onFlip={props.onFlip}
+            />
+          </div>
+          <p className="text-text-secondary text-center text-xs">
+            {props.status}
+          </p>
+        </div>
+      </div>
     </aside>
   );
 }

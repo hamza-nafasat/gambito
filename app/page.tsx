@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { Chess } from "chess.js";
 import Board from "@/components/Board";
-import SidePanel from "@/components/SidePanel";
-import type { Mode } from "@/components/ModeSwitch";
+import ActionBar from "@/components/ActionBar";
+import SidePanel, { SHORT_HINT_LABEL } from "@/components/SidePanel";
+import type { Mode } from "@/components/Segmented";
 import { getBestMove, type Difficulty } from "@/lib/stockfish";
 import {
   commonFamilyMove,
@@ -15,7 +16,7 @@ import {
 import { getTrap, trapMessage } from "@/lib/traps";
 import { expectedMoves, lineComplete, lineLength } from "@/lib/learn";
 import { bestReply, describeStats } from "@/lib/explorer";
-import { bookMoveAt, playUciMove, uciSquares } from "@/lib/helpers";
+import { bookMoveAt, kingSquare, playUciMove, uciSquares } from "@/lib/helpers";
 
 type Color = "white" | "black";
 type Hint = { from: string; to: string };
@@ -71,6 +72,10 @@ export default function Home() {
   const [thinking, setThinking] = useState(false);
 
   const playerTurn = game.turn() === playerColor[0];
+  const moves = game.history({ verbose: true });
+  const last = moves[moves.length - 1];
+  const lastMove = last ? { from: last.from, to: last.to } : null;
+  const checkSquare = game.isCheck() ? kingSquare(game) : null;
   // Traps belong to Play mode only.
   const trapId = mode === "play" ? coachTrapId : "";
   const coachChoice = {
@@ -303,58 +308,91 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-6 py-10">
-      <header className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight">OpenSage</h1>
-        <p className="text-text-secondary mt-1 text-sm">
-          Play an opening, learn its theory, or practise beating it.
-        </p>
-      </header>
+    <>
+      <main className="mx-auto w-full max-w-[1400px] px-4 pb-28 sm:px-6 lg:pb-10">
+        <header className="py-6 lg:py-8">
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+            OpenSage
+          </h1>
+          <p className="text-text-secondary mt-1.5 text-sm">
+            Play an opening, learn its theory, or practise beating it.
+          </p>
+        </header>
 
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        <div className="mx-auto w-full max-w-xl lg:mx-0 lg:flex-1">
-          <Board
-            fen={fen}
-            orientation={orientation}
-            hint={hint}
-            onDrop={handleDrop}
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
+          <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
+            {/* Board is capped by viewport height so it never overflows. */}
+            <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl md:max-w-none lg:max-w-[min(100%,calc(100dvh-13rem))]">
+              <Board
+                fen={fen}
+                orientation={orientation}
+                hint={hint}
+                lastMove={lastMove}
+                checkSquare={checkSquare}
+                onDrop={handleDrop}
+              />
+            </div>
+
+            {(variation() || progress()) && (
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {variation() && (
+                  <span className="rounded-full bg-white/5 px-3 py-1.5 text-xs font-medium ring-1 ring-white/10 ring-inset">
+                    {variation()}
+                  </span>
+                )}
+                {progress() && (
+                  <span className="bg-primary/15 text-primary rounded-full px-3 py-1.5 text-xs font-semibold">
+                    {progress()}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
+          <SidePanel
+            mode={mode}
+            playerColor={playerColor}
+            difficulty={difficulty}
+            coachFamily={coachFamily}
+            coachVariationId={coachVariationId}
+            hintFamily={hintFamily}
+            hintVariationId={hintVariationId}
+            coachTrapId={coachTrapId}
+            hintTrapId={hintTrapId}
+            history={game.history()}
+            stats={stats}
+            status={status()}
+            message={message}
+            thinking={thinking}
+            onMode={handleMode}
+            onPlayerColor={handlePlayerColor}
+            onDifficulty={setDifficulty}
+            onCoachFamily={handleCoachFamily}
+            onCoachVariationId={handleCoachVariationId}
+            onHintFamily={setHintFamily}
+            onHintVariationId={setHintVariationId}
+            onCoachTrapId={setCoachTrapId}
+            onHintTrapId={setHintTrapId}
+            onHint={handleHint}
+            onNewGame={reset}
+            onUndo={handleUndo}
+            onFlip={() =>
+              setOrientation(orientation === "white" ? "black" : "white")
+            }
           />
         </div>
+      </main>
 
-        <SidePanel
-          mode={mode}
-          playerColor={playerColor}
-          difficulty={difficulty}
-          coachFamily={coachFamily}
-          coachVariationId={coachVariationId}
-          hintFamily={hintFamily}
-          hintVariationId={hintVariationId}
-          coachTrapId={coachTrapId}
-          hintTrapId={hintTrapId}
-          history={game.history()}
-          variation={variation()}
-          progress={progress()}
-          stats={stats}
-          status={status()}
-          message={message}
-          thinking={thinking}
-          onMode={handleMode}
-          onPlayerColor={handlePlayerColor}
-          onDifficulty={setDifficulty}
-          onCoachFamily={handleCoachFamily}
-          onCoachVariationId={handleCoachVariationId}
-          onHintFamily={setHintFamily}
-          onHintVariationId={setHintVariationId}
-          onCoachTrapId={setCoachTrapId}
-          onHintTrapId={setHintTrapId}
-          onHint={handleHint}
-          onNewGame={reset}
-          onUndo={handleUndo}
-          onFlip={() =>
-            setOrientation(orientation === "white" ? "black" : "white")
-          }
-        />
-      </div>
-    </main>
+      <ActionBar
+        hintLabel={SHORT_HINT_LABEL[mode]}
+        thinking={thinking}
+        onHint={handleHint}
+        onNewGame={reset}
+        onUndo={handleUndo}
+        onFlip={() =>
+          setOrientation(orientation === "white" ? "black" : "white")
+        }
+      />
+    </>
   );
 }

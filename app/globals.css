@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* static: keep every token as a CSS variable, the board reads two of them inline. */
 @theme static {
   --color-bg: #312e2b;
   --color-panel: #262421;
@@ -9,9 +8,47 @@
   --color-primary: #81b64c;
   --color-primary-hover: #a3d160;
   --color-text-secondary: #bababa;
+
+  /* Board square overlays */
+  --color-square-hint: oklch(0.72 0.14 134 / 0.55);
+  --color-square-last: oklch(0.91 0.13 100 / 0.38);
+  --color-square-check: oklch(0.58 0.21 25 / 0.55);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-rise: rise 180ms ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 body {
   background: var(--color-bg);
-  color: #ffffff;
+  color: var(--color-white);
+}
+
+/* Thin, unobtrusive scrollbars inside panels. */
+.scroll-soft {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-white) 18%, transparent)
+    transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,25 +1,51 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { toMovePairs } from "@/lib/helpers";
 
 export default function MoveList({ history }: { history: string[] }) {
   const pairs = toMovePairs(history);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Scroll the list itself; scrollIntoView would move the whole page.
+  useEffect(() => {
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [history.length]);
+
+  const current = history.length - 1;
 
   return (
     <div>
-      <span className="text-text-secondary mb-2 block text-xs tracking-wide uppercase">
+      <span className="text-text-secondary mb-2 block text-[11px] font-medium tracking-[0.08em] uppercase">
         Moves
       </span>
-      <div className="h-40 overflow-y-auto rounded-xl bg-white/5 p-3 text-sm">
+
+      <div ref={listRef} className="scroll-soft h-40 overflow-y-auto rounded-2xl bg-white/5 p-1 ring-1 ring-white/10 ring-inset">
         {pairs.length === 0 ? (
-          <p className="text-text-secondary">No moves yet.</p>
+          <p className="text-text-secondary px-3 py-3 text-sm">No moves yet.</p>
         ) : (
-          <ol>
+          <ol className="text-sm">
             {pairs.map((pair, index) => (
-              <li key={index} className="flex gap-3 py-0.5">
-                <span className="text-text-secondary w-6 shrink-0">
+              <li
+                key={index}
+                className="grid grid-cols-[2rem_1fr_1fr] items-center gap-1 rounded-lg px-2 py-1 odd:bg-white/5"
+              >
+                <span className="text-text-secondary tabular-nums">
                   {index + 1}.
                 </span>
-                <span className="w-16">{pair[0]}</span>
-                <span className="w-16">{pair[1] ?? ""}</span>
+                {pair.map((san, half) => (
+                  <span
+                    key={half}
+                    className={`rounded-md px-1.5 py-0.5 ${
+                      index * 2 + half === current
+                        ? "bg-primary/20 text-primary font-semibold"
+                        : ""
+                    }`}
+                  >
+                    {san}
+                  </span>
+                ))}
               </li>
             ))}
           </ol>
