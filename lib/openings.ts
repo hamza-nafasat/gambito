@@ -1,5 +1,5 @@
 import data from "@/data/openings.json";
-import lineScores from "@/data/line-scores.json";
+import stats from "@/data/opening-stats.json";
 
 export type Opening = {
   id: string;
@@ -55,31 +55,33 @@ function openingMoves(family: string) {
   return moves;
 }
 
-const scores: Record<string, number> = lineScores;
+type Stats = { games: number; score?: number };
 
-// How well a side does in a family in master games, or -1 when the database
-// has too few of them to say.
-function strength(family: string, side: Side) {
-  const score = scores[family];
-  if (score === undefined) return -1;
+const openingStats: Record<string, Stats> = stats;
+
+// How well a side scores in a family in master games, or null when the
+// database has too few games to say.
+export function strengthOf(family: string, side: Side) {
+  const score = openingStats[family]?.score;
+  if (score === undefined) return null;
   return side === "white" ? score : 1 - score;
 }
 
-// Openings ordered strongest-first for the side that plays them. Given the
-// opponent's opening, lines that answer a different first move sink, since
-// they can only come up by transposition.
-export function ranked(list: string[], side: Side, against: string) {
+// Openings ordered by how often masters play them. Given the opponent's
+// opening, lines that answer a different first move sink, since they can only
+// come up by transposition.
+export function ranked(list: string[], against: string) {
   const opener = against ? openingMoves(against)[0] : "";
   return list
     .map((family) => ({
       family,
       direct: !opener || openingMoves(family)[0] === opener,
-      strength: strength(family, side),
+      games: openingStats[family]?.games ?? 0,
     }))
     .sort(
       (a, b) =>
         Number(b.direct) - Number(a.direct) ||
-        b.strength - a.strength ||
+        b.games - a.games ||
         a.family.localeCompare(b.family),
     )
     .map((entry) => entry.family);

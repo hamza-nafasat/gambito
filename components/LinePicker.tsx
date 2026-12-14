@@ -6,7 +6,7 @@ type Props = {
   groupLabel: string;
   group: string;
   lineId: string;
-  groups: string[];
+  groups: PickerItem[];
   lines: PickerItem[];
   anyLabel: string;
   onGroup: (group: string) => void;
@@ -19,7 +19,7 @@ export default function LinePicker(props: Props) {
       <Picker
         label={props.label}
         value={props.group}
-        items={props.groups.map((name) => ({ id: name, name }))}
+        items={props.groups}
         emptyLabel={props.groupLabel}
         onChange={props.onGroup}
       />

@@ -14,7 +14,15 @@ export default function ProgressRing({ value, total, size = 44 }: Props) {
       role="img"
       aria-label={`${value} of ${total}`}
     >
-      <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" strokeWidth="4" className="text-white/10" />
+      <circle
+        cx="20"
+        cy="20"
+        r="16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="4"
+        className="text-white/10"
+      />
       <circle
         cx="20"
         cy="20"

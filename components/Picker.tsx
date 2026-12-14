@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import StrengthBar from "./StrengthBar";
 
 export type PickerItem = {
   id: string;
   name: string;
   tag?: string;
   done?: boolean;
+  strength?: number;
 };
 
 type Props = {
@@ -49,7 +51,8 @@ export default function Picker({
     setQuery("");
   }
 
-  function row(id: string, name: string, tag?: string, done?: boolean) {
+  function row(item: PickerItem) {
+    const { id, name, tag, done, strength } = item;
     const active = id === value;
     return (
       <button
@@ -65,6 +68,11 @@ export default function Picker({
         {tag && (
           <span className="text-text-secondary ml-auto shrink-0 text-[11px] tracking-wide">
             {tag}
+          </span>
+        )}
+        {strength !== undefined && (
+          <span className="ml-auto">
+            <StrengthBar value={strength} />
           </span>
         )}
       </button>
@@ -85,6 +93,11 @@ export default function Picker({
         <span className={`truncate ${selected ? "" : "text-text-secondary"}`}>
           {selected ? selected.name : emptyLabel}
         </span>
+        {selected?.strength !== undefined && (
+          <span className="ml-auto">
+            <StrengthBar value={selected.strength} />
+          </span>
+        )}
         <svg
           aria-hidden
           viewBox="0 0 20 20"
@@ -121,8 +134,8 @@ export default function Picker({
             />
 
             <div className="scroll-soft max-h-64 overflow-y-auto">
-              {row("", emptyLabel)}
-              {shown.map((item) => row(item.id, item.name, item.tag, item.done))}
+              {row({ id: "", name: emptyLabel })}
+              {shown.map(row)}
               {shown.length === 0 && (
                 <p className="text-text-secondary px-3 py-3 text-sm">
                   Nothing found.

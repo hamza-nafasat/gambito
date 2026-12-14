@@ -15,7 +15,9 @@ export function expectedMoves(
   }
   if (!family) return [];
   return [
-    ...new Set(liveLines(family, history).map((line) => line.moves[history.length])),
+    ...new Set(
+      liveLines(family, history).map((line) => line.moves[history.length]),
+    ),
   ];
 }
 

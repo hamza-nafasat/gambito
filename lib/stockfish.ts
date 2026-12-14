@@ -83,7 +83,10 @@ export function evaluate(fen: string) {
           const line = String(event.data);
           const found = line.match(/multipv (\d+).*score (cp|mate) (-?\d+)/);
           if (found) {
-            lines[Number(found[1])] = toScore(found[2], Number(found[3]) * side);
+            lines[Number(found[1])] = toScore(
+              found[2],
+              Number(found[3]) * side,
+            );
           }
 
           const done = line.match(/^bestmove (\S+)/);

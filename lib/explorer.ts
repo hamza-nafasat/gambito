@@ -14,12 +14,20 @@ const MIN_GAMES = 20;
 // there is no data.
 export async function bestReply(fen: string, color: "white" | "black") {
   try {
-    const response = await fetch(`/api/explorer?fen=${encodeURIComponent(fen)}`);
+    const response = await fetch(
+      `/api/explorer?fen=${encodeURIComponent(fen)}`,
+    );
     if (!response.ok) return null;
 
     const data = await response.json();
     const rated: MoveStats[] = (data.moves ?? []).map(
-      (move: { san: string; uci: string; white: number; draws: number; black: number }) => {
+      (move: {
+        san: string;
+        uci: string;
+        white: number;
+        draws: number;
+        black: number;
+      }) => {
         const total = move.white + move.draws + move.black;
         const wins = color === "white" ? move.white : move.black;
         const score = (wins + move.draws / 2) / total;

@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import { Chessboard } from "react-chessboard";
 import QualityBadge from "./QualityBadge";
 import MoveFlash from "./MoveFlash";
@@ -59,9 +64,13 @@ export default function Board({
   useEffect(() => {
     if (!shake || reduced) return;
     frame.current?.animate(
-      [{ transform: "translateX(0)" }, { transform: "translateX(-7px)" },
-       { transform: "translateX(7px)" }, { transform: "translateX(-4px)" },
-       { transform: "translateX(0)" }],
+      [
+        { transform: "translateX(0)" },
+        { transform: "translateX(-7px)" },
+        { transform: "translateX(7px)" },
+        { transform: "translateX(-4px)" },
+        { transform: "translateX(0)" },
+      ],
       { duration: 320, easing: "ease-in-out" },
     );
   }, [shake, reduced]);
@@ -78,7 +87,10 @@ export default function Board({
   }
 
   return (
-    <div ref={frame} className="relative overflow-hidden rounded-[20px] shadow-2xl shadow-black/50 ring-1 ring-black/30 max-sm:rounded-none">
+    <div
+      ref={frame}
+      className="relative overflow-hidden rounded-[20px] shadow-2xl shadow-black/50 ring-1 ring-black/30 max-sm:rounded-none"
+    >
       <Chessboard
         options={{
           position: fen,

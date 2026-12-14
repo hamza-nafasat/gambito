@@ -7,7 +7,12 @@ export type Progress = {
 
 const KEY = "opensage-progress";
 
-export const EMPTY: Progress = { lines: [], traps: [], games: {}, accuracy: [] };
+export const EMPTY: Progress = {
+  lines: [],
+  traps: [],
+  games: {},
+  accuracy: [],
+};
 
 export function loadProgress(): Progress {
   try {

@@ -1,11 +1,5 @@
 export type Sound =
-  | "move"
-  | "capture"
-  | "check"
-  | "castle"
-  | "promote"
-  | "end"
-  | "illegal";
+  "move" | "capture" | "check" | "castle" | "promote" | "end" | "illegal";
 
 // Short notes: frequency in Hz, start offset and length in ms, wave shape.
 type Note = [freq: number, at: number, ms: number, wave?: OscillatorType];
@@ -13,10 +7,24 @@ type Note = [freq: number, at: number, ms: number, wave?: OscillatorType];
 const NOTES: Record<Sound, Note[]> = {
   move: [[320, 0, 70]],
   capture: [[180, 0, 90, "square"]],
-  check: [[660, 0, 80], [880, 90, 110]],
-  castle: [[300, 0, 70], [300, 90, 70]],
-  promote: [[520, 0, 80], [700, 70, 80], [880, 140, 140]],
-  end: [[523, 0, 180], [659, 0, 180], [784, 0, 260]],
+  check: [
+    [660, 0, 80],
+    [880, 90, 110],
+  ],
+  castle: [
+    [300, 0, 70],
+    [300, 90, 70],
+  ],
+  promote: [
+    [520, 0, 80],
+    [700, 70, 80],
+    [880, 140, 140],
+  ],
+  end: [
+    [523, 0, 180],
+    [659, 0, 180],
+    [784, 0, 260],
+  ],
   illegal: [[120, 0, 130, "sawtooth"]],
 };
 

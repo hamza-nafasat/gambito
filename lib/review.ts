@@ -129,7 +129,10 @@ export function terminalScore(fen: string): Analysis | null {
   let score: Score | null = null;
 
   if (position.isCheckmate()) {
-    score = position.turn() === "b" ? { cp: MATE_CP, mate: 0 } : { cp: -MATE_CP, mate: 0 };
+    score =
+      position.turn() === "b"
+        ? { cp: MATE_CP, mate: 0 }
+        : { cp: -MATE_CP, mate: 0 };
   } else if (position.isGameOver()) {
     score = { cp: 0, mate: null };
   }

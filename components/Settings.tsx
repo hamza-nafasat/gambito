@@ -2,7 +2,13 @@ import Segmented, { type Mode } from "./Segmented";
 import Picker, { type PickerItem } from "./Picker";
 import LinePicker from "./LinePicker";
 import Section from "./Section";
-import { familiesFor, ranked, variationsOf, type Side } from "@/lib/openings";
+import {
+  familiesFor,
+  ranked,
+  strengthOf,
+  variationsOf,
+  type Side,
+} from "@/lib/openings";
 import { trapsFor } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
 
@@ -48,9 +54,14 @@ const SIDE_LABEL: Record<Mode, string> = {
   beat: "Play as",
 };
 
-// Strongest openings first; Black's are also weighed against White's choice.
-function groupsFor(side: Side, whiteFamily: string) {
-  return ranked(familiesFor(side), side, side === "black" ? whiteFamily : "");
+// Most played first, with a bar showing how the side scores in each.
+function groupsFor(side: Side, whiteFamily: string): PickerItem[] {
+  const order = ranked(familiesFor(side), side === "black" ? whiteFamily : "");
+  return order.map((family) => ({
+    id: family,
+    name: family,
+    strength: strengthOf(family, side) ?? undefined,
+  }));
 }
 
 function variationItems(family: string, done: string[]): PickerItem[] {
