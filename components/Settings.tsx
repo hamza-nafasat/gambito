@@ -1,6 +1,7 @@
 import Segmented, { type Mode } from "./Segmented";
 import Picker, { type PickerItem } from "./Picker";
 import LinePicker from "./LinePicker";
+import Section from "./Section";
 import { families, variationsOf } from "@/lib/openings";
 import { traps } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
@@ -58,7 +59,7 @@ export default function Settings(props: Props) {
   const { mode } = props;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <Segmented
         value={mode}
         options={[
@@ -106,36 +107,36 @@ export default function Settings(props: Props) {
       />
 
       {mode === "play" && (
-        <LinePicker
-          label="Hints follow"
-          groupLabel="No opening"
-          group={props.hintFamily}
-          lineId={props.hintVariationId}
-          groups={families}
-          lines={variationItems(props.hintFamily, props.doneLines)}
-          anyLabel="Any variation"
-          onGroup={props.onHintFamily}
-          onLine={props.onHintVariationId}
-        />
-      )}
+        <Section title="Hints & traps">
+          <LinePicker
+            label="Hints follow"
+            groupLabel="No opening"
+            group={props.hintFamily}
+            lineId={props.hintVariationId}
+            groups={families}
+            lines={variationItems(props.hintFamily, props.doneLines)}
+            anyLabel="Any variation"
+            onGroup={props.onHintFamily}
+            onLine={props.onHintVariationId}
+          />
 
-      {mode === "play" && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-          <Picker
-            label="Coach trap"
-            value={props.coachTrapId}
-            items={trapItems}
-            emptyLabel="No trap"
-            onChange={props.onCoachTrapId}
-          />
-          <Picker
-            label="Hint trap"
-            value={props.hintTrapId}
-            items={trapItems}
-            emptyLabel="No trap"
-            onChange={props.onHintTrapId}
-          />
-        </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <Picker
+              label="Coach trap"
+              value={props.coachTrapId}
+              items={trapItems}
+              emptyLabel="No trap"
+              onChange={props.onCoachTrapId}
+            />
+            <Picker
+              label="Hint trap"
+              value={props.hintTrapId}
+              items={trapItems}
+              emptyLabel="No trap"
+              onChange={props.onHintTrapId}
+            />
+          </div>
+        </Section>
       )}
     </div>
   );

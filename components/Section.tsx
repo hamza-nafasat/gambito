@@ -1,4 +1,4 @@
-// Collapsible group of settings. Uses <details> so it needs no state.
+// Collapsible group. Starts closed so the panel fits without scrolling.
 export default function Section({
   title,
   children,
@@ -7,7 +7,7 @@ export default function Section({
   children: React.ReactNode;
 }) {
   return (
-    <details open className="group">
+    <details className="group">
       <summary className="focus-visible:ring-primary/70 flex min-h-11 cursor-pointer list-none items-center rounded-xl text-sm font-semibold focus-visible:ring-2 focus-visible:outline-none">
         {title}
         <svg

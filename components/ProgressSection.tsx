@@ -13,7 +13,8 @@ function learnedFamilies(progress: Progress) {
   const counts = new Map<string, number>();
   for (const id of progress.lines) {
     const opening = getOpening(id);
-    if (opening) counts.set(opening.family, (counts.get(opening.family) ?? 0) + 1);
+    if (opening)
+      counts.set(opening.family, (counts.get(opening.family) ?? 0) + 1);
   }
   return [...counts].sort((a, b) => b[1] - a[1]);
 }
@@ -45,7 +46,7 @@ export default function ProgressSection({ progress, onReset }: Props) {
           Finish a line in Learn mode to start tracking progress.
         </p>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="scroll-soft flex max-h-40 flex-col gap-3 overflow-y-auto">
           {families.map(([family, done]) => {
             const total = variationsOf(family).length;
             return (

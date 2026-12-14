@@ -51,7 +51,12 @@ import {
   randomFamilyMove,
 } from "@/lib/openings";
 import { getTrap, trapMessage } from "@/lib/traps";
-import { completedLine, expectedMoves, lineComplete, lineLength } from "@/lib/learn";
+import {
+  completedLine,
+  expectedMoves,
+  lineComplete,
+  lineLength,
+} from "@/lib/learn";
 import { bestReply, describeStats } from "@/lib/explorer";
 import { bookMoveAt, kingSquare, playUciMove, uciSquares } from "@/lib/helpers";
 
@@ -296,7 +301,10 @@ export default function Home() {
   }
 
   // One accuracy score per side, averaged over that side's moves.
-  function accuracyOf(white: boolean, lookup: (fen: string) => Analysis | null) {
+  function accuracyOf(
+    white: boolean,
+    lookup: (fen: string) => Analysis | null,
+  ) {
     const scores = moves
       .filter((move) => (move.color === "w") === white)
       .map((move) => {
@@ -602,11 +610,11 @@ export default function Home() {
   return (
     <>
       <main
-        className={`mx-auto w-full max-w-[1560px] px-4 sm:px-6 lg:pb-6 ${
+        className={`mx-auto flex w-full max-w-[1560px] flex-col px-4 sm:px-6 lg:h-dvh lg:overflow-hidden lg:pb-6 ${
           started ? "pb-28 lg:pb-6" : "pb-8"
         }`}
       >
-        <header className="flex items-center justify-between gap-4 py-4">
+        <header className="flex shrink-0 items-center justify-between gap-4 py-4">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
               OpenSage
@@ -626,8 +634,8 @@ export default function Home() {
           )}
         </header>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch lg:gap-8">
-          <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
+        <div className="grid items-start gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch lg:gap-8">
+          <div className="flex flex-col gap-4 lg:min-h-0">
             {/* Board is capped by viewport height so it never overflows. */}
             <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl md:max-w-none lg:max-w-[min(100%,calc(100dvh-10.5rem))]">
               {started && (
@@ -651,38 +659,37 @@ export default function Home() {
                 onDrop={handleDrop}
               />
             </div>
-
-            {(variation() || learnProgress()) && (
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                {variation() && (
-                  <span className="rounded-full bg-white/5 px-3 py-1.5 text-xs font-medium ring-1 ring-white/10 ring-inset">
-                    {variation()}
-                  </span>
-                )}
-                {learnProgress() && (
-                  <span className="bg-primary/15 text-primary rounded-full px-3 py-1.5 text-xs font-semibold">
-                    {learnProgress()}
-                  </span>
-                )}
-              </div>
-            )}
           </div>
 
-          <aside className="bg-panel/80 flex w-full flex-col rounded-[20px] p-5 ring-1 ring-white/10 ring-inset backdrop-blur-xl sm:p-6">
+          <aside className="bg-panel/80 flex w-full flex-col rounded-[20px] p-5 ring-1 ring-white/10 ring-inset backdrop-blur-xl lg:min-h-0">
             {started ? (
-              <div className="flex flex-1 flex-col gap-5">
+              <div className="flex min-h-0 flex-1 flex-col gap-5">
+                {(variation() || learnProgress()) && (
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    {variation() && (
+                      <span className="rounded-full bg-white/5 px-3 py-1.5 text-xs font-medium ring-1 ring-white/10 ring-inset">
+                        {variation()}
+                      </span>
+                    )}
+                    {learnProgress() && (
+                      <span className="bg-primary/15 text-primary rounded-full px-3 py-1.5 text-xs font-semibold">
+                        {learnProgress()}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <PlayPanel
-                history={game.history()}
-                current={shown - 1}
-                qualities={qualities}
-                stats={stats}
-                status={status()}
-                message={message}
-                thinking={thinking}
-                canBack={shown > 0}
-                canForward={reviewing}
-                onHint={handleHint}
-                onBack={handleBack}
+                  history={game.history()}
+                  current={shown - 1}
+                  qualities={qualities}
+                  stats={stats}
+                  status={status()}
+                  message={message}
+                  thinking={thinking}
+                  canBack={shown > 0}
+                  canForward={reviewing}
+                  onHint={handleHint}
+                  onBack={handleBack}
                   onForward={handleForward}
                 />
                 <ReviewPanel
@@ -698,16 +705,18 @@ export default function Home() {
                 />
               </div>
             ) : (
-              <div className="flex flex-1 flex-col gap-6">
-                {settings}
-                <Section title="Progress">
-                  <ProgressSection
-                    progress={progress}
-                    onReset={resetProgress}
-                  />
-                </Section>
-                {/* Sits at the foot of the panel on tall screens. */}
-                <div className="flex flex-col gap-2 lg:mt-auto">
+              <div className="flex min-h-0 flex-1 flex-col gap-5">
+                {/* Settings take the slack; Start stays pinned below them. */}
+                <div className="scroll-soft flex min-h-0 flex-1 flex-col gap-5 lg:overflow-y-auto">
+                  {settings}
+                  <Section title="Progress">
+                    <ProgressSection
+                      progress={progress}
+                      onReset={resetProgress}
+                    />
+                  </Section>
+                </div>
+                <div className="flex shrink-0 flex-col gap-2">
                   <StartButton
                     label="Start game"
                     disabled={!canStart}
@@ -743,11 +752,7 @@ export default function Home() {
         onClose={() => setMenuOpen(false)}
       >
         {settings}
-        <Toggle
-          label="Sounds"
-          on={sound}
-          onChange={setSoundOn}
-        />
+        <Toggle label="Sounds" on={sound} onChange={setSoundOn} />
         <Controls
           onNewGame={reset}
           onUndo={handleUndo}
