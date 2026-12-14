@@ -4,6 +4,11 @@ export type Difficulty = "easy" | "medium" | "hard";
 // +3 means White mates in three.
 export type Score = { cp: number; mate: number | null };
 
+// What the engine made of a position: its score, the move it would play, and
+// how good the runner-up is. The gap between the two is what tells a forced
+// move apart from one of several good ones.
+export type Analysis = { score: Score; best: string; second: Score | null };
+
 // Skill Level is Stockfish's own 0-20 strength setting.
 const SETTINGS: Record<Difficulty, { skill: number; depth: number }> = {
   easy: { skill: 2, depth: 5 },
@@ -50,46 +55,51 @@ export function getBestMove(fen: string, difficulty: Difficulty) {
 
         worker.addEventListener("message", onMessage);
         worker.postMessage(`setoption name Skill Level value ${skill}`);
+        worker.postMessage("setoption name MultiPV value 1");
         worker.postMessage(`position fen ${fen}`);
         worker.postMessage(`go depth ${depth}`);
       }),
   );
 }
 
-// Full-strength evaluation of a position, whatever the chosen difficulty.
+function toScore(kind: string, value: number): Score {
+  return kind === "mate"
+    ? { cp: Math.sign(value) * (MATE_CP - Math.abs(value)), mate: value }
+    : { cp: value, mate: null };
+}
+
+// Full-strength look at a position, whatever the chosen difficulty. Asks for
+// the top two lines so a move can be checked against what the engine wanted.
 export function evaluate(fen: string) {
-  const whiteToMove = fen.split(" ")[1] === "w";
-  const side = whiteToMove ? 1 : -1;
+  const side = fen.split(" ")[1] === "w" ? 1 : -1;
 
   return run(
     () =>
-      new Promise<Score>((resolve) => {
+      new Promise<Analysis>((resolve) => {
         const worker = getEngine();
-        let score: Score = { cp: 0, mate: null };
+        const lines: Record<number, Score> = {};
 
         function onMessage(event: MessageEvent) {
           const line = String(event.data);
-          const found = line.match(/score (cp|mate) (-?\d+)/);
-
+          const found = line.match(/multipv (\d+).*score (cp|mate) (-?\d+)/);
           if (found) {
-            const value = Number(found[2]) * side;
-            score =
-              found[1] === "mate"
-                ? {
-                    cp: Math.sign(value) * (MATE_CP - Math.abs(value)),
-                    mate: value,
-                  }
-                : { cp: value, mate: null };
+            lines[Number(found[1])] = toScore(found[2], Number(found[3]) * side);
           }
 
-          if (/^bestmove/.test(line)) {
+          const done = line.match(/^bestmove (\S+)/);
+          if (done) {
             worker.removeEventListener("message", onMessage);
-            resolve(score);
+            resolve({
+              score: lines[1] ?? { cp: 0, mate: null },
+              best: done[1],
+              second: lines[2] ?? null,
+            });
           }
         }
 
         worker.addEventListener("message", onMessage);
         worker.postMessage("setoption name Skill Level value 20");
+        worker.postMessage("setoption name MultiPV value 2");
         worker.postMessage(`position fen ${fen}`);
         worker.postMessage(`go depth ${EVAL_DEPTH}`);
       }),

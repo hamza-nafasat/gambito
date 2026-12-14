@@ -1,15 +1,20 @@
 import { Chess } from "chess.js";
 import type { Move } from "chess.js";
-import type { Score } from "./stockfish";
+import type { Analysis, Score } from "./stockfish";
 
 export type Quality =
   | "brilliant"
+  | "great"
+  | "book"
   | "best"
   | "excellent"
   | "good"
   | "inaccuracy"
   | "mistake"
+  | "miss"
   | "blunder";
+
+export type Mark = { square: string; quality: Quality };
 
 const VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
 const MATE_CP = 10000;
@@ -22,17 +27,21 @@ const STEPS: [number, Quality][] = [
   [10, "mistake"],
   [5, "inaccuracy"],
   [2, "good"],
-  [0.5, "excellent"],
 ];
+
+// A move is only a find if the runner-up is this much worse.
+const ONLY_MOVE_GAP = 15;
+// Above this the game is decided and the gap stops meaning anything.
+const DECIDED = 92;
+// Below this the mover has nothing left to miss.
+const WINNING = 85;
 
 function moverChance(score: Score, white: boolean) {
   return white ? winChance(score) : 100 - winChance(score);
 }
 
-// The engine's score for a position already assumes best play, so the drop
-// between the score before a move and after it is what the move cost.
-function loss(before: Score, after: Score, white: boolean) {
-  return Math.max(0, moverChance(before, white) - moverChance(after, white));
+function uci(move: Move) {
+  return move.from + move.to + (move.promotion ?? "");
 }
 
 // A sacrifice gives material up and leaves the piece where something cheaper
@@ -47,42 +56,72 @@ function isSacrifice(move: Move) {
   );
 }
 
-export function classify(move: Move, before: Score, after: Score): Quality {
-  const white = move.color === "w";
-  const cost = loss(before, after, white);
-  const step = STEPS.find(([limit]) => cost >= limit);
-  if (step) return step[1];
-
-  // Only call it brilliant when the sacrifice keeps the game won or level.
-  const standing = moverChance(after, white);
-  return isSacrifice(move) && standing > 45 ? "brilliant" : "best";
+// The one move that holds the position, rather than one of several good ones.
+function onlyMove(before: Analysis, white: boolean) {
+  if (!before.second) return false;
+  const chance = moverChance(before.score, white);
+  if (chance > DECIDED) return false;
+  return chance - moverChance(before.second, white) >= ONLY_MOVE_GAP;
 }
 
-export type Mark = { square: string; quality: Quality };
+export function classify(
+  move: Move,
+  before: Analysis,
+  after: Analysis,
+  book: boolean,
+): Quality {
+  if (book) return "book";
 
-export const QUALITY: Record<Quality, { glyph: string; label: string; color: string }> = {
-  brilliant: { glyph: "!!", label: "Brilliant", color: "text-brilliant" },
-  best: { glyph: "★", label: "Best move", color: "text-best" },
-  excellent: { glyph: "!", label: "Excellent", color: "text-excellent" },
-  good: { glyph: "✓", label: "Good", color: "text-good" },
-  inaccuracy: { glyph: "?!", label: "Inaccuracy", color: "text-inaccuracy" },
-  mistake: { glyph: "?", label: "Mistake", color: "text-mistake" },
-  blunder: { glyph: "??", label: "Blunder", color: "text-blunder" },
+  const white = move.color === "w";
+  const chanceAfter = moverChance(after.score, white);
+  const lost = moverChance(before.score, white) - chanceAfter;
+
+  // The engine's score for a position already assumes best play, so the drop
+  // either side of a move is what the move cost.
+  if (uci(move) === before.best) {
+    if (isSacrifice(move) && chanceAfter > 45) return "brilliant";
+    if (onlyMove(before, white)) return "great";
+    return "best";
+  }
+
+  // Letting a won game slip reads differently from going wrong in a level one.
+  // Still losing badly after it is a blunder, not a missed win.
+  const hadWin = moverChance(before.score, white) >= WINNING;
+  if (hadWin && lost >= 10 && chanceAfter >= 25) return "miss";
+
+  const step = STEPS.find(([limit]) => lost >= limit);
+  return step ? step[1] : "excellent";
+}
+
+export const QUALITY: Record<Quality, { label: string; color: string }> = {
+  brilliant: { label: "Brilliant", color: "text-brilliant" },
+  great: { label: "Great", color: "text-great" },
+  book: { label: "Book", color: "text-book" },
+  best: { label: "Best move", color: "text-best" },
+  excellent: { label: "Excellent", color: "text-excellent" },
+  good: { label: "Good", color: "text-good" },
+  inaccuracy: { label: "Inaccuracy", color: "text-inaccuracy" },
+  mistake: { label: "Mistake", color: "text-mistake" },
+  miss: { label: "Miss", color: "text-miss" },
+  blunder: { label: "Blunder", color: "text-blunder" },
 };
+
+// A finished game has no engine score, so read the result off the board.
+export function terminalScore(fen: string): Analysis | null {
+  const position = new Chess(fen);
+  let score: Score | null = null;
+
+  if (position.isCheckmate()) {
+    score = position.turn() === "b" ? { cp: MATE_CP, mate: 0 } : { cp: -MATE_CP, mate: 0 };
+  } else if (position.isGameOver()) {
+    score = { cp: 0, mate: null };
+  }
+  return score ? { score, best: "", second: null } : null;
+}
 
 // Win chance for White, 0-100. Lichess' fit of score to real game results.
 export function winChance(score: Score) {
   return 100 / (1 + Math.exp(-0.00368208 * score.cp));
-}
-
-// A finished game has no engine score, so read the result off the board.
-export function terminalScore(fen: string): Score | null {
-  const position = new Chess(fen);
-  if (position.isCheckmate()) {
-    const whiteWon = position.turn() === "b";
-    return { cp: whiteWon ? MATE_CP : -MATE_CP, mate: 0 };
-  }
-  return position.isGameOver() ? { cp: 0, mate: null } : null;
 }
 
 export function scoreText(score: Score) {

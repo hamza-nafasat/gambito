@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { toMovePairs } from "@/lib/helpers";
-import { QUALITY } from "@/lib/review";
+import QualityIcon from "./QualityIcon";
 import type { Quality } from "@/lib/review";
 
 type Props = {
@@ -58,12 +58,7 @@ export default function MoveList({ history, current, qualities }: Props) {
                     >
                       {san}
                       {quality && (
-                        <span
-                          className={`text-xs font-bold ${QUALITY[quality].color}`}
-                          title={QUALITY[quality].label}
-                        >
-                          {QUALITY[quality].glyph}
-                        </span>
+                        <QualityIcon quality={quality} className="w-3.5" />
                       )}
                     </span>
                   );

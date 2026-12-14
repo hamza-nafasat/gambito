@@ -12,6 +12,22 @@ export const openings = data as Opening[];
 
 export const families = [...new Set(openings.map((o) => o.family))].sort();
 
+let theory: Set<string> | null = null;
+
+// Every position a named opening passes through, so a move can be recognised
+// as theory instead of being scored by the engine.
+export function inBook(history: string[]) {
+  if (!theory) {
+    theory = new Set();
+    for (const opening of openings) {
+      for (let i = 1; i <= opening.moves.length; i++) {
+        theory.add(opening.moves.slice(0, i).join(" "));
+      }
+    }
+  }
+  return theory.has(history.join(" "));
+}
+
 export function getOpening(id: string) {
   return openings.find((opening) => opening.id === id) ?? null;
 }

@@ -9,13 +9,16 @@
   --color-primary-hover: #a3d160;
   --color-text-secondary: #bababa;
 
-  /* Move quality, one colour each, as chess.com marks them */
+  /* Move quality, sampled from chess.com's own marks */
   --color-brilliant: #26c2a3;
-  --color-best: #81b64c;
-  --color-excellent: #749bbf;
+  --color-great: #749bbf;
+  --color-book: #c59873;
+  --color-best: #80b64b;
+  --color-excellent: #80b64b;
   --color-good: #95b776;
   --color-inaccuracy: #f7c631;
   --color-mistake: #ffa459;
+  --color-miss: #ff7769;
   --color-blunder: #fa412d;
 
   /* Board square overlays */

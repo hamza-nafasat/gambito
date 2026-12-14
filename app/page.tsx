@@ -8,13 +8,14 @@ import ActionBar from "@/components/ActionBar";
 import SidePanel from "@/components/SidePanel";
 import type { Mode } from "@/components/Segmented";
 import { evaluate, getBestMove } from "@/lib/stockfish";
-import type { Difficulty, Score } from "@/lib/stockfish";
+import type { Analysis, Difficulty } from "@/lib/stockfish";
 import { classify, terminalScore } from "@/lib/review";
 import type { Mark } from "@/lib/review";
 import {
   commonFamilyMove,
   currentVariation,
   getOpening,
+  inBook,
   randomFamilyMove,
 } from "@/lib/openings";
 import { getTrap, trapMessage } from "@/lib/traps";
@@ -84,7 +85,7 @@ export default function Home() {
   // How many plies the board is showing; null means the live position.
   const [reviewIndex, setReviewIndex] = useState<number | null>(null);
   // Scores are keyed by position, so they survive undo and a new game.
-  const [evals, setEvals] = useState<Record<string, Score>>({});
+  const [evals, setEvals] = useState<Record<string, Analysis>>({});
   const pending = useRef(new Set<string>());
 
   const playerTurn = game.turn() === playerColor[0];
@@ -111,10 +112,12 @@ export default function Home() {
   const shownScore = scoreAt(viewFen);
 
   // A move's quality is the drop between the scores either side of it.
-  const qualities = moves.map((move) => {
+  const sans = moves.map((move) => move.san);
+  const qualities = moves.map((move, index) => {
     const before = scoreAt(move.before);
     const after = scoreAt(move.after);
-    return before && after ? classify(move, before, after) : null;
+    if (!before || !after) return null;
+    return classify(move, before, after, inBook(sans.slice(0, index + 1)));
   });
   // Mark the player's last move and the coach's reply to it. Moving again
   // starts a fresh pair, so only the moves being compared stay marked.
@@ -401,7 +404,10 @@ export default function Home() {
             {/* Board is capped by viewport height so it never overflows. */}
             <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl md:max-w-none lg:max-w-[min(100%,calc(100dvh-14rem))]">
               <div className="mb-2.5 px-4 sm:px-0">
-                <EvalBar score={shownScore} orientation={orientation} />
+                <EvalBar
+                score={shownScore && shownScore.score}
+                orientation={orientation}
+              />
               </div>
 
               <Board
