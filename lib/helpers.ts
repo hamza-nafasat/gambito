@@ -42,3 +42,12 @@ export function kingSquare(game: Chess) {
   }
   return null;
 }
+
+// Where a square sits on the board, as a column and row from the top left.
+export function squareAt(square: string, orientation: "white" | "black") {
+  const file = square.charCodeAt(0) - 97;
+  const rank = Number(square[1]) - 1;
+  return orientation === "white"
+    ? { col: file, row: 7 - rank }
+    : { col: 7 - file, row: rank };
+}

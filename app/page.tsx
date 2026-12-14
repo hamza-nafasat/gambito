@@ -123,13 +123,13 @@ export default function Home() {
   // starts a fresh pair, so only the moves being compared stay marked.
   const marks: Mark[] = [];
   for (let ply = shown - 1; ply >= 0; ply--) {
+    const { from, to, color } = moves[ply];
     const quality = qualities[ply];
-    const square = moves[ply].to;
     // A capture can put two marks on one square; the later move wins.
-    if (quality && !marks.some((mark) => mark.square === square)) {
-      marks.push({ square, quality });
+    if (quality && !marks.some((mark) => mark.to === to)) {
+      marks.push({ from, to, quality });
     }
-    if (moves[ply].color === playerColor[0]) break;
+    if (color === playerColor[0]) break;
   }
   // Traps belong to Play mode only.
   const trapId = mode === "play" ? coachTrapId : "";

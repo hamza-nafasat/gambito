@@ -1,4 +1,5 @@
 import QualityIcon from "./QualityIcon";
+import { squareAt } from "@/lib/helpers";
 import type { Quality } from "@/lib/review";
 
 type Props = {
@@ -9,10 +10,7 @@ type Props = {
 
 // Sits in the top corner of the square the move landed on.
 export default function QualityBadge({ quality, square, orientation }: Props) {
-  const file = square.charCodeAt(0) - 97;
-  const rank = Number(square[1]) - 1;
-  const col = orientation === "white" ? file : 7 - file;
-  const row = orientation === "white" ? 7 - rank : rank;
+  const { col, row } = squareAt(square, orientation);
 
   return (
     <QualityIcon

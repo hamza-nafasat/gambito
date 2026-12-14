@@ -3,6 +3,7 @@
 import { useSyncExternalStore, type CSSProperties } from "react";
 import { Chessboard } from "react-chessboard";
 import QualityBadge from "./QualityBadge";
+import MoveFlash from "./MoveFlash";
 import type { Mark } from "@/lib/review";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -91,11 +92,23 @@ export default function Board({
         }}
       />
 
+      {/* Keyed by position so the tint replays on every new move. */}
+      {marks.flatMap((mark) =>
+        [mark.from, mark.to].map((square) => (
+          <MoveFlash
+            key={`${fen}-${square}`}
+            quality={mark.quality}
+            square={square}
+            orientation={orientation}
+          />
+        )),
+      )}
+
       {marks.map((mark) => (
         <QualityBadge
-          key={mark.square}
+          key={mark.to}
           quality={mark.quality}
-          square={mark.square}
+          square={mark.to}
           orientation={orientation}
         />
       ))}

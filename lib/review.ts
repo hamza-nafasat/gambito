@@ -14,7 +14,7 @@ export type Quality =
   | "miss"
   | "blunder";
 
-export type Mark = { square: string; quality: Quality };
+export type Mark = { from: string; to: string; quality: Quality };
 
 const VALUE: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
 const MATE_CP = 10000;

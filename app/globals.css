@@ -3,8 +3,8 @@
 @theme static {
   --color-bg: #312e2b;
   --color-panel: #262421;
-  --color-board-light: #eeeed2;
-  --color-board-dark: #769656;
+  --color-board-light: #c9aa74;
+  --color-board-dark: #825b37;
   --color-primary: #81b64c;
   --color-primary-hover: #a3d160;
   --color-text-secondary: #bababa;
@@ -23,12 +23,22 @@
 
   /* Board square overlays */
   --color-square-hint: oklch(0.72 0.14 134 / 0.55);
-  --color-square-last: oklch(0.91 0.13 100 / 0.38);
+  --color-square-last: oklch(0.91 0.14 100 / 0.5);
   --color-square-check: oklch(0.58 0.21 25 / 0.55);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --animate-rise: rise 180ms ease-out;
+  --animate-flash: flash 900ms ease-out forwards;
+}
+
+@keyframes flash {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes rise {
