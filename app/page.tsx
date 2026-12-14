@@ -9,7 +9,7 @@ import SidePanel from "@/components/SidePanel";
 import type { Mode } from "@/components/Segmented";
 import { evaluate, getBestMove } from "@/lib/stockfish";
 import type { Difficulty, Score } from "@/lib/stockfish";
-import { QUALITY, classify, terminalScore } from "@/lib/review";
+import { classify, terminalScore } from "@/lib/review";
 import {
   commonFamilyMove,
   currentVariation,
@@ -398,20 +398,14 @@ export default function Home() {
                 hint={hint}
                 lastMove={lastMove}
                 checkSquare={checkSquare}
+                quality={shownQuality}
                 interactive={!reviewing}
                 onDrop={handleDrop}
               />
             </div>
 
-            {(variation() || progress() || shownQuality) && (
+            {(variation() || progress()) && (
               <div className="flex flex-wrap items-center justify-center gap-2">
-                {shownQuality && (
-                  <span
-                    className={`rounded-full bg-white/5 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/10 ring-inset ${QUALITY[shownQuality].color}`}
-                  >
-                    {QUALITY[shownQuality].glyph} {QUALITY[shownQuality].label}
-                  </span>
-                )}
                 {variation() && (
                   <span className="rounded-full bg-white/5 px-3 py-1.5 text-xs font-medium ring-1 ring-white/10 ring-inset">
                     {variation()}

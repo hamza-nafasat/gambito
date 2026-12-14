@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore, type CSSProperties } from "react";
 import { Chessboard } from "react-chessboard";
+import QualityBadge from "./QualityBadge";
+import type { Quality } from "@/lib/review";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -19,6 +21,7 @@ type Props = {
   hint: Square | null;
   lastMove: Square | null;
   checkSquare: string | null;
+  quality: Quality | null;
   interactive: boolean;
   onDrop: (from: string, to: string) => boolean;
 };
@@ -36,6 +39,7 @@ export default function Board({
   hint,
   lastMove,
   checkSquare,
+  quality,
   interactive,
   onDrop,
 }: Props) {
@@ -58,7 +62,7 @@ export default function Board({
   }
 
   return (
-    <div className="overflow-hidden rounded-[20px] shadow-2xl shadow-black/50 ring-1 ring-black/30 max-sm:rounded-none">
+    <div className="relative overflow-hidden rounded-[20px] shadow-2xl shadow-black/50 ring-1 ring-black/30 max-sm:rounded-none">
       <Chessboard
         options={{
           position: fen,
@@ -86,6 +90,14 @@ export default function Board({
             targetSquare ? onDrop(sourceSquare, targetSquare) : false,
         }}
       />
+
+      {quality && lastMove && (
+        <QualityBadge
+          quality={quality}
+          square={lastMove.to}
+          orientation={orientation}
+        />
+      )}
     </div>
   );
 }
