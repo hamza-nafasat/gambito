@@ -30,6 +30,16 @@
 
   --animate-rise: rise 180ms ease-out;
   --animate-flash: flash 900ms ease-out forwards;
+  --animate-slide: slide 200ms ease-out;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 @keyframes flash {

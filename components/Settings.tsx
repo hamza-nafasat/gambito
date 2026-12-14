@@ -1,0 +1,140 @@
+import Segmented, { type Mode } from "./Segmented";
+import Picker, { type PickerItem } from "./Picker";
+import LinePicker from "./LinePicker";
+import { families, variationsOf } from "@/lib/openings";
+import { traps } from "@/lib/traps";
+import type { Difficulty } from "@/lib/stockfish";
+
+type Props = {
+  mode: Mode;
+  playerColor: "white" | "black";
+  difficulty: Difficulty;
+  coachFamily: string;
+  coachVariationId: string;
+  hintFamily: string;
+  hintVariationId: string;
+  coachTrapId: string;
+  hintTrapId: string;
+  onMode: (mode: Mode) => void;
+  onPlayerColor: (color: "white" | "black") => void;
+  onDifficulty: (difficulty: Difficulty) => void;
+  onCoachFamily: (family: string) => void;
+  onCoachVariationId: (id: string) => void;
+  onHintFamily: (family: string) => void;
+  onHintVariationId: (id: string) => void;
+  onCoachTrapId: (id: string) => void;
+  onHintTrapId: (id: string) => void;
+};
+
+const trapItems: PickerItem[] = traps.map((trap) => ({
+  id: trap.id,
+  name: trap.name,
+  tag: trap.opening,
+}));
+
+const LINE_LABEL: Record<Mode, string> = {
+  play: "Coach plays",
+  learn: "Line to learn",
+  beat: "Opening to beat",
+};
+
+const SIDE_LABEL: Record<Mode, string> = {
+  play: "Play as",
+  learn: "Side to learn",
+  beat: "Play as",
+};
+
+function variationItems(family: string): PickerItem[] {
+  return variationsOf(family).map((opening) => ({
+    id: opening.id,
+    name: opening.name,
+    tag: opening.eco,
+  }));
+}
+
+export default function Settings(props: Props) {
+  const { mode } = props;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Segmented
+        value={mode}
+        options={[
+          { value: "play", label: "Play" },
+          { value: "learn", label: "Learn" },
+          { value: "beat", label: "Beat" },
+        ]}
+        onChange={(value) => props.onMode(value as Mode)}
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        <Segmented
+          label={SIDE_LABEL[mode]}
+          value={props.playerColor}
+          options={[
+            { value: "white", label: "White" },
+            { value: "black", label: "Black" },
+          ]}
+          onChange={(value) => props.onPlayerColor(value as "white" | "black")}
+        />
+        {mode !== "learn" && (
+          <Segmented
+            label="Difficulty"
+            value={props.difficulty}
+            options={[
+              { value: "easy", label: "Easy" },
+              { value: "medium", label: "Medium" },
+              { value: "hard", label: "Hard" },
+            ]}
+            onChange={(value) => props.onDifficulty(value as Difficulty)}
+          />
+        )}
+      </div>
+
+      <LinePicker
+        label={LINE_LABEL[mode]}
+        groupLabel="No opening"
+        group={props.coachFamily}
+        lineId={props.coachVariationId}
+        groups={families}
+        lines={variationItems(props.coachFamily)}
+        anyLabel="Any variation"
+        onGroup={props.onCoachFamily}
+        onLine={props.onCoachVariationId}
+      />
+
+      {mode === "play" && (
+        <LinePicker
+          label="Hints follow"
+          groupLabel="No opening"
+          group={props.hintFamily}
+          lineId={props.hintVariationId}
+          groups={families}
+          lines={variationItems(props.hintFamily)}
+          anyLabel="Any variation"
+          onGroup={props.onHintFamily}
+          onLine={props.onHintVariationId}
+        />
+      )}
+
+      {mode === "play" && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <Picker
+            label="Coach trap"
+            value={props.coachTrapId}
+            items={trapItems}
+            emptyLabel="No trap"
+            onChange={props.onCoachTrapId}
+          />
+          <Picker
+            label="Hint trap"
+            value={props.hintTrapId}
+            items={trapItems}
+            emptyLabel="No trap"
+            onChange={props.onHintTrapId}
+          />
+        </div>
+      )}
+    </div>
+  );
+}

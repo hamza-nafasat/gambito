@@ -5,7 +5,13 @@ import { Chess } from "chess.js";
 import Board from "@/components/Board";
 import EvalBar from "@/components/EvalBar";
 import ActionBar from "@/components/ActionBar";
-import SidePanel from "@/components/SidePanel";
+import Settings from "@/components/Settings";
+import PlayPanel from "@/components/PlayPanel";
+import Drawer from "@/components/Drawer";
+import StartButton from "@/components/StartButton";
+import Controls from "@/components/Controls";
+import IconButton from "@/components/IconButton";
+import { MenuIcon } from "@/components/Icons";
 import type { Mode } from "@/components/Segmented";
 import { evaluate, getBestMove } from "@/lib/stockfish";
 import type { Analysis, Difficulty } from "@/lib/stockfish";
@@ -84,6 +90,9 @@ export default function Home() {
   const [thinking, setThinking] = useState(false);
   // How many plies the board is showing; null means the live position.
   const [reviewIndex, setReviewIndex] = useState<number | null>(null);
+  // The board is set up first; the panel only shows a game once it starts.
+  const [started, setStarted] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   // Scores are keyed by position, so they survive undo and a new game.
   const [evals, setEvals] = useState<Record<string, Analysis>>({});
   const pending = useRef(new Set<string>());
@@ -158,7 +167,7 @@ export default function Home() {
   // The opponent replies whenever the position settles on its turn. In Learn
   // mode it only plays book moves, so the line simply stops at the end.
   useEffect(() => {
-    if (playerTurn || game.isGameOver()) return;
+    if (!started || playerTurn || game.isGameOver()) return;
 
     let active = true;
     const timer = setTimeout(async () => {
@@ -193,6 +202,7 @@ export default function Home() {
       clearTimeout(timer);
     };
   }, [
+    started,
     fen,
     playerTurn,
     mode,
@@ -203,6 +213,11 @@ export default function Home() {
     playerColor,
     game,
   ]);
+
+  function handleStart() {
+    reset();
+    setStarted(true);
+  }
 
   function handleBack() {
     setHint(null);
@@ -387,28 +402,68 @@ export default function Home() {
       : "Out of book";
   }
 
+  const settings = (
+    <Settings
+      mode={mode}
+      playerColor={playerColor}
+      difficulty={difficulty}
+      coachFamily={coachFamily}
+      coachVariationId={coachVariationId}
+      hintFamily={hintFamily}
+      hintVariationId={hintVariationId}
+      coachTrapId={coachTrapId}
+      hintTrapId={hintTrapId}
+      onMode={handleMode}
+      onPlayerColor={handlePlayerColor}
+      onDifficulty={setDifficulty}
+      onCoachFamily={handleCoachFamily}
+      onCoachVariationId={handleCoachVariationId}
+      onHintFamily={setHintFamily}
+      onHintVariationId={setHintVariationId}
+      onCoachTrapId={setCoachTrapId}
+      onHintTrapId={setHintTrapId}
+    />
+  );
+
   return (
     <>
-      <main className="mx-auto w-full max-w-[1400px] px-4 pb-28 sm:px-6 lg:pb-10">
-        <header className="py-6 lg:py-8">
-          <h1 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
-            OpenSage
-          </h1>
-          <p className="text-text-secondary mt-1.5 text-sm">
-            Play an opening, learn its theory, or practise beating it.
-          </p>
+      <main
+        className={`mx-auto w-full max-w-[1560px] px-4 sm:px-6 lg:pb-6 ${
+          started ? "pb-28 lg:pb-6" : "pb-8"
+        }`}
+      >
+        <header className="flex items-center justify-between gap-4 py-4">
+          <div className="min-w-0">
+            <h1 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+              OpenSage
+            </h1>
+            {!started && (
+              <p className="text-text-secondary mt-1 text-sm">
+                Play an opening, learn its theory, or practise beating it.
+              </p>
+            )}
+          </div>
+          {started && (
+            <div className="max-lg:hidden">
+              <IconButton label="Settings" onClick={() => setMenuOpen(true)}>
+                <MenuIcon />
+              </IconButton>
+            </div>
+          )}
         </header>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch lg:gap-8">
           <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
             {/* Board is capped by viewport height so it never overflows. */}
-            <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl md:max-w-none lg:max-w-[min(100%,calc(100dvh-14rem))]">
-              <div className="mb-2.5 px-4 sm:px-0">
-                <EvalBar
-                score={shownScore && shownScore.score}
-                orientation={orientation}
-              />
-              </div>
+            <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl md:max-w-none lg:max-w-[min(100%,calc(100dvh-10.5rem))]">
+              {started && (
+                <div className="mb-2.5 px-4 sm:px-0">
+                  <EvalBar
+                    score={shownScore && shownScore.score}
+                    orientation={orientation}
+                  />
+                </div>
+              )}
 
               <Board
                 fen={viewFen}
@@ -417,7 +472,7 @@ export default function Home() {
                 lastMove={lastMove}
                 checkSquare={checkSquare}
                 marks={marks}
-                interactive={!reviewing}
+                interactive={started && !reviewing}
                 onDrop={handleDrop}
               />
             </div>
@@ -438,59 +493,61 @@ export default function Home() {
             )}
           </div>
 
-          <SidePanel
-            mode={mode}
-            playerColor={playerColor}
-            difficulty={difficulty}
-            coachFamily={coachFamily}
-            coachVariationId={coachVariationId}
-            hintFamily={hintFamily}
-            hintVariationId={hintVariationId}
-            coachTrapId={coachTrapId}
-            hintTrapId={hintTrapId}
-            history={game.history()}
-            current={shown - 1}
-            qualities={qualities}
-            stats={stats}
-            status={status()}
-            message={message}
-            thinking={thinking}
-            canBack={shown > 0}
-            canForward={reviewing}
-            onMode={handleMode}
-            onPlayerColor={handlePlayerColor}
-            onDifficulty={setDifficulty}
-            onCoachFamily={handleCoachFamily}
-            onCoachVariationId={handleCoachVariationId}
-            onHintFamily={setHintFamily}
-            onHintVariationId={setHintVariationId}
-            onCoachTrapId={setCoachTrapId}
-            onHintTrapId={setHintTrapId}
-            onHint={handleHint}
-            onBack={handleBack}
-            onForward={handleForward}
-            onNewGame={reset}
-            onUndo={handleUndo}
-            onFlip={() =>
-              setOrientation(orientation === "white" ? "black" : "white")
-            }
-          />
+          <aside className="bg-panel/80 flex w-full flex-col rounded-[20px] p-5 ring-1 ring-white/10 ring-inset backdrop-blur-xl sm:p-6">
+            {started ? (
+              <PlayPanel
+                history={game.history()}
+                current={shown - 1}
+                qualities={qualities}
+                stats={stats}
+                status={status()}
+                message={message}
+                thinking={thinking}
+                canBack={shown > 0}
+                canForward={reviewing}
+                onHint={handleHint}
+                onBack={handleBack}
+                onForward={handleForward}
+              />
+            ) : (
+              <div className="flex flex-1 flex-col gap-6">
+                {settings}
+                {/* Sits at the foot of the panel on tall screens. */}
+                <div className="lg:mt-auto">
+                  <StartButton label="Start game" onClick={handleStart} />
+                </div>
+              </div>
+            )}
+          </aside>
         </div>
       </main>
 
-      <ActionBar
-        thinking={thinking}
-        canBack={shown > 0}
-        canForward={reviewing}
-        onHint={handleHint}
-        onBack={handleBack}
-        onForward={handleForward}
-        onNewGame={reset}
-        onUndo={handleUndo}
-        onFlip={() =>
-          setOrientation(orientation === "white" ? "black" : "white")
-        }
-      />
+      {started && (
+        <ActionBar
+          thinking={thinking}
+          canBack={shown > 0}
+          canForward={reviewing}
+          onHint={handleHint}
+          onBack={handleBack}
+          onForward={handleForward}
+          onMenu={() => setMenuOpen(true)}
+        />
+      )}
+
+      <Drawer
+        open={menuOpen}
+        title="Settings"
+        onClose={() => setMenuOpen(false)}
+      >
+        {settings}
+        <Controls
+          onNewGame={reset}
+          onUndo={handleUndo}
+          onFlip={() =>
+            setOrientation(orientation === "white" ? "black" : "white")
+          }
+        />
+      </Drawer>
     </>
   );
 }

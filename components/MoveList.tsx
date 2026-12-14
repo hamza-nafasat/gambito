@@ -22,14 +22,14 @@ export default function MoveList({ history, current, qualities }: Props) {
   }, [history.length]);
 
   return (
-    <div>
+    <div className="flex min-h-0 flex-1 flex-col">
       <span className="text-text-secondary mb-2 block text-[11px] font-medium tracking-[0.08em] uppercase">
         Moves
       </span>
 
       <div
         ref={listRef}
-        className="scroll-soft h-40 overflow-y-auto rounded-2xl bg-white/5 p-1 ring-1 ring-white/10 ring-inset"
+        className="scroll-soft min-h-40 flex-1 overflow-y-auto rounded-2xl bg-white/5 p-1 ring-1 ring-white/10 ring-inset"
       >
         {pairs.length === 0 ? (
           <p className="text-text-secondary px-3 py-3 text-sm">No moves yet.</p>
