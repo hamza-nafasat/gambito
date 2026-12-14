@@ -1,0 +1,32 @@
+[
+  {
+    "id": "italian",
+    "name": "Italian Game",
+    "side": "white",
+    "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "c3", "Nf6", "d3", "d6"]
+  },
+  {
+    "id": "caro-kann",
+    "name": "Caro-Kann Defence",
+    "side": "black",
+    "moves": ["e4", "c6", "d4", "d5", "Nc3", "dxe4", "Nxe4", "Bf5", "Ng3", "Bg6"]
+  },
+  {
+    "id": "kings-indian",
+    "name": "King's Indian Defence",
+    "side": "black",
+    "moves": ["d4", "Nf6", "c4", "g6", "Nc3", "Bg7", "e4", "d6", "Nf3", "O-O"]
+  },
+  {
+    "id": "sicilian",
+    "name": "Sicilian Defence",
+    "side": "black",
+    "moves": ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"]
+  },
+  {
+    "id": "london",
+    "name": "London System",
+    "side": "white",
+    "moves": ["d4", "d5", "Bf4", "Nf6", "e3", "e6", "Nf3", "c5", "c3", "Nc6"]
+  }
+]

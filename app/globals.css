@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+/* static: keep every token as a CSS variable, the board reads two of them inline. */
+@theme static {
+  --color-bg: #312e2b;
+  --color-panel: #262421;
+  --color-board-light: #eeeed2;
+  --color-board-dark: #769656;
+  --color-primary: #81b64c;
+  --color-primary-hover: #a3d160;
+  --color-text-secondary: #bababa;
+}
+
+body {
+  background: var(--color-bg);
+  color: #ffffff;
+}
