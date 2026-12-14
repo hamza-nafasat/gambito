@@ -1,4 +1,5 @@
 import data from "@/data/openings.json";
+import replies from "@/data/reply-scores.json";
 
 export type Opening = {
   id: string;
@@ -34,6 +35,51 @@ export function sideOf(family: string): Side {
 
 export function familiesFor(side: Side) {
   return families.filter((family) => sideOf(family) === side);
+}
+
+const pairs = new Map<string, string[]>();
+
+// The two moves a family is reached by: White's opener and Black's reply.
+// Kept once per family, since ranking asks for every one of them.
+function openingMoves(family: string) {
+  const known = pairs.get(family);
+  if (known) return known;
+
+  const counts = new Map<string, number>();
+  for (const opening of variationsOf(family)) {
+    const key = opening.moves.slice(0, 2).join(" ");
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const moves = [...counts].sort((a, b) => b[1] - a[1])[0][0].split(" ");
+  pairs.set(family, moves);
+  return moves;
+}
+
+const scores: Record<string, Record<string, number>> = replies;
+
+// Defences ordered by how Black scores against an opening, best first. Ones
+// that answer a different first move can only come up by transposition, so
+// they sit below; replies the masters database barely has come last.
+export function rankedAgainst(list: string[], whiteFamily: string) {
+  if (!whiteFamily) return list;
+  const [opener] = openingMoves(whiteFamily);
+  const table = scores[opener] ?? {};
+  return list
+    .map((family) => {
+      const [white, reply] = openingMoves(family);
+      return {
+        family,
+        direct: white === opener,
+        score: table[reply] ?? 0,
+      };
+    })
+    .sort(
+      (a, b) =>
+        Number(b.direct) - Number(a.direct) ||
+        b.score - a.score ||
+        a.family.localeCompare(b.family),
+    )
+    .map((entry) => entry.family);
 }
 
 let theory: Set<string> | null = null;

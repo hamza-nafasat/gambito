@@ -2,7 +2,12 @@ import Segmented, { type Mode } from "./Segmented";
 import Picker, { type PickerItem } from "./Picker";
 import LinePicker from "./LinePicker";
 import Section from "./Section";
-import { familiesFor, variationsOf, type Side } from "@/lib/openings";
+import {
+  familiesFor,
+  rankedAgainst,
+  variationsOf,
+  type Side,
+} from "@/lib/openings";
 import { trapsFor } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
 
@@ -47,6 +52,12 @@ const SIDE_LABEL: Record<Mode, string> = {
   learn: "Side to learn",
   beat: "Play as",
 };
+
+// Black's defences are listed strongest-first against White's chosen opening.
+function groupsFor(side: Side, whiteFamily: string) {
+  const list = familiesFor(side);
+  return side === "black" ? rankedAgainst(list, whiteFamily) : list;
+}
 
 function variationItems(family: string, done: string[]): PickerItem[] {
   return variationsOf(family).map((opening) => ({
@@ -107,7 +118,7 @@ export default function Settings(props: Props) {
         groupLabel="No opening"
         group={props.coachFamily}
         lineId={props.coachVariationId}
-        groups={familiesFor(coachSide)}
+        groups={groupsFor(coachSide, props.hintFamily)}
         lines={variationItems(props.coachFamily, props.doneLines)}
         anyLabel="Any variation"
         onGroup={props.onCoachFamily}
@@ -121,7 +132,7 @@ export default function Settings(props: Props) {
             groupLabel="No opening"
             group={props.hintFamily}
             lineId={props.hintVariationId}
-            groups={familiesFor(playerColor)}
+            groups={groupsFor(playerColor, props.coachFamily)}
             lines={variationItems(props.hintFamily, props.doneLines)}
             anyLabel="Any variation"
             onGroup={props.onHintFamily}
