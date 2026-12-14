@@ -13,6 +13,14 @@ export function uciSquares(uci: string) {
   return { from: uci.slice(0, 2), to: uci.slice(2, 4) };
 }
 
+// The line's next move for a game that has played `history`,
+// or null when the game has left the line. Used for openings and traps.
+export function bookMoveAt(line: string[], history: string[]): string | null {
+  if (history.length >= line.length) return null;
+  const onLine = history.every((san, index) => san === line[index]);
+  return onLine ? line[history.length] : null;
+}
+
 // ["e4", "e5", "Nf3"] -> [["e4", "e5"], ["Nf3"]] for the PGN-style move list.
 export function toMovePairs(history: string[]) {
   const pairs: string[][] = [];
