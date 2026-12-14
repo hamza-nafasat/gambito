@@ -58,10 +58,12 @@ export function classify(move: Move, before: Score, after: Score): Quality {
   return isSacrifice(move) && standing > 45 ? "brilliant" : "best";
 }
 
+export type Mark = { square: string; quality: Quality };
+
 export const QUALITY: Record<Quality, { glyph: string; label: string; color: string }> = {
   brilliant: { glyph: "!!", label: "Brilliant", color: "text-brilliant" },
   best: { glyph: "★", label: "Best move", color: "text-best" },
-  excellent: { glyph: "!", label: "Excellent", color: "text-best" },
+  excellent: { glyph: "!", label: "Excellent", color: "text-excellent" },
   good: { glyph: "✓", label: "Good", color: "text-good" },
   inaccuracy: { glyph: "?!", label: "Inaccuracy", color: "text-inaccuracy" },
   mistake: { glyph: "?", label: "Mistake", color: "text-mistake" },

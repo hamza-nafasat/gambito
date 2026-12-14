@@ -3,7 +3,7 @@
 import { useSyncExternalStore, type CSSProperties } from "react";
 import { Chessboard } from "react-chessboard";
 import QualityBadge from "./QualityBadge";
-import type { Quality } from "@/lib/review";
+import type { Mark } from "@/lib/review";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -21,7 +21,7 @@ type Props = {
   hint: Square | null;
   lastMove: Square | null;
   checkSquare: string | null;
-  quality: Quality | null;
+  marks: Mark[];
   interactive: boolean;
   onDrop: (from: string, to: string) => boolean;
 };
@@ -39,7 +39,7 @@ export default function Board({
   hint,
   lastMove,
   checkSquare,
-  quality,
+  marks,
   interactive,
   onDrop,
 }: Props) {
@@ -91,13 +91,14 @@ export default function Board({
         }}
       />
 
-      {quality && lastMove && (
+      {marks.map((mark) => (
         <QualityBadge
-          quality={quality}
-          square={lastMove.to}
+          key={mark.square}
+          quality={mark.quality}
+          square={mark.square}
           orientation={orientation}
         />
-      )}
+      ))}
     </div>
   );
 }

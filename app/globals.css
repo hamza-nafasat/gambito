@@ -9,10 +9,11 @@
   --color-primary-hover: #a3d160;
   --color-text-secondary: #bababa;
 
-  /* Move quality */
+  /* Move quality, one colour each, as chess.com marks them */
   --color-brilliant: #26c2a3;
   --color-best: #81b64c;
-  --color-good: #a8b89a;
+  --color-excellent: #749bbf;
+  --color-good: #95b776;
   --color-inaccuracy: #f7c631;
   --color-mistake: #ffa459;
   --color-blunder: #fa412d;

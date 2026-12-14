@@ -10,6 +10,7 @@ import type { Mode } from "@/components/Segmented";
 import { evaluate, getBestMove } from "@/lib/stockfish";
 import type { Difficulty, Score } from "@/lib/stockfish";
 import { classify, terminalScore } from "@/lib/review";
+import type { Mark } from "@/lib/review";
 import {
   commonFamilyMove,
   currentVariation,
@@ -115,7 +116,18 @@ export default function Home() {
     const after = scoreAt(move.after);
     return before && after ? classify(move, before, after) : null;
   });
-  const shownQuality = shown > 0 ? qualities[shown - 1] : null;
+  // Mark the player's last move and the coach's reply to it. Moving again
+  // starts a fresh pair, so only the moves being compared stay marked.
+  const marks: Mark[] = [];
+  for (let ply = shown - 1; ply >= 0; ply--) {
+    const quality = qualities[ply];
+    const square = moves[ply].to;
+    // A capture can put two marks on one square; the later move wins.
+    if (quality && !marks.some((mark) => mark.square === square)) {
+      marks.push({ square, quality });
+    }
+    if (moves[ply].color === playerColor[0]) break;
+  }
   // Traps belong to Play mode only.
   const trapId = mode === "play" ? coachTrapId : "";
   const coachChoice = {
@@ -398,7 +410,7 @@ export default function Home() {
                 hint={hint}
                 lastMove={lastMove}
                 checkSquare={checkSquare}
-                quality={shownQuality}
+                marks={marks}
                 interactive={!reviewing}
                 onDrop={handleDrop}
               />
