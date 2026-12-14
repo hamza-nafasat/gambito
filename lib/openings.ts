@@ -1,5 +1,5 @@
 import data from "@/data/openings.json";
-import replies from "@/data/reply-scores.json";
+import lineScores from "@/data/line-scores.json";
 
 export type Opening = {
   id: string;
@@ -55,28 +55,31 @@ function openingMoves(family: string) {
   return moves;
 }
 
-const scores: Record<string, Record<string, number>> = replies;
+const scores: Record<string, number> = lineScores;
 
-// Defences ordered by how Black scores against an opening, best first. Ones
-// that answer a different first move can only come up by transposition, so
-// they sit below; replies the masters database barely has come last.
-export function rankedAgainst(list: string[], whiteFamily: string) {
-  if (!whiteFamily) return list;
-  const [opener] = openingMoves(whiteFamily);
-  const table = scores[opener] ?? {};
+// How well a side does in a family in master games, or -1 when the database
+// has too few of them to say.
+function strength(family: string, side: Side) {
+  const score = scores[family];
+  if (score === undefined) return -1;
+  return side === "white" ? score : 1 - score;
+}
+
+// Openings ordered strongest-first for the side that plays them. Given the
+// opponent's opening, lines that answer a different first move sink, since
+// they can only come up by transposition.
+export function ranked(list: string[], side: Side, against: string) {
+  const opener = against ? openingMoves(against)[0] : "";
   return list
-    .map((family) => {
-      const [white, reply] = openingMoves(family);
-      return {
-        family,
-        direct: white === opener,
-        score: table[reply] ?? 0,
-      };
-    })
+    .map((family) => ({
+      family,
+      direct: !opener || openingMoves(family)[0] === opener,
+      strength: strength(family, side),
+    }))
     .sort(
       (a, b) =>
         Number(b.direct) - Number(a.direct) ||
-        b.score - a.score ||
+        b.strength - a.strength ||
         a.family.localeCompare(b.family),
     )
     .map((entry) => entry.family);
@@ -106,7 +109,6 @@ export function variationsOf(family: string) {
   return openings.filter((opening) => opening.family === family);
 }
 
-// Family lines that still agree with the game and have a move left to play.
 export function liveLines(family: string, history: string[]) {
   return variationsOf(family).filter(
     (opening) =>
