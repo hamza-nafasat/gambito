@@ -140,6 +140,9 @@ export default function Home() {
     }
     if (color === playerColor[0]) break;
   }
+  // Whether the line being learned still has a move to play.
+  const bookLeft =
+    expectedMoves(coachFamily, coachVariationId, game.history()).length > 0;
   // Traps belong to Play mode only.
   const trapId = mode === "play" ? coachTrapId : "";
   const coachChoice = {
@@ -246,9 +249,11 @@ export default function Home() {
         coachVariationId,
         game.history().slice(0, -1),
       );
-      if (expected.length > 0 && !expected.includes(move.san)) {
+      if (!expected.includes(move.san)) {
         game.undo();
-        setMessage("Not the book move, try again");
+        // Nothing expected means the line ended, not that the move was wrong.
+        const done = expected.length === 0;
+        setMessage(done ? "Line complete!" : "Not the book move, try again");
         return false;
       }
       setMessage("");
@@ -377,6 +382,9 @@ export default function Home() {
     if (game.isCheckmate())
       return game.turn() === "w" ? "Black wins." : "White wins.";
     if (game.isDraw()) return "Draw.";
+    // Learn mode runs on book moves alone, so the line can run out on either
+    // side. Neither "your move" nor "thinking" would be true then.
+    if (mode === "learn" && !bookLeft) return progress();
     return playerTurn ? "Your move." : "Coach is thinking…";
   }
 
@@ -401,6 +409,9 @@ export default function Home() {
       ? "Line complete!"
       : "Out of book";
   }
+
+  // Learn mode has nothing to teach without a line.
+  const canStart = mode !== "learn" || Boolean(coachFamily || coachVariationId);
 
   const settings = (
     <Settings
@@ -513,8 +524,17 @@ export default function Home() {
               <div className="flex flex-1 flex-col gap-6">
                 {settings}
                 {/* Sits at the foot of the panel on tall screens. */}
-                <div className="lg:mt-auto">
-                  <StartButton label="Start game" onClick={handleStart} />
+                <div className="flex flex-col gap-2 lg:mt-auto">
+                  <StartButton
+                    label="Start game"
+                    disabled={!canStart}
+                    onClick={handleStart}
+                  />
+                  {!canStart && (
+                    <p className="text-text-secondary text-center text-xs">
+                      Pick an opening to learn first.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
