@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Segmented, { type Mode } from "./Segmented";
 import Picker, { type PickerItem } from "./Picker";
 import LinePicker from "./LinePicker";
@@ -8,6 +11,7 @@ import {
   strengthOf,
   variationsOf,
   type Side,
+  type Sort,
 } from "@/lib/openings";
 import { trapsFor } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
@@ -54,10 +58,15 @@ const SIDE_LABEL: Record<Mode, string> = {
   beat: "Play as",
 };
 
-// Most played first, with a bar showing how the side scores in each.
-function groupsFor(side: Side, whiteFamily: string): PickerItem[] {
-  const order = ranked(familiesFor(side), side === "black" ? whiteFamily : "");
-  return order.map((family) => ({
+const SORTS = [
+  { value: "played", label: "Most played" },
+  { value: "strong", label: "Strongest" },
+];
+
+// Each opening carries a bar showing how the side scores in it.
+function groupsFor(side: Side, whiteFamily: string, sort: Sort): PickerItem[] {
+  const against = side === "black" ? whiteFamily : "";
+  return ranked(familiesFor(side), side, against, sort).map((family) => ({
     id: family,
     name: family,
     strength: strengthOf(family, side) ?? undefined,
@@ -78,6 +87,7 @@ export default function Settings(props: Props) {
   const opponent = playerColor === "white" ? "black" : "white";
   // Learn goes through your own side's lines; otherwise the coach has the other side.
   const coachSide = mode === "learn" ? playerColor : opponent;
+  const [sort, setSort] = useState<Sort>("played");
   // Traps belong to the opening on the board, which is the coach's line
   // unless you pointed your hints at one of your own.
   const hintOpening = props.hintFamily || props.coachFamily;
@@ -123,7 +133,10 @@ export default function Settings(props: Props) {
         groupLabel="No opening"
         group={props.coachFamily}
         lineId={props.coachVariationId}
-        groups={groupsFor(coachSide, props.hintFamily)}
+        groups={groupsFor(coachSide, props.hintFamily, sort)}
+        sorts={SORTS}
+        sort={sort}
+        onSort={(value) => setSort(value as Sort)}
         lines={variationItems(props.coachFamily, props.doneLines)}
         anyLabel="Any variation"
         onGroup={props.onCoachFamily}
@@ -137,7 +150,10 @@ export default function Settings(props: Props) {
             groupLabel="No opening"
             group={props.hintFamily}
             lineId={props.hintVariationId}
-            groups={groupsFor(playerColor, props.coachFamily)}
+            groups={groupsFor(playerColor, props.coachFamily, sort)}
+            sorts={SORTS}
+            sort={sort}
+            onSort={(value) => setSort(value as Sort)}
             lines={variationItems(props.hintFamily, props.doneLines)}
             anyLabel="Any variation"
             onGroup={props.onHintFamily}

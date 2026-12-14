@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import StrengthBar from "./StrengthBar";
 
 export type PickerItem = {
@@ -17,6 +17,9 @@ type Props = {
   items: PickerItem[];
   emptyLabel: string;
   onChange: (id: string) => void;
+  sorts?: { value: string; label: string }[];
+  sort?: string;
+  onSort?: (value: string) => void;
 };
 
 const MAX_SHOWN = 60;
@@ -27,9 +30,24 @@ export default function Picker({
   items,
   emptyLabel,
   onChange,
+  sorts,
+  sort,
+  onSort,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const root = useRef<HTMLDivElement>(null);
+
+  // The panel sits inside a blurred card, which traps a fixed overlay, so the
+  // outside click is caught on the document instead.
+  useEffect(() => {
+    if (!open) return;
+    function close(event: MouseEvent) {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
 
   const selected = items.find((item) => item.id === value);
 
@@ -80,7 +98,7 @@ export default function Picker({
   }
 
   return (
-    <div className="relative">
+    <div ref={root} className="relative">
       <span className="text-text-secondary mb-2 block text-[11px] font-medium tracking-[0.08em] uppercase">
         {label}
       </span>
@@ -117,33 +135,44 @@ export default function Picker({
       </button>
 
       {open && (
-        <>
-          {/* Catches clicks outside the panel so it closes. */}
-          <button
-            aria-label="Close"
-            onClick={() => setOpen(false)}
-            className="fixed inset-0 z-20 cursor-default"
+        <div className="bg-panel/95 animate-rise absolute z-30 mt-2 w-full rounded-2xl p-2 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl">
+          <input
+            autoFocus
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search"
+            className="focus:ring-primary/70 mb-1 min-h-11 w-full rounded-xl bg-white/5 px-3 text-sm outline-none focus:ring-2 focus:ring-inset"
           />
-          <div className="bg-panel/95 animate-rise absolute z-30 mt-2 w-full rounded-2xl p-2 shadow-2xl ring-1 ring-white/10 backdrop-blur-xl">
-            <input
-              autoFocus
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search"
-              className="focus:ring-primary/70 mb-1 min-h-11 w-full rounded-xl bg-white/5 px-3 text-sm outline-none focus:ring-2 focus:ring-inset"
-            />
 
-            <div className="scroll-soft max-h-64 overflow-y-auto">
-              {row({ id: "", name: emptyLabel })}
-              {shown.map(row)}
-              {shown.length === 0 && (
-                <p className="text-text-secondary px-3 py-3 text-sm">
-                  Nothing found.
-                </p>
-              )}
+          {sorts && (
+            <div className="mb-1 flex rounded-full bg-white/5 p-1 ring-1 ring-white/10 ring-inset">
+              {sorts.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => onSort?.(option.value)}
+                  className={`focus-visible:ring-primary/70 min-h-11 flex-1 rounded-full text-[11px] tracking-wide transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none ${
+                    option.value === sort
+                      ? "bg-primary font-semibold text-black"
+                      : "text-text-secondary hover:text-white"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
+          )}
+
+          <div className="scroll-soft max-h-64 overflow-y-auto">
+            {row({ id: "", name: emptyLabel })}
+            {shown.map(row)}
+            {shown.length === 0 && (
+              <p className="text-text-secondary px-3 py-3 text-sm">
+                Nothing found.
+              </p>
+            )}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

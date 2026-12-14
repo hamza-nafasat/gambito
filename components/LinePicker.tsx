@@ -11,6 +11,9 @@ type Props = {
   anyLabel: string;
   onGroup: (group: string) => void;
   onLine: (id: string) => void;
+  sorts: { value: string; label: string }[];
+  sort: string;
+  onSort: (value: string) => void;
 };
 
 export default function LinePicker(props: Props) {
@@ -22,6 +25,9 @@ export default function LinePicker(props: Props) {
         items={props.groups}
         emptyLabel={props.groupLabel}
         onChange={props.onGroup}
+        sorts={props.sorts}
+        sort={props.sort}
+        onSort={props.onSort}
       />
 
       {props.group && (

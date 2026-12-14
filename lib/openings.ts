@@ -67,21 +67,31 @@ export function strengthOf(family: string, side: Side) {
   return side === "white" ? score : 1 - score;
 }
 
-// Openings ordered by how often masters play them. Given the opponent's
-// opening, lines that answer a different first move sink, since they can only
-// come up by transposition.
-export function ranked(list: string[], against: string) {
+export type Sort = "played" | "strong";
+
+// Openings ordered by how often masters play them, or by how the side scores
+// in them. Given the opponent's opening, lines that answer a different first
+// move sink either way, since they can only come up by transposition.
+export function ranked(
+  list: string[],
+  side: Side,
+  against: string,
+  sort: Sort,
+) {
   const opener = against ? openingMoves(against)[0] : "";
   return list
     .map((family) => ({
       family,
       direct: !opener || openingMoves(family)[0] === opener,
-      games: openingStats[family]?.games ?? 0,
+      rank:
+        sort === "played"
+          ? (openingStats[family]?.games ?? 0)
+          : (strengthOf(family, side) ?? -1),
     }))
     .sort(
       (a, b) =>
         Number(b.direct) - Number(a.direct) ||
-        b.games - a.games ||
+        b.rank - a.rank ||
         a.family.localeCompare(b.family),
     )
     .map((entry) => entry.family);
