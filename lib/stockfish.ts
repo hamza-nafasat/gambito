@@ -4,10 +4,18 @@ export type Difficulty = "easy" | "medium" | "hard";
 // +3 means White mates in three.
 export type Score = { cp: number; mate: number | null };
 
+export type Line = { uci: string; score: Score };
+
 // What the engine made of a position: its score, the move it would play, and
 // how good the runner-up is. The gap between the two is what tells a forced
-// move apart from one of several good ones.
-export type Analysis = { score: Score; best: string; second: Score | null };
+// move apart from one of several good ones. `lines` holds the top moves in
+// order, for suggesting replies.
+export type Analysis = {
+  score: Score;
+  best: string;
+  second: Score | null;
+  lines: Line[];
+};
 
 // Skill Level is Stockfish's own 0-20 strength setting.
 const SETTINGS: Record<Difficulty, { skill: number; depth: number }> = {
@@ -69,7 +77,8 @@ function toScore(kind: string, value: number): Score {
 }
 
 // Full-strength look at a position, whatever the chosen difficulty. Asks for
-// the top two lines so a move can be checked against what the engine wanted.
+// the top three lines, so a move can be checked against what the engine
+// wanted and the best replies can be shown.
 export function evaluate(fen: string) {
   const side = fen.split(" ")[1] === "w" ? 1 : -1;
 
@@ -77,32 +86,38 @@ export function evaluate(fen: string) {
     () =>
       new Promise<Analysis>((resolve) => {
         const worker = getEngine();
-        const lines: Record<number, Score> = {};
+        const lines: Record<number, Line> = {};
 
         function onMessage(event: MessageEvent) {
           const line = String(event.data);
-          const found = line.match(/multipv (\d+).*score (cp|mate) (-?\d+)/);
+          const found = line.match(
+            /multipv (\d+).*score (cp|mate) (-?\d+).* pv (\S+)/,
+          );
           if (found) {
-            lines[Number(found[1])] = toScore(
-              found[2],
-              Number(found[3]) * side,
-            );
+            lines[Number(found[1])] = {
+              uci: found[4],
+              score: toScore(found[2], Number(found[3]) * side),
+            };
           }
 
           const done = line.match(/^bestmove (\S+)/);
           if (done) {
             worker.removeEventListener("message", onMessage);
+            const top = [lines[1], lines[2], lines[3]].filter(
+              (entry) => entry !== undefined,
+            );
             resolve({
-              score: lines[1] ?? { cp: 0, mate: null },
+              score: lines[1]?.score ?? { cp: 0, mate: null },
               best: done[1],
-              second: lines[2] ?? null,
+              second: lines[2]?.score ?? null,
+              lines: top,
             });
           }
         }
 
         worker.addEventListener("message", onMessage);
         worker.postMessage("setoption name Skill Level value 20");
-        worker.postMessage("setoption name MultiPV value 2");
+        worker.postMessage("setoption name MultiPV value 3");
         worker.postMessage(`position fen ${fen}`);
         worker.postMessage(`go depth ${EVAL_DEPTH}`);
       }),

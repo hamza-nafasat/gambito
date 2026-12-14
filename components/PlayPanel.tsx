@@ -3,9 +3,11 @@ import HintButton from "./HintButton";
 import IconButton from "./IconButton";
 import Toast from "./Toast";
 import { BackIcon, ForwardIcon } from "./Icons";
-import type { Quality } from "@/lib/review";
+import Suggestions from "./Suggestions";
+import type { Quality, Suggestion } from "@/lib/review";
 
 type Props = {
+  suggestions: Suggestion[];
   history: string[];
   qualities: (Quality | null)[];
   current: number;
@@ -49,6 +51,8 @@ export default function PlayPanel(props: Props) {
         )}
         <Toast message={props.message} />
       </div>
+
+      <Suggestions moves={props.suggestions} />
 
       {/* Takes the slack so the panel matches the board. */}
       <MoveList

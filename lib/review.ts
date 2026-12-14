@@ -124,6 +124,25 @@ export const QUALITY: Record<Quality, { label: string; color: string }> = {
 };
 
 // A finished game has no engine score, so read the result off the board.
+export type Suggestion = { san: string; quality: Quality };
+
+// The engine's top moves in a position, each labelled the way it would be if
+// the player chose it.
+export function suggestions(fen: string, before: Analysis): Suggestion[] {
+  const position = new Chess(fen);
+
+  return before.lines.map((line) => {
+    const move = position.move({
+      from: line.uci.slice(0, 2),
+      to: line.uci.slice(2, 4),
+      promotion: line.uci.slice(4) || undefined,
+    });
+    position.undo();
+    const after = { score: line.score, best: "", second: null, lines: [] };
+    return { san: move.san, quality: classify(move, before, after, false) };
+  });
+}
+
 export function terminalScore(fen: string): Analysis | null {
   const position = new Chess(fen);
   let score: Score | null = null;
@@ -136,7 +155,7 @@ export function terminalScore(fen: string): Analysis | null {
   } else if (position.isGameOver()) {
     score = { cp: 0, mate: null };
   }
-  return score ? { score, best: "", second: null } : null;
+  return score ? { score, best: "", second: null, lines: [] } : null;
 }
 
 // Win chance for White, 0-100. Lichess' fit of score to real game results.

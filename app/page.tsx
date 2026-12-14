@@ -40,6 +40,7 @@ import {
   classify,
   lostChance,
   moveAccuracy,
+  suggestions,
   terminalScore,
 } from "@/lib/review";
 import type { Mark, Quality } from "@/lib/review";
@@ -161,6 +162,19 @@ export default function Home() {
   }
 
   const shownScore = scoreAt(viewFen);
+
+  // Play and Learn coach you through the opening; Beat is a test, so it gets
+  // no help. Only shown once the engine has looked at the position.
+  const analysis = evals[fen] ?? null;
+  const advice =
+    analysis &&
+    started &&
+    playerTurn &&
+    !reviewing &&
+    !finished &&
+    mode !== "beat"
+      ? suggestions(fen, analysis)
+      : [];
 
   // A move's quality is the drop between the scores either side of it.
   const sans = moves.map((move) => move.san);
@@ -700,6 +714,7 @@ export default function Home() {
                   </div>
                 )}
                 <PlayPanel
+                  suggestions={advice}
                   history={game.history()}
                   current={shown - 1}
                   qualities={qualities}
