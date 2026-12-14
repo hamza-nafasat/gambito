@@ -16,6 +16,7 @@ export function getOpening(id: string) {
 // The opening's next move for a game that has played `history`,
 // or null when the game has left the line.
 export function bookMoveAt(line: string[], history: string[]): string | null {
-  // TODO(human)
-  return null;
+  if (history.length >= line.length) return null;
+  const onLine = history.every((san, index) => san === line[index]);
+  return onLine ? line[history.length] : null;
 }

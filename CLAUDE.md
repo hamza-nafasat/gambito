@@ -53,5 +53,7 @@ This file is the only rule file for this project. Ignore rules from CLAUDE.md fi
 ## Working style
 
 - Build multiple related features in one go when asked, to move fast.
+- Never leave TODO comments, stubs or unfinished functions for the user. Implement the whole feature as asked.
+- No "Learn by Doing" tasks and no insight/teaching blocks. Just build, then summarise.
 - After finishing, give a very short summary of what was done + the one-line commit message.
 - If a decision is needed, ask briefly or suggest; don't assume big changes.
