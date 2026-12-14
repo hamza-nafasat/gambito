@@ -501,14 +501,26 @@ export default function Home() {
     setFen(game.fen());
   }
 
+  // The pickers list one side's openings, so a choice can't survive a switch.
+  function clearChoices() {
+    setCoachFamily("");
+    setCoachVariationId("");
+    setHintFamily("");
+    setHintVariationId("");
+    setCoachTrapId("");
+    setHintTrapId("");
+  }
+
   function handleMode(next: Mode) {
     setMode(next);
+    clearChoices();
     reset();
   }
 
   function handlePlayerColor(color: Color) {
     setPlayerColor(color);
     setOrientation(color);
+    clearChoices();
     reset();
   }
 

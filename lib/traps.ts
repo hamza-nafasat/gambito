@@ -13,6 +13,10 @@ export type Trap = {
 
 export const traps = data as Trap[];
 
+export function trapsFor(side: "white" | "black") {
+  return traps.filter((trap) => trap.side === side);
+}
+
 export function getTrap(id: string) {
   return traps.find((trap) => trap.id === id) ?? null;
 }
@@ -31,7 +35,11 @@ export function trapStatus(trap: Trap, history: string[]) {
   return "following";
 }
 
-export function trapMessage(trap: Trap, history: string[], playerIsTrapper: boolean) {
+export function trapMessage(
+  trap: Trap,
+  history: string[],
+  playerIsTrapper: boolean,
+) {
   const status = trapStatus(trap, history);
   if (status === "sprung") {
     return playerIsTrapper ? "Trap set!" : "You fell into the trap.";

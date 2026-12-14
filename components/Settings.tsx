@@ -2,8 +2,8 @@ import Segmented, { type Mode } from "./Segmented";
 import Picker, { type PickerItem } from "./Picker";
 import LinePicker from "./LinePicker";
 import Section from "./Section";
-import { families, variationsOf } from "@/lib/openings";
-import { traps } from "@/lib/traps";
+import { familiesFor, variationsOf, type Side } from "@/lib/openings";
+import { trapsFor } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
 
 type Props = {
@@ -28,11 +28,13 @@ type Props = {
   onHintTrapId: (id: string) => void;
 };
 
-const trapItems: PickerItem[] = traps.map((trap) => ({
-  id: trap.id,
-  name: trap.name,
-  tag: trap.opening,
-}));
+function trapItems(side: Side): PickerItem[] {
+  return trapsFor(side).map((trap) => ({
+    id: trap.id,
+    name: trap.name,
+    tag: trap.opening,
+  }));
+}
 
 const LINE_LABEL: Record<Mode, string> = {
   play: "Coach plays",
@@ -56,7 +58,10 @@ function variationItems(family: string, done: string[]): PickerItem[] {
 }
 
 export default function Settings(props: Props) {
-  const { mode } = props;
+  const { mode, playerColor } = props;
+  const opponent = playerColor === "white" ? "black" : "white";
+  // Learn goes through your own side's lines; otherwise the coach has the other side.
+  const coachSide = mode === "learn" ? playerColor : opponent;
 
   return (
     <div className="flex flex-col gap-5">
@@ -95,11 +100,11 @@ export default function Settings(props: Props) {
       </div>
 
       <LinePicker
-        label={LINE_LABEL[mode]}
+        label={`${LINE_LABEL[mode]} (${coachSide})`}
         groupLabel="No opening"
         group={props.coachFamily}
         lineId={props.coachVariationId}
-        groups={families}
+        groups={familiesFor(coachSide)}
         lines={variationItems(props.coachFamily, props.doneLines)}
         anyLabel="Any variation"
         onGroup={props.onCoachFamily}
@@ -113,7 +118,7 @@ export default function Settings(props: Props) {
             groupLabel="No opening"
             group={props.hintFamily}
             lineId={props.hintVariationId}
-            groups={families}
+            groups={familiesFor(playerColor)}
             lines={variationItems(props.hintFamily, props.doneLines)}
             anyLabel="Any variation"
             onGroup={props.onHintFamily}
@@ -124,14 +129,14 @@ export default function Settings(props: Props) {
             <Picker
               label="Coach trap"
               value={props.coachTrapId}
-              items={trapItems}
+              items={trapItems(opponent)}
               emptyLabel="No trap"
               onChange={props.onCoachTrapId}
             />
             <Picker
               label="Hint trap"
               value={props.hintTrapId}
-              items={trapItems}
+              items={trapItems(playerColor)}
               emptyLabel="No trap"
               onChange={props.onHintTrapId}
             />

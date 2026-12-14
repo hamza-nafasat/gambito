@@ -12,6 +12,30 @@ export const openings = data as Opening[];
 
 export const families = [...new Set(openings.map((o) => o.family))].sort();
 
+export type Side = "white" | "black";
+
+// Openings Black steers whose name doesn't say so.
+const BLACK_LINES = [
+  "Benko Gambit",
+  "Duras Gambit",
+  "Elephant Gambit",
+  "Englund Gambit",
+  "Latvian Gambit",
+];
+
+// Whose opening a family is. The name tells it: an "Attack" is always White's,
+// a defence or an Indian is Black's, and anything else is White's.
+export function sideOf(family: string): Side {
+  const name = family.split(",")[0];
+  if (name.includes("Attack")) return "white";
+  if (/Defen[cs]e|Countergambit|Indian/.test(name)) return "black";
+  return BLACK_LINES.some((line) => name.startsWith(line)) ? "black" : "white";
+}
+
+export function familiesFor(side: Side) {
+  return families.filter((family) => sideOf(family) === side);
+}
+
 let theory: Set<string> | null = null;
 
 // Every position a named opening passes through, so a move can be recognised
