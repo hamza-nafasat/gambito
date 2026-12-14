@@ -144,7 +144,7 @@ export default function Settings(props: Props) {
       />
 
       {mode === "play" && (
-        <Section title="Hints & traps">
+        <>
           <LinePicker
             label="Hints follow"
             groupLabel="No opening"
@@ -160,7 +160,7 @@ export default function Settings(props: Props) {
             onLine={props.onHintVariationId}
           />
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <Section title="Traps">
             <Picker
               label="Coach trap"
               value={props.coachTrapId}
@@ -175,8 +175,8 @@ export default function Settings(props: Props) {
               emptyLabel="No trap"
               onChange={props.onHintTrapId}
             />
-          </div>
-        </Section>
+          </Section>
+        </>
       )}
     </div>
   );
