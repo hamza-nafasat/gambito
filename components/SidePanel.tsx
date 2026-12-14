@@ -1,26 +1,32 @@
 import Select from "./Select";
 import Picker, { type PickerItem } from "./Picker";
+import LinePicker from "./LinePicker";
 import MoveList from "./MoveList";
 import Controls from "./Controls";
-import { openings } from "@/lib/openings";
+import { families, variationsOf } from "@/lib/openings";
 import { traps } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
 
 type Props = {
   playerColor: "white" | "black";
   difficulty: Difficulty;
-  coachOpeningId: string;
-  hintOpeningId: string;
+  coachFamily: string;
+  coachVariationId: string;
+  hintFamily: string;
+  hintVariationId: string;
   coachTrapId: string;
   hintTrapId: string;
   history: string[];
+  variation: string;
   status: string;
   message: string;
   thinking: boolean;
   onPlayerColor: (color: "white" | "black") => void;
   onDifficulty: (difficulty: Difficulty) => void;
-  onCoachOpeningId: (id: string) => void;
-  onHintOpeningId: (id: string) => void;
+  onCoachFamily: (family: string) => void;
+  onCoachVariationId: (id: string) => void;
+  onHintFamily: (family: string) => void;
+  onHintVariationId: (id: string) => void;
   onCoachTrapId: (id: string) => void;
   onHintTrapId: (id: string) => void;
   onHint: () => void;
@@ -29,19 +35,19 @@ type Props = {
   onFlip: () => void;
 };
 
-const openingItems: PickerItem[] = openings.map((opening) => ({
-  id: opening.id,
-  name: opening.name,
-  group: opening.family,
-  tag: opening.eco,
-}));
-
 const trapItems: PickerItem[] = traps.map((trap) => ({
   id: trap.id,
   name: trap.name,
-  group: trap.opening,
-  tag: trap.side,
+  tag: trap.opening,
 }));
+
+function variationItems(family: string): PickerItem[] {
+  return variationsOf(family).map((opening) => ({
+    id: opening.id,
+    name: opening.name,
+    tag: opening.eco,
+  }));
+}
 
 export default function SidePanel(props: Props) {
   return (
@@ -68,20 +74,30 @@ export default function SidePanel(props: Props) {
         />
       </div>
 
-      <Picker
+      <LinePicker
         label="Coach plays"
-        value={props.coachOpeningId}
-        items={openingItems}
-        emptyLabel="No opening"
-        onChange={props.onCoachOpeningId}
+        groupLabel="No opening"
+        group={props.coachFamily}
+        lineId={props.coachVariationId}
+        groups={families}
+        lines={variationItems(props.coachFamily)}
+        anyLabel="Any variation"
+        onGroup={props.onCoachFamily}
+        onLine={props.onCoachVariationId}
       />
-      <Picker
+
+      <LinePicker
         label="Hints follow"
-        value={props.hintOpeningId}
-        items={openingItems}
-        emptyLabel="No opening"
-        onChange={props.onHintOpeningId}
+        groupLabel="No opening"
+        group={props.hintFamily}
+        lineId={props.hintVariationId}
+        groups={families}
+        lines={variationItems(props.hintFamily)}
+        anyLabel="Any variation"
+        onGroup={props.onHintFamily}
+        onLine={props.onHintVariationId}
       />
+
       <Picker
         label="Coach trap"
         value={props.coachTrapId}
@@ -109,6 +125,10 @@ export default function SidePanel(props: Props) {
         <p className="bg-primary/15 text-primary rounded-xl px-4 py-3 text-center text-sm">
           {props.message}
         </p>
+      )}
+
+      {props.variation && (
+        <p className="text-sm font-medium">{props.variation}</p>
       )}
 
       <MoveList history={props.history} />

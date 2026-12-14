@@ -2,12 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-export type PickerItem = {
-  id: string;
-  name: string;
-  group: string;
-  tag?: string;
-};
+export type PickerItem = { id: string; name: string; tag?: string };
 
 type Props = {
   label: string;
@@ -17,10 +12,10 @@ type Props = {
   onChange: (id: string) => void;
 };
 
-const MAX_MATCHES = 60;
+const MAX_SHOWN = 60;
 
 const row =
-  "w-full rounded-lg px-3 py-2 text-left text-sm transition hover:bg-white/10";
+  "w-full truncate rounded-lg px-3 py-2 text-left text-sm transition hover:bg-white/10";
 
 export default function Picker({
   label,
@@ -31,32 +26,25 @@ export default function Picker({
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [family, setFamily] = useState<string | null>(null);
 
   const selected = items.find((item) => item.id === value);
 
-  const matches = useMemo(() => {
+  const shown = useMemo(() => {
     const text = query.trim().toLowerCase();
-    if (!text) return [];
+    if (!text) return items.slice(0, MAX_SHOWN);
     return items
       .filter(
         (item) =>
           item.name.toLowerCase().includes(text) ||
           item.tag?.toLowerCase().includes(text),
       )
-      .slice(0, MAX_MATCHES);
+      .slice(0, MAX_SHOWN);
   }, [items, query]);
-
-  const families = useMemo(
-    () => [...new Set(items.map((item) => item.group))].sort(),
-    [items],
-  );
 
   function pick(id: string) {
     onChange(id);
     setOpen(false);
     setQuery("");
-    setFamily(null);
   }
 
   return (
@@ -85,7 +73,7 @@ export default function Picker({
               autoFocus
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search name or ECO"
+              placeholder="Search"
               className="focus:ring-primary/60 mb-2 w-full rounded-lg bg-white/5 px-3 py-2 text-sm outline-none focus:ring-2"
             />
 
@@ -94,45 +82,22 @@ export default function Picker({
                 {emptyLabel}
               </button>
 
-              {query
-                ? matches.map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => pick(item.id)}
-                      className={row}
-                    >
-                      {item.name}
-                      {item.tag && (
-                        <span className="text-text-secondary ml-2 text-xs">
-                          {item.tag}
-                        </span>
-                      )}
-                    </button>
-                  ))
-                : families.map((name) => (
-                    <div key={name}>
-                      <button
-                        onClick={() => setFamily(family === name ? null : name)}
-                        className={`${row} font-medium`}
-                      >
-                        {name}
-                      </button>
-                      {family === name &&
-                        items
-                          .filter((item) => item.group === name)
-                          .map((item) => (
-                            <button
-                              key={item.id}
-                              onClick={() => pick(item.id)}
-                              className={`${row} text-text-secondary pl-6`}
-                            >
-                              {item.name}
-                            </button>
-                          ))}
-                    </div>
-                  ))}
+              {shown.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => pick(item.id)}
+                  className={row}
+                >
+                  {item.name}
+                  {item.tag && (
+                    <span className="text-text-secondary ml-2 text-xs">
+                      {item.tag}
+                    </span>
+                  )}
+                </button>
+              ))}
 
-              {query && matches.length === 0 && (
+              {shown.length === 0 && (
                 <p className="text-text-secondary px-3 py-2 text-sm">
                   Nothing found.
                 </p>

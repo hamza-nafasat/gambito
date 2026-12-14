@@ -5,31 +5,48 @@ import { Chess } from "chess.js";
 import Board from "@/components/Board";
 import SidePanel from "@/components/SidePanel";
 import { getBestMove, type Difficulty } from "@/lib/stockfish";
-import { getOpening } from "@/lib/openings";
+import {
+  commonFamilyMove,
+  currentVariation,
+  getOpening,
+  randomFamilyMove,
+} from "@/lib/openings";
 import { getTrap, trapMessage } from "@/lib/traps";
 import { bookMoveAt, playUciMove, uciSquares } from "@/lib/helpers";
 
 type Color = "white" | "black";
 type Hint = { from: string; to: string };
+type Choice = { family: string; variationId: string; trapId: string };
 
-// A trap line wins over an opening line when both are picked.
-function lineFor(trapId: string, openingId: string) {
-  const trap = getTrap(trapId);
-  if (trap) return trap.moves;
-  return getOpening(openingId)?.moves ?? null;
+// The next book move and the line it belongs to. A trap wins over an opening,
+// and a chosen variation over the whole family. `random` is for the coach, so
+// it wanders through the family instead of always picking the same line.
+function resolveLine(choice: Choice, history: string[], random: boolean) {
+  const trap = getTrap(choice.trapId);
+  if (trap) {
+    const move = bookMoveAt(trap.moves, history);
+    return move ? { move, name: trap.name } : null;
+  }
+
+  const opening = getOpening(choice.variationId);
+  if (opening) {
+    const move = bookMoveAt(opening.moves, history);
+    return move ? { move, name: opening.name } : null;
+  }
+
+  if (choice.family) {
+    return random
+      ? randomFamilyMove(choice.family, history)
+      : commonFamilyMove(choice.family, history);
+  }
+  return null;
 }
 
-function messageFor(
-  trapId: string,
-  openingId: string,
-  history: string[],
-  playerColor: Color,
-) {
-  const trap = getTrap(trapId);
+function messageFor(choice: Choice, history: string[], playerColor: Color) {
+  const trap = getTrap(choice.trapId);
   if (trap) return trapMessage(trap, history, playerColor === trap.side);
-  const opening = getOpening(openingId);
-  if (opening && !bookMoveAt(opening.moves, history)) return "Out of book";
-  return "";
+  if (!choice.family && !choice.variationId) return "";
+  return resolveLine(choice, history, false) ? "" : "Out of book";
 }
 
 export default function Home() {
@@ -38,8 +55,10 @@ export default function Home() {
   const [playerColor, setPlayerColor] = useState<Color>("white");
   const [orientation, setOrientation] = useState<Color>("white");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
-  const [coachOpeningId, setCoachOpeningId] = useState("");
-  const [hintOpeningId, setHintOpeningId] = useState("");
+  const [coachFamily, setCoachFamily] = useState("");
+  const [coachVariationId, setCoachVariationId] = useState("");
+  const [hintFamily, setHintFamily] = useState("");
+  const [hintVariationId, setHintVariationId] = useState("");
   const [coachTrapId, setCoachTrapId] = useState("");
   const [hintTrapId, setHintTrapId] = useState("");
   const [hint, setHint] = useState<Hint | null>(null);
@@ -47,11 +66,14 @@ export default function Home() {
   const [thinking, setThinking] = useState(false);
 
   const playerTurn = game.turn() === playerColor[0];
+  const coachChoice = {
+    family: coachFamily,
+    variationId: coachVariationId,
+    trapId: coachTrapId,
+  };
 
   function refresh() {
-    setMessage(
-      messageFor(coachTrapId, coachOpeningId, game.history(), playerColor),
-    );
+    setMessage(messageFor(coachChoice, game.history(), playerColor));
     setFen(game.fen());
   }
 
@@ -61,13 +83,17 @@ export default function Home() {
 
     let active = true;
     const timer = setTimeout(async () => {
-      const line = lineFor(coachTrapId, coachOpeningId);
-      const book = line ? bookMoveAt(line, game.history()) : null;
+      const choice = {
+        family: coachFamily,
+        variationId: coachVariationId,
+        trapId: coachTrapId,
+      };
+      const book = resolveLine(choice, game.history(), true);
       let played = false;
 
       if (book) {
-        played = game.moves().includes(book);
-        if (played) game.move(book);
+        played = game.moves().includes(book.move);
+        if (played) game.move(book.move);
       }
       if (!played) {
         const best = await getBestMove(game.fen(), difficulty);
@@ -76,9 +102,7 @@ export default function Home() {
       }
 
       if (!active) return;
-      setMessage(
-        messageFor(coachTrapId, coachOpeningId, game.history(), playerColor),
-      );
+      setMessage(messageFor(choice, game.history(), playerColor));
       setFen(game.fen());
     }, 300);
 
@@ -89,8 +113,9 @@ export default function Home() {
   }, [
     fen,
     playerTurn,
+    coachFamily,
+    coachVariationId,
     coachTrapId,
-    coachOpeningId,
     difficulty,
     playerColor,
     game,
@@ -115,15 +140,24 @@ export default function Home() {
     // When the coach is the one setting the trap, the hint is the way out,
     // so fall through to Stockfish instead of following the line.
     const follow = !trap || playerColor === trap.side;
-    const line = follow ? lineFor(hintTrapId, hintOpeningId) : null;
-    const book = line ? bookMoveAt(line, game.history()) : null;
+    const book = follow
+      ? resolveLine(
+          {
+            family: hintFamily,
+            variationId: hintVariationId,
+            trapId: hintTrapId,
+          },
+          game.history(),
+          false,
+        )
+      : null;
     const bookMove = book
-      ? game.moves({ verbose: true }).find((move) => move.san === book)
+      ? game.moves({ verbose: true }).find((move) => move.san === book.move)
       : undefined;
 
-    if (bookMove) {
+    if (bookMove && book) {
       setHint({ from: bookMove.from, to: bookMove.to });
-      if (trap) setMessage(trap.note);
+      setMessage(trap ? trap.note : book.name);
       return;
     }
 
@@ -157,11 +191,31 @@ export default function Home() {
     setFen(game.fen());
   }
 
+  function handleCoachFamily(family: string) {
+    setCoachFamily(family);
+    setCoachVariationId("");
+  }
+
+  function handleHintFamily(family: string) {
+    setHintFamily(family);
+    setHintVariationId("");
+  }
+
   function status() {
     if (game.isCheckmate())
       return game.turn() === "w" ? "Black wins." : "White wins.";
     if (game.isDraw()) return "Draw.";
     return playerTurn ? "Your move." : "Coach is thinking…";
+  }
+
+  // What the coach is actually playing right now.
+  function variation() {
+    const trap = getTrap(coachTrapId);
+    if (trap) return trap.name;
+    const opening = getOpening(coachVariationId);
+    if (opening) return opening.name;
+    if (coachFamily) return currentVariation(coachFamily, game.history()) ?? "";
+    return "";
   }
 
   return (
@@ -186,18 +240,23 @@ export default function Home() {
         <SidePanel
           playerColor={playerColor}
           difficulty={difficulty}
-          coachOpeningId={coachOpeningId}
-          hintOpeningId={hintOpeningId}
+          coachFamily={coachFamily}
+          coachVariationId={coachVariationId}
+          hintFamily={hintFamily}
+          hintVariationId={hintVariationId}
           coachTrapId={coachTrapId}
           hintTrapId={hintTrapId}
           history={game.history()}
+          variation={variation()}
           status={status()}
           message={message}
           thinking={thinking}
           onPlayerColor={handlePlayerColor}
           onDifficulty={setDifficulty}
-          onCoachOpeningId={setCoachOpeningId}
-          onHintOpeningId={setHintOpeningId}
+          onCoachFamily={handleCoachFamily}
+          onCoachVariationId={setCoachVariationId}
+          onHintFamily={handleHintFamily}
+          onHintVariationId={setHintVariationId}
           onCoachTrapId={setCoachTrapId}
           onHintTrapId={setHintTrapId}
           onHint={handleHint}
