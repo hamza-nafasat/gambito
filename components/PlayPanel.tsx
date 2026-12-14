@@ -27,7 +27,7 @@ type Props = {
 // Only what a game in progress needs. Everything else lives in the drawer.
 export default function PlayPanel(props: Props) {
   return (
-    <div className="flex flex-1 flex-col gap-5">
+    <div className="flex min-h-0 flex-1 flex-col gap-5">
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-2 max-lg:hidden">
           <div className="flex items-center justify-center gap-2">

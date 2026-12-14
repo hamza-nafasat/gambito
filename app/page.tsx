@@ -164,13 +164,15 @@ export default function Home() {
   const shownScore = scoreAt(viewFen);
 
   // Play and Learn coach you through the opening; Beat is a test, so it gets
-  // no help. Only shown once the engine has looked at the position.
+  // no help. Only shown once the engine has looked at the position, and never
+  // next to a finished review, which needs the room more.
   const analysis = evals[fen] ?? null;
   const advice =
     analysis &&
     started &&
     playerTurn &&
     !reviewing &&
+    !reviewed &&
     !finished &&
     mode !== "beat"
       ? suggestions(fen, analysis)
@@ -196,9 +198,6 @@ export default function Home() {
     }
     if (color === playerColor[0]) break;
   }
-  // Whether the line being learned still has a move to play.
-  const bookLeft =
-    expectedMoves(coachFamily, coachVariationId, game.history()).length > 0;
   // Traps belong to Play mode only.
   const trapId = mode === "play" ? coachTrapId : "";
   const coachChoice = {
@@ -248,8 +247,8 @@ export default function Home() {
     });
   }, [fen, evals, finished]);
 
-  // The opponent replies whenever the position settles on its turn. In Learn
-  // mode it only plays book moves, so the line simply stops at the end.
+  // The opponent replies whenever the position settles on its turn: the book
+  // move while the line lasts, then Stockfish for the rest of the game.
   useEffect(() => {
     if (!started || playerTurn || game.isGameOver()) return;
 
@@ -268,7 +267,6 @@ export default function Home() {
         if (played) game.move(book.move);
       }
       if (!played) {
-        if (mode === "learn") return;
         const best = await getBestMove(game.fen(), difficulty);
         if (!active || !best) return;
         playUciMove(game, best);
@@ -401,18 +399,17 @@ export default function Home() {
       return refuse();
     }
 
-    // In Learn mode only the book move is allowed.
+    // Learn mode holds you to the book until the line runs out; after that
+    // the game carries on so you can see where the opening leads.
     if (mode === "learn") {
       const expected = expectedMoves(
         coachFamily,
         coachVariationId,
         game.history().slice(0, -1),
       );
-      if (!expected.includes(move.san)) {
+      if (expected.length > 0 && !expected.includes(move.san)) {
         game.undo();
-        // Nothing expected means the line ended, not that the move was wrong.
-        const done = expected.length === 0;
-        setMessage(done ? "Line complete!" : "Not the book move, try again");
+        setMessage("Not the book move, try again");
         return refuse();
       }
       setMessage("");
@@ -439,8 +436,11 @@ export default function Home() {
       const move = game
         .moves({ verbose: true })
         .find((option) => option.san === expected[0]);
-      if (move) setHint({ from: move.from, to: move.to });
-      return;
+      if (move) {
+        setHint({ from: move.from, to: move.to });
+        return;
+      }
+      // Line over: fall through and let the engine advise.
     }
 
     if (mode === "beat") {
@@ -567,9 +567,6 @@ export default function Home() {
     if (game.isCheckmate())
       return game.turn() === "w" ? "Black wins." : "White wins.";
     if (game.isDraw()) return "Draw.";
-    // Learn mode runs on book moves alone, so the line can run out on either
-    // side. Neither "your move" nor "thinking" would be true then.
-    if (mode === "learn" && !bookLeft) return learnProgress();
     return playerTurn ? "Your move." : "Coach is thinking…";
   }
 
