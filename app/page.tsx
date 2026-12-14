@@ -505,6 +505,10 @@ export default function Home() {
     setFen(game.fen());
   }
 
+  function flipBoard() {
+    setOrientation(orientation === "white" ? "black" : "white");
+  }
+
   // Undo the coach's reply too, so the player gets their own move back.
   function handleUndo() {
     game.undo();
@@ -727,6 +731,9 @@ export default function Home() {
                   onHint={handleHint}
                   onBack={handleBack}
                   onForward={handleForward}
+                  onUndo={handleUndo}
+                  onNewGame={reset}
+                  onFlip={flipBoard}
                 />
                 <ReviewPanel
                   running={analysing}
@@ -789,13 +796,10 @@ export default function Home() {
       >
         {settings}
         <Toggle label="Sounds" on={sound} onChange={setSoundOn} />
-        <Controls
-          onNewGame={reset}
-          onUndo={handleUndo}
-          onFlip={() =>
-            setOrientation(orientation === "white" ? "black" : "white")
-          }
-        />
+        {/* Phones only: on desktop these sit in the panel. */}
+        <div className="lg:hidden">
+          <Controls onNewGame={reset} onUndo={handleUndo} onFlip={flipBoard} />
+        </div>
       </Drawer>
     </>
   );
