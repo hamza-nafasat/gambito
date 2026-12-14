@@ -64,6 +64,23 @@ function onlyMove(before: Analysis, white: boolean) {
   return chance - moverChance(before.second, white) >= ONLY_MOVE_GAP;
 }
 
+// Win chance a move gave away, in percentage points. The engine's score for a
+// position already assumes best play, so the drop either side of a move is
+// what the move cost.
+export function lostChance(move: Move, before: Analysis, after: Analysis) {
+  const white = move.color === "w";
+  return Math.max(
+    0,
+    moverChance(before.score, white) - moverChance(after.score, white),
+  );
+}
+
+// Lichess' curve from win chance lost to an accuracy score out of 100.
+export function moveAccuracy(lost: number) {
+  const value = 103.1668 * Math.exp(-0.04354 * lost) - 3.1669;
+  return Math.max(0, Math.min(100, value));
+}
+
 export function classify(
   move: Move,
   before: Analysis,

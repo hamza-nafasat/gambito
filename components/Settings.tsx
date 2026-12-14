@@ -15,6 +15,7 @@ type Props = {
   hintVariationId: string;
   coachTrapId: string;
   hintTrapId: string;
+  doneLines: string[];
   onMode: (mode: Mode) => void;
   onPlayerColor: (color: "white" | "black") => void;
   onDifficulty: (difficulty: Difficulty) => void;
@@ -44,11 +45,12 @@ const SIDE_LABEL: Record<Mode, string> = {
   beat: "Play as",
 };
 
-function variationItems(family: string): PickerItem[] {
+function variationItems(family: string, done: string[]): PickerItem[] {
   return variationsOf(family).map((opening) => ({
     id: opening.id,
     name: opening.name,
     tag: opening.eco,
+    done: done.includes(opening.id),
   }));
 }
 
@@ -97,7 +99,7 @@ export default function Settings(props: Props) {
         group={props.coachFamily}
         lineId={props.coachVariationId}
         groups={families}
-        lines={variationItems(props.coachFamily)}
+        lines={variationItems(props.coachFamily, props.doneLines)}
         anyLabel="Any variation"
         onGroup={props.onCoachFamily}
         onLine={props.onCoachVariationId}
@@ -110,7 +112,7 @@ export default function Settings(props: Props) {
           group={props.hintFamily}
           lineId={props.hintVariationId}
           groups={families}
-          lines={variationItems(props.hintFamily)}
+          lines={variationItems(props.hintFamily, props.doneLines)}
           anyLabel="Any variation"
           onGroup={props.onHintFamily}
           onLine={props.onHintVariationId}

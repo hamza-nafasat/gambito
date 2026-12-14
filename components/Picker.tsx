@@ -2,7 +2,12 @@
 
 import { useMemo, useState } from "react";
 
-export type PickerItem = { id: string; name: string; tag?: string };
+export type PickerItem = {
+  id: string;
+  name: string;
+  tag?: string;
+  done?: boolean;
+};
 
 type Props = {
   label: string;
@@ -44,7 +49,7 @@ export default function Picker({
     setQuery("");
   }
 
-  function row(id: string, name: string, tag?: string) {
+  function row(id: string, name: string, tag?: string, done?: boolean) {
     const active = id === value;
     return (
       <button
@@ -55,6 +60,7 @@ export default function Picker({
           active ? "text-primary font-medium" : ""
         }`}
       >
+        {done && <span className="text-primary shrink-0">✓</span>}
         <span className="truncate">{name}</span>
         {tag && (
           <span className="text-text-secondary ml-auto shrink-0 text-[11px] tracking-wide">
@@ -116,7 +122,7 @@ export default function Picker({
 
             <div className="scroll-soft max-h-64 overflow-y-auto">
               {row("", emptyLabel)}
-              {shown.map((item) => row(item.id, item.name, item.tag))}
+              {shown.map((item) => row(item.id, item.name, item.tag, item.done))}
               {shown.length === 0 && (
                 <p className="text-text-secondary px-3 py-3 text-sm">
                   Nothing found.

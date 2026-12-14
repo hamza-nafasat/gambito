@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Chess } from "chess.js";
 import Board from "@/components/Board";
 import EvalBar from "@/components/EvalBar";
@@ -12,11 +12,37 @@ import StartButton from "@/components/StartButton";
 import Controls from "@/components/Controls";
 import IconButton from "@/components/IconButton";
 import { MenuIcon } from "@/components/Icons";
+import ReviewPanel, { type Mistake } from "@/components/ReviewPanel";
+import ProgressSection from "@/components/ProgressSection";
+import Section from "@/components/Section";
+import Toggle from "@/components/Toggle";
+import {
+  play,
+  serverSound,
+  setSoundOn,
+  soundFor,
+  soundOn,
+  subscribeSound,
+} from "@/lib/sounds";
+import {
+  reset as resetProgress,
+  serverSnapshot,
+  snapshot,
+  subscribe,
+  update,
+  type Progress,
+} from "@/lib/progress";
 import type { Mode } from "@/components/Segmented";
 import { evaluate, getBestMove } from "@/lib/stockfish";
 import type { Analysis, Difficulty } from "@/lib/stockfish";
-import { classify, terminalScore } from "@/lib/review";
-import type { Mark } from "@/lib/review";
+import {
+  QUALITY,
+  classify,
+  lostChance,
+  moveAccuracy,
+  terminalScore,
+} from "@/lib/review";
+import type { Mark, Quality } from "@/lib/review";
 import {
   commonFamilyMove,
   currentVariation,
@@ -25,7 +51,7 @@ import {
   randomFamilyMove,
 } from "@/lib/openings";
 import { getTrap, trapMessage } from "@/lib/traps";
-import { expectedMoves, lineComplete, lineLength } from "@/lib/learn";
+import { completedLine, expectedMoves, lineComplete, lineLength } from "@/lib/learn";
 import { bestReply, describeStats } from "@/lib/explorer";
 import { bookMoveAt, kingSquare, playUciMove, uciSquares } from "@/lib/helpers";
 
@@ -93,6 +119,17 @@ export default function Home() {
   // The board is set up first; the panel only shows a game once it starts.
   const [started, setStarted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [shake, setShake] = useState(0);
+  const sound = useSyncExternalStore(subscribeSound, soundOn, serverSound);
+  const progress: Progress = useSyncExternalStore(
+    subscribe,
+    snapshot,
+    serverSnapshot,
+  );
+  // Analysing the whole game, as opposed to `reviewing` an earlier position.
+  const [analysing, setAnalysing] = useState(false);
+  const [reviewShare, setReviewShare] = useState(0);
+  const [reviewed, setReviewed] = useState(false);
   // Scores are keyed by position, so they survive undo and a new game.
   const [evals, setEvals] = useState<Record<string, Analysis>>({});
   const pending = useRef(new Set<string>());
@@ -156,6 +193,31 @@ export default function Home() {
     setFen(game.fen());
   }
 
+  // Finishing a line is the one thing Learn mode records, and the closing
+  // move can be the coach's, so watch the position rather than the drop.
+  useEffect(() => {
+    if (mode !== "learn") return;
+    const line = completedLine(coachFamily, coachVariationId, game.history());
+    if (!line) return;
+    update((current) =>
+      current.lines.includes(line.id)
+        ? current
+        : { ...current, lines: [...current.lines, line.id] },
+    );
+  }, [fen, mode, coachFamily, coachVariationId, game]);
+
+  // A trap counts as practised once it is sprung or dodged.
+  useEffect(() => {
+    if (message !== "Trap set!" && message !== "You escaped!") return;
+    const id = coachTrapId || hintTrapId;
+    if (!id) return;
+    update((current) =>
+      current.traps.includes(id)
+        ? current
+        : { ...current, traps: [...current.traps, id] },
+    );
+  }, [message, coachTrapId, hintTrapId]);
+
   // Score each position the board reaches, for the bar and the move marks.
   useEffect(() => {
     if (finished || evals[fen] || pending.current.has(fen)) return;
@@ -194,6 +256,8 @@ export default function Home() {
       }
 
       if (!active) return;
+      const last = game.history({ verbose: true }).at(-1);
+      if (last) play(game.isGameOver() ? "end" : soundFor(last));
       if (mode !== "learn") {
         setMessage(messageFor(choice, game.history(), playerColor));
       }
@@ -220,6 +284,73 @@ export default function Home() {
   function handleStart() {
     reset();
     setStarted(true);
+    if (coachFamily) {
+      update((current) => ({
+        ...current,
+        games: {
+          ...current.games,
+          [coachFamily]: (current.games[coachFamily] ?? 0) + 1,
+        },
+      }));
+    }
+  }
+
+  // One accuracy score per side, averaged over that side's moves.
+  function accuracyOf(white: boolean, lookup: (fen: string) => Analysis | null) {
+    const scores = moves
+      .filter((move) => (move.color === "w") === white)
+      .map((move) => {
+        const before = lookup(move.before);
+        const after = lookup(move.after);
+        return before && after
+          ? moveAccuracy(lostChance(move, before, after))
+          : null;
+      })
+      .filter((value) => value !== null);
+
+    if (scores.length === 0) return 0;
+    return scores.reduce((sum, value) => sum + value, 0) / scores.length;
+  }
+
+  async function runReview() {
+    if (moves.length === 0 || analysing) return;
+    setAnalysing(true);
+    setReviewShare(0);
+
+    const positions = [START_FEN, ...moves.map((move) => move.after)];
+    const found: Record<string, Analysis> = {};
+    for (let i = 0; i < positions.length; i++) {
+      const position = positions[i];
+      if (!evals[position] && !terminalScore(position)) {
+        found[position] = await evaluate(position);
+      } else {
+        // Positions scored during play return at once, so yield to let the
+        // bar paint instead of finishing the whole loop in one frame.
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      setReviewShare((i + 1) / positions.length);
+    }
+
+    const all = { ...evals, ...found };
+    const lookup = (fen: string) => terminalScore(fen) ?? all[fen] ?? null;
+    const mine = accuracyOf(playerColor === "white", lookup);
+
+    setEvals((current) => ({ ...current, ...found }));
+    setAnalysing(false);
+    setReviewed(true);
+    if (mine > 0) {
+      update((current) => ({
+        ...current,
+        accuracy: [...current.accuracy, mine],
+      }));
+    }
+  }
+
+  // Jump to the position a mistake was played from, with the engine's choice.
+  function jumpTo(ply: number) {
+    setReviewIndex(ply);
+    const before = scoreAt(moves[ply].before);
+    setHint(before?.best ? uciSquares(before.best) : null);
   }
 
   function handleBack() {
@@ -232,6 +363,12 @@ export default function Home() {
     setReviewIndex(next >= moves.length ? null : next);
   }
 
+  function refuse() {
+    play("illegal");
+    setShake((count) => count + 1);
+    return false;
+  }
+
   function handleDrop(from: string, to: string) {
     if (!playerTurn || reviewing) return false;
 
@@ -239,7 +376,7 @@ export default function Home() {
     try {
       move = game.move({ from, to, promotion: "q" });
     } catch {
-      return false;
+      return refuse();
     }
 
     // In Learn mode only the book move is allowed.
@@ -254,11 +391,12 @@ export default function Home() {
         // Nothing expected means the line ended, not that the move was wrong.
         const done = expected.length === 0;
         setMessage(done ? "Line complete!" : "Not the book move, try again");
-        return false;
+        return refuse();
       }
       setMessage("");
     }
 
+    play(game.isGameOver() ? "end" : soundFor(move));
     setHint(null);
     setStats("");
     if (mode !== "learn") refresh();
@@ -384,7 +522,7 @@ export default function Home() {
     if (game.isDraw()) return "Draw.";
     // Learn mode runs on book moves alone, so the line can run out on either
     // side. Neither "your move" nor "thinking" would be true then.
-    if (mode === "learn" && !bookLeft) return progress();
+    if (mode === "learn" && !bookLeft) return learnProgress();
     return playerTurn ? "Your move." : "Coach is thinking…";
   }
 
@@ -398,7 +536,7 @@ export default function Home() {
     return "";
   }
 
-  function progress() {
+  function learnProgress() {
     if (mode !== "learn" || (!coachFamily && !coachVariationId)) return "";
     const history = game.history();
     if (expectedMoves(coachFamily, coachVariationId, history).length > 0) {
@@ -409,6 +547,30 @@ export default function Home() {
       ? "Line complete!"
       : "Out of book";
   }
+
+  const counts = (Object.keys(QUALITY) as Quality[])
+    .map((quality) => [quality, qualities.filter((q) => q === quality).length])
+    .filter(([, count]) => (count as number) > 0) as [Quality, number][];
+
+  // The three moves that gave away the most, worst first.
+  const mistakes: Mistake[] = moves
+    .map((move, ply) => {
+      const before = scoreAt(move.before);
+      const after = scoreAt(move.after);
+      const quality = qualities[ply];
+      if (!before || !after || !quality) return null;
+      return {
+        ply,
+        san: move.san,
+        white: move.color === "w",
+        quality,
+        lost: lostChance(move, before, after),
+      };
+    })
+    .filter((entry) => entry !== null)
+    .filter((entry) => entry.lost >= 5)
+    .sort((a, b) => b.lost - a.lost)
+    .slice(0, 3);
 
   // Learn mode has nothing to teach without a line.
   const canStart = mode !== "learn" || Boolean(coachFamily || coachVariationId);
@@ -424,6 +586,7 @@ export default function Home() {
       hintVariationId={hintVariationId}
       coachTrapId={coachTrapId}
       hintTrapId={hintTrapId}
+      doneLines={progress.lines}
       onMode={handleMode}
       onPlayerColor={handlePlayerColor}
       onDifficulty={setDifficulty}
@@ -483,21 +646,22 @@ export default function Home() {
                 lastMove={lastMove}
                 checkSquare={checkSquare}
                 marks={marks}
+                shake={shake}
                 interactive={started && !reviewing}
                 onDrop={handleDrop}
               />
             </div>
 
-            {(variation() || progress()) && (
+            {(variation() || learnProgress()) && (
               <div className="flex flex-wrap items-center justify-center gap-2">
                 {variation() && (
                   <span className="rounded-full bg-white/5 px-3 py-1.5 text-xs font-medium ring-1 ring-white/10 ring-inset">
                     {variation()}
                   </span>
                 )}
-                {progress() && (
+                {learnProgress() && (
                   <span className="bg-primary/15 text-primary rounded-full px-3 py-1.5 text-xs font-semibold">
-                    {progress()}
+                    {learnProgress()}
                   </span>
                 )}
               </div>
@@ -506,7 +670,8 @@ export default function Home() {
 
           <aside className="bg-panel/80 flex w-full flex-col rounded-[20px] p-5 ring-1 ring-white/10 ring-inset backdrop-blur-xl sm:p-6">
             {started ? (
-              <PlayPanel
+              <div className="flex flex-1 flex-col gap-5">
+                <PlayPanel
                 history={game.history()}
                 current={shown - 1}
                 qualities={qualities}
@@ -518,11 +683,29 @@ export default function Home() {
                 canForward={reviewing}
                 onHint={handleHint}
                 onBack={handleBack}
-                onForward={handleForward}
-              />
+                  onForward={handleForward}
+                />
+                <ReviewPanel
+                  running={analysing}
+                  share={reviewShare}
+                  ready={reviewed}
+                  whiteAccuracy={accuracyOf(true, scoreAt)}
+                  blackAccuracy={accuracyOf(false, scoreAt)}
+                  counts={counts}
+                  mistakes={mistakes}
+                  onRun={runReview}
+                  onJump={jumpTo}
+                />
+              </div>
             ) : (
               <div className="flex flex-1 flex-col gap-6">
                 {settings}
+                <Section title="Progress">
+                  <ProgressSection
+                    progress={progress}
+                    onReset={resetProgress}
+                  />
+                </Section>
                 {/* Sits at the foot of the panel on tall screens. */}
                 <div className="flex flex-col gap-2 lg:mt-auto">
                   <StartButton
@@ -560,6 +743,11 @@ export default function Home() {
         onClose={() => setMenuOpen(false)}
       >
         {settings}
+        <Toggle
+          label="Sounds"
+          on={sound}
+          onChange={setSoundOn}
+        />
         <Controls
           onNewGame={reset}
           onUndo={handleUndo}

@@ -33,17 +33,32 @@ export function lineLength(
   return Math.max(...lines.map((line) => line.moves.length));
 }
 
-// True when the game has played a book line all the way to its end, as opposed
-// to simply having wandered off it.
+// The line the game has just played in full, or null if it wandered off book.
+// Progress records the id; the Learn panel only needs to know there was one.
+export function completedLine(
+  family: string,
+  variationId: string,
+  history: string[],
+) {
+  const played = (line: { moves: string[] }) =>
+    line.moves.every((san, index) => san === history[index]);
+
+  const opening = getOpening(variationId);
+  if (opening) return played(opening) ? opening : null;
+  if (!family) return null;
+
+  const done = variationsOf(family).filter(played);
+  if (done.length === 0) return null;
+  // The longest match is the most specific line the game finished.
+  return done.reduce((best, line) =>
+    line.moves.length > best.moves.length ? line : best,
+  );
+}
+
 export function lineComplete(
   family: string,
   variationId: string,
   history: string[],
 ) {
-  const opening = getOpening(variationId);
-  if (opening) return opening.moves.every((san, index) => san === history[index]);
-  if (!family) return false;
-  return variationsOf(family).some((line) =>
-    line.moves.every((san, index) => san === history[index]),
-  );
+  return completedLine(family, variationId, history) !== null;
 }

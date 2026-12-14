@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useSyncExternalStore, type CSSProperties } from "react";
 import { Chessboard } from "react-chessboard";
 import QualityBadge from "./QualityBadge";
 import MoveFlash from "./MoveFlash";
@@ -23,6 +23,7 @@ type Props = {
   lastMove: Square | null;
   checkSquare: string | null;
   marks: Mark[];
+  shake: number;
   interactive: boolean;
   onDrop: (from: string, to: string) => boolean;
 };
@@ -41,6 +42,7 @@ export default function Board({
   lastMove,
   checkSquare,
   marks,
+  shake,
   interactive,
   onDrop,
 }: Props) {
@@ -50,6 +52,19 @@ export default function Board({
     () => false,
   );
   const animate = !reduced;
+  const frame = useRef<HTMLDivElement>(null);
+
+  // Nudge the board when a move is refused. Animating straight on the element
+  // replays cleanly without a class to add and take away.
+  useEffect(() => {
+    if (!shake || reduced) return;
+    frame.current?.animate(
+      [{ transform: "translateX(0)" }, { transform: "translateX(-7px)" },
+       { transform: "translateX(7px)" }, { transform: "translateX(-4px)" },
+       { transform: "translateX(0)" }],
+      { duration: 320, easing: "ease-in-out" },
+    );
+  }, [shake, reduced]);
 
   const squareStyles: Record<string, CSSProperties> = {};
   if (lastMove) {
@@ -63,7 +78,7 @@ export default function Board({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[20px] shadow-2xl shadow-black/50 ring-1 ring-black/30 max-sm:rounded-none">
+    <div ref={frame} className="relative overflow-hidden rounded-[20px] shadow-2xl shadow-black/50 ring-1 ring-black/30 max-sm:rounded-none">
       <Chessboard
         options={{
           position: fen,
