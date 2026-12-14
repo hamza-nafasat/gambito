@@ -524,10 +524,19 @@ export default function Home() {
     reset();
   }
 
+  // The trap list follows the opening, so an old trap can't stay selected.
   function handleCoachFamily(family: string) {
     setCoachFamily(family);
     setCoachVariationId("");
+    setCoachTrapId("");
+    setHintTrapId("");
     reset();
+  }
+
+  function handleHintFamily(family: string) {
+    setHintFamily(family);
+    setHintVariationId("");
+    setHintTrapId("");
   }
 
   function handleCoachVariationId(id: string) {
@@ -612,7 +621,7 @@ export default function Home() {
       onDifficulty={setDifficulty}
       onCoachFamily={handleCoachFamily}
       onCoachVariationId={handleCoachVariationId}
-      onHintFamily={setHintFamily}
+      onHintFamily={handleHintFamily}
       onHintVariationId={setHintVariationId}
       onCoachTrapId={setCoachTrapId}
       onHintTrapId={setHintTrapId}

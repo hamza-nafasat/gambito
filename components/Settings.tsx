@@ -28,8 +28,8 @@ type Props = {
   onHintTrapId: (id: string) => void;
 };
 
-function trapItems(side: Side): PickerItem[] {
-  return trapsFor(side).map((trap) => ({
+function trapItems(side: Side, family: string): PickerItem[] {
+  return trapsFor(side, family).map((trap) => ({
     id: trap.id,
     name: trap.name,
     tag: trap.opening,
@@ -62,6 +62,9 @@ export default function Settings(props: Props) {
   const opponent = playerColor === "white" ? "black" : "white";
   // Learn goes through your own side's lines; otherwise the coach has the other side.
   const coachSide = mode === "learn" ? playerColor : opponent;
+  // Traps belong to the opening on the board, which is the coach's line
+  // unless you pointed your hints at one of your own.
+  const hintOpening = props.hintFamily || props.coachFamily;
 
   return (
     <div className="flex flex-col gap-5">
@@ -129,14 +132,14 @@ export default function Settings(props: Props) {
             <Picker
               label="Coach trap"
               value={props.coachTrapId}
-              items={trapItems(opponent)}
+              items={trapItems(opponent, props.coachFamily)}
               emptyLabel="No trap"
               onChange={props.onCoachTrapId}
             />
             <Picker
               label="Hint trap"
               value={props.hintTrapId}
-              items={trapItems(playerColor)}
+              items={trapItems(playerColor, hintOpening)}
               emptyLabel="No trap"
               onChange={props.onHintTrapId}
             />

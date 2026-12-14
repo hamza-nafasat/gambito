@@ -13,8 +13,11 @@ export type Trap = {
 
 export const traps = data as Trap[];
 
-export function trapsFor(side: "white" | "black") {
-  return traps.filter((trap) => trap.side === side);
+// Traps this side can spring, narrowed to one opening when a family is chosen.
+export function trapsFor(side: "white" | "black", family: string) {
+  return traps.filter(
+    (trap) => trap.side === side && (!family || trap.opening === family),
+  );
 }
 
 export function getTrap(id: string) {
