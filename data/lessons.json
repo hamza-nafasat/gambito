@@ -1,0 +1,4042 @@
+{
+ "Sicilian Defense": [
+  {
+   "id": "b90-sicilian-defense-najdorf-variation",
+   "name": "Sicilian Defense: Najdorf Variation",
+   "eco": "B90",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "d6",
+    "d4",
+    "cxd4",
+    "Nxd4",
+    "Nf6",
+    "Nc3",
+    "a6"
+   ]
+  },
+  {
+   "id": "b40-sicilian-defense-french-variation",
+   "name": "Sicilian Defense: Kan Variation, Polugaevsky Variation",
+   "eco": "B42",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "e6",
+    "d4",
+    "cxd4",
+    "Nxd4",
+    "a6",
+    "Bd3",
+    "Bc5"
+   ]
+  },
+  {
+   "id": "b32-sicilian-defense-open",
+   "name": "Sicilian Defense: Lasker-Pelikan Variation",
+   "eco": "B33",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "Nc6",
+    "d4",
+    "cxd4",
+    "Nxd4",
+    "Nf6",
+    "Nc3",
+    "e5"
+   ]
+  },
+  {
+   "id": "b30-sicilian-defense-nyezhmetdinov-rossolimo-attack",
+   "name": "Sicilian Defense: Nyezhmetdinov-Rossolimo Attack, Fianchetto Variation",
+   "eco": "B31",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "g6",
+    "O-O",
+    "Bg7",
+    "Re1",
+    "Nf6"
+   ]
+  },
+  {
+   "id": "b22-sicilian-defense-alapin-variation",
+   "name": "Sicilian Defense: Alapin Variation, Smith-Morra Declined",
+   "eco": "B22",
+   "moves": [
+    "e4",
+    "c5",
+    "c3",
+    "Nf6",
+    "e5",
+    "Nd5",
+    "d4",
+    "cxd4",
+    "Nf3",
+    "Nc6"
+   ]
+  },
+  {
+   "id": "b41-sicilian-defense-kan-variation",
+   "name": "Sicilian Defense: Kan Variation, Polugaevsky Variation",
+   "eco": "B42",
+   "moves": [
+    "e4",
+    "c5",
+    "Nf3",
+    "e6",
+    "d4",
+    "cxd4",
+    "Nxd4",
+    "a6",
+    "Bd3",
+    "Bc5"
+   ]
+  }
+ ],
+ "English Opening": [
+  {
+   "id": "a15-english-opening-anglo-indian-defense",
+   "name": "English Opening: Anglo-Indian Defense, Queen's Knight Variation",
+   "eco": "A16",
+   "moves": [
+    "c4",
+    "Nf6",
+    "Nc3",
+    "g6",
+    "e4",
+    "d6",
+    "d4",
+    "Bg7",
+    "Nf3",
+    "O-O"
+   ]
+  },
+  {
+   "id": "a20-english-opening-king-s-english-variation",
+   "name": "English Opening: King's English Variation, Two Knights Variation",
+   "eco": "A22",
+   "moves": [
+    "c4",
+    "e5",
+    "Nc3",
+    "Nf6",
+    "Nf3",
+    "Nc6",
+    "g3",
+    "d5",
+    "cxd5",
+    "Nxd5"
+   ]
+  },
+  {
+   "id": "a11-english-opening-caro-kann-defensive-system",
+   "name": "English Opening: Caro-Kann Defensive System",
+   "eco": "A11",
+   "moves": [
+    "c4",
+    "c6",
+    "Nf3",
+    "d5",
+    "e3",
+    "Nf6",
+    "Nc3",
+    "e6",
+    "b3",
+    "Bd6"
+   ]
+  },
+  {
+   "id": "a10-english-opening-great-snake-variation",
+   "name": "English Opening: Great Snake Variation",
+   "eco": "A10",
+   "moves": [
+    "c4",
+    "g6",
+    "Nc3",
+    "Bg7",
+    "g3",
+    "e5",
+    "Bg2",
+    "d6",
+    "d3",
+    "f5"
+   ]
+  },
+  {
+   "id": "a30-english-opening-symmetrical-variation",
+   "name": "English Opening: Symmetrical Variation",
+   "eco": "A30",
+   "moves": [
+    "c4",
+    "c5",
+    "Nf3",
+    "Nc6",
+    "Nc3",
+    "g6",
+    "e3",
+    "Nf6",
+    "d4",
+    "cxd4"
+   ]
+  },
+  {
+   "id": "a13-english-opening-neo-catalan-declined",
+   "name": "English Opening: Neo-Catalan Declined",
+   "eco": "A13",
+   "moves": [
+    "c4",
+    "e6",
+    "Nf3",
+    "d5",
+    "g3",
+    "Nf6",
+    "Bg2",
+    "Be7",
+    "O-O",
+    "O-O"
+   ]
+  }
+ ],
+ "Ruy Lopez": [
+  {
+   "id": "c84-ruy-lopez-closed",
+   "name": "Ruy Lopez: Closed",
+   "eco": "C84",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "a6",
+    "Ba4",
+    "Nf6",
+    "O-O",
+    "Be7"
+   ]
+  },
+  {
+   "id": "c65-ruy-lopez-berlin-defense",
+   "name": "Ruy Lopez: Berlin Defense, l'Hermet Variation",
+   "eco": "C67",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "Nf6",
+    "O-O",
+    "Nxe4",
+    "d4",
+    "Nd6"
+   ]
+  },
+  {
+   "id": "c68-ruy-lopez-exchange-variation",
+   "name": "Ruy Lopez: Exchange Variation, Gligoric Variation",
+   "eco": "C69",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "a6",
+    "Bxc6",
+    "dxc6",
+    "O-O",
+    "f6"
+   ]
+  },
+  {
+   "id": "c63-ruy-lopez-schliemann-defense",
+   "name": "Ruy Lopez: Schliemann Defense, Tartakower Variation",
+   "eco": "C63",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "f5",
+    "Nc3",
+    "fxe4",
+    "Nxe4",
+    "Nf6"
+   ]
+  },
+  {
+   "id": "c60-ruy-lopez-fianchetto-defense",
+   "name": "Ruy Lopez: Fianchetto Defense",
+   "eco": "C60",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "g6",
+    "c3",
+    "a6",
+    "Ba4",
+    "d6"
+   ]
+  },
+  {
+   "id": "c60-ruy-lopez-cozio-defense",
+   "name": "Ruy Lopez: Cozio Defense",
+   "eco": "C60",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bb5",
+    "Nge7",
+    "O-O",
+    "g6",
+    "c3",
+    "Bg7"
+   ]
+  }
+ ],
+ "French Defense": [
+  {
+   "id": "c10-french-defense-paulsen-variation",
+   "name": "French Defense: Winawer Variation, Advance Variation",
+   "eco": "C16",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "d5",
+    "Nc3",
+    "Bb4",
+    "e5",
+    "c5",
+    "a3",
+    "Bxc3+"
+   ]
+  },
+  {
+   "id": "c03-french-defense-tarrasch-variation",
+   "name": "French Defense: Tarrasch Variation, Chistyakov Defense",
+   "eco": "C07",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "d5",
+    "Nd2",
+    "c5",
+    "exd5",
+    "Qxd5",
+    "Ngf3",
+    "cxd4"
+   ]
+  },
+  {
+   "id": "c15-french-defense-winawer-variation",
+   "name": "French Defense: Winawer Variation, Advance Variation",
+   "eco": "C16",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "d5",
+    "Nc3",
+    "Bb4",
+    "e5",
+    "c5",
+    "a3",
+    "Bxc3+"
+   ]
+  },
+  {
+   "id": "c11-french-defense-classical-variation",
+   "name": "French Defense: Classical Variation, Steinitz Variation",
+   "eco": "C11",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "d5",
+    "Nc3",
+    "Nf6",
+    "e5",
+    "Nfd7",
+    "f4",
+    "c5"
+   ]
+  },
+  {
+   "id": "c12-french-defense-classical-4-bg5",
+   "name": "French Defense: Classical Variation",
+   "eco": "C13",
+   "moves": [
+    "e4",
+    "e6",
+    "d4",
+    "d5",
+    "Nc3",
+    "Nf6",
+    "Bg5",
+    "dxe4",
+    "Nxe4",
+    "Be7"
+   ]
+  },
+  {
+   "id": "c00-french-defense-king-s-indian-attack",
+   "name": "French Defense: King's Indian Attack",
+   "eco": "C00",
+   "moves": [
+    "e4",
+    "e6",
+    "d3",
+    "d5",
+    "Nd2",
+    "Nf6",
+    "Ngf3",
+    "b6",
+    "c3",
+    "Be7"
+   ]
+  }
+ ],
+ "King's Indian Defense": [
+  {
+   "id": "e91-king-s-indian-defense-orthodox-variation",
+   "name": "King's Indian Defense: Orthodox Variation",
+   "eco": "E91",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "Nc3",
+    "Bg7",
+    "e4",
+    "d6",
+    "Nf3",
+    "O-O",
+    "Be2"
+   ]
+  },
+  {
+   "id": "e60-king-s-indian-defense-normal-variation-king-s-knight-variation",
+   "name": "King's Indian Defense: Normal Variation, King's Knight Variation",
+   "eco": "E60",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nf3",
+    "g6",
+    "c4",
+    "Bg7",
+    "Nc3",
+    "O-O",
+    "e4",
+    "d6"
+   ]
+  },
+  {
+   "id": "e80-king-s-indian-defense-s-misch-variation",
+   "name": "King's Indian Defense: Sämisch Variation, Normal Defense",
+   "eco": "E81",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "Nc3",
+    "Bg7",
+    "e4",
+    "d6",
+    "f3",
+    "O-O"
+   ]
+  },
+  {
+   "id": "e60-king-s-indian-defense-fianchetto-variation-immediate-fianchetto",
+   "name": "King's Indian Defense: Fianchetto Variation, Immediate Fianchetto",
+   "eco": "E60",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "g3",
+    "Bg7",
+    "Bg2",
+    "O-O",
+    "Nc3",
+    "d6"
+   ]
+  },
+  {
+   "id": "e71-king-s-indian-defense-makogonov-variation",
+   "name": "King's Indian Defense: Makogonov Variation",
+   "eco": "E71",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "Nc3",
+    "Bg7",
+    "e4",
+    "d6",
+    "h3",
+    "O-O"
+   ]
+  },
+  {
+   "id": "e73-king-s-indian-defense-averbakh-variation",
+   "name": "King's Indian Defense: Averbakh Variation",
+   "eco": "E73",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "Nc3",
+    "Bg7",
+    "e4",
+    "d6",
+    "Be2",
+    "O-O",
+    "Bg5"
+   ]
+  }
+ ],
+ "Caro-Kann Defense": [
+  {
+   "id": "b12-caro-kann-defense-advance-variation",
+   "name": "Caro-Kann Defense: Advance Variation, Short Variation",
+   "eco": "B12",
+   "moves": [
+    "e4",
+    "c6",
+    "d4",
+    "d5",
+    "e5",
+    "Bf5",
+    "Nf3",
+    "e6",
+    "Be2",
+    "Nd7"
+   ]
+  },
+  {
+   "id": "b18-caro-kann-defense-classical-variation",
+   "name": "Caro-Kann Defense: Classical Variation",
+   "eco": "B18",
+   "moves": [
+    "e4",
+    "c6",
+    "d4",
+    "d5",
+    "Nd2",
+    "dxe4",
+    "Nxe4",
+    "Bf5",
+    "Ng3",
+    "Bg6"
+   ]
+  },
+  {
+   "id": "b13-caro-kann-defense-panov-attack",
+   "name": "Caro-Kann Defense: Panov Attack",
+   "eco": "B13",
+   "moves": [
+    "e4",
+    "c6",
+    "d4",
+    "d5",
+    "exd5",
+    "cxd5",
+    "c4",
+    "Nf6",
+    "Nc3",
+    "e6"
+   ]
+  },
+  {
+   "id": "b17-caro-kann-defense-karpov-variation",
+   "name": "Caro-Kann Defense: Karpov Variation, Modern Variation",
+   "eco": "B17",
+   "moves": [
+    "e4",
+    "c6",
+    "d4",
+    "d5",
+    "Nd2",
+    "dxe4",
+    "Nxe4",
+    "Nd7",
+    "Ng5",
+    "Ngf6"
+   ]
+  },
+  {
+   "id": "b10-caro-kann-defense-accelerated-panov-attack",
+   "name": "Caro-Kann Defense: Accelerated Panov Attack, Modern Variation",
+   "eco": "B10",
+   "moves": [
+    "e4",
+    "c6",
+    "c4",
+    "d5",
+    "exd5",
+    "cxd5",
+    "cxd5",
+    "Nf6",
+    "Nc3",
+    "Nxd5"
+   ]
+  },
+  {
+   "id": "b10-caro-kann-defense-two-knights-attack",
+   "name": "Caro-Kann Defense: Two Knights Attack, Mindeno Variation, Exchange Line",
+   "eco": "B11",
+   "moves": [
+    "e4",
+    "c6",
+    "Nc3",
+    "d5",
+    "Nf3",
+    "Bg4",
+    "h3",
+    "Bxf3",
+    "Qxf3",
+    "e6"
+   ]
+  }
+ ],
+ "Slav Defense": [
+  {
+   "id": "d15-slav-defense-three-knights-variation",
+   "name": "Slav Defense: Three Knights Variation",
+   "eco": "D15",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "Nc3",
+    "e6",
+    "Bg5",
+    "h6"
+   ]
+  },
+  {
+   "id": "d11-slav-defense-quiet-variation",
+   "name": "Slav Defense: Quiet Variation, Schallopp Defense",
+   "eco": "D12",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "e3",
+    "Bf5",
+    "Nc3",
+    "e6"
+   ]
+  },
+  {
+   "id": "d17-slav-defense-czech-variation",
+   "name": "Slav Defense: Czech Variation",
+   "eco": "D17",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "Nc3",
+    "dxc4",
+    "a4",
+    "Bf5"
+   ]
+  },
+  {
+   "id": "d10-slav-defense-exchange-variation",
+   "name": "Slav Defense: Exchange Variation",
+   "eco": "D10",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "cxd5",
+    "cxd5",
+    "Nc3",
+    "Nf6",
+    "Bf4",
+    "Nc6"
+   ]
+  },
+  {
+   "id": "d15-slav-defense-chebanenko-variation-advance-system",
+   "name": "Slav Defense: Chebanenko Variation, Advance System",
+   "eco": "D15",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "Nc3",
+    "a6",
+    "c5",
+    "Nbd7"
+   ]
+  },
+  {
+   "id": "d16-slav-defense-soultanbeieff-variation",
+   "name": "Slav Defense: Soultanbeieff Variation",
+   "eco": "D16",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "Nc3",
+    "dxc4",
+    "a4",
+    "e6"
+   ]
+  }
+ ],
+ "Nimzo-Indian Defense": [
+  {
+   "id": "e32-nimzo-indian-defense-classical-variation",
+   "name": "Nimzo-Indian Defense: Classical Variation",
+   "eco": "E32",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nc3",
+    "Bb4",
+    "Qc2",
+    "O-O",
+    "a3",
+    "Bxc3+"
+   ]
+  },
+  {
+   "id": "e46-nimzo-indian-defense-normal-variation",
+   "name": "Nimzo-Indian Defense: Normal Variation, Classical Defense",
+   "eco": "E48",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nc3",
+    "Bb4",
+    "e3",
+    "O-O",
+    "Bd3",
+    "d5"
+   ]
+  },
+  {
+   "id": "e20-nimzo-indian-defense-kmoch-variation",
+   "name": "Nimzo-Indian Defense: Kmoch Variation",
+   "eco": "E20",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nc3",
+    "Bb4",
+    "f3",
+    "d5",
+    "a3",
+    "Bxc3+"
+   ]
+  },
+  {
+   "id": "e21-nimzo-indian-defense-three-knights-variation",
+   "name": "Nimzo-Indian Defense: Three Knights Variation",
+   "eco": "E21",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nc3",
+    "Bb4",
+    "Nf3",
+    "b6",
+    "Bg5",
+    "Bb7"
+   ]
+  },
+  {
+   "id": "e46-nimzo-indian-defense-reshevsky-variation",
+   "name": "Nimzo-Indian Defense: Reshevsky Variation",
+   "eco": "E46",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nc3",
+    "Bb4",
+    "e3",
+    "O-O",
+    "Ne2",
+    "d5"
+   ]
+  },
+  {
+   "id": "e44-nimzo-indian-defense-st-petersburg-variation",
+   "name": "Nimzo-Indian Defense: St. Petersburg Variation, Fischer Variation",
+   "eco": "E45",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nc3",
+    "Bb4",
+    "e3",
+    "b6",
+    "Ne2",
+    "Ba6"
+   ]
+  }
+ ],
+ "Queen's Indian Defense": [
+  {
+   "id": "e15-queen-s-indian-defense-fianchetto-variation",
+   "name": "Queen's Indian Defense: Fianchetto Variation, Check Variation",
+   "eco": "E15",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "b6",
+    "g3",
+    "Ba6",
+    "b3",
+    "Bb4+"
+   ]
+  },
+  {
+   "id": "e17-queen-s-indian-defense-classical-variation",
+   "name": "Queen's Indian Defense: Classical Variation",
+   "eco": "E17",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "b6",
+    "g3",
+    "Bb7",
+    "Bg2",
+    "Be7",
+    "O-O"
+   ]
+  },
+  {
+   "id": "e12-queen-s-indian-defense-kasparov-petrosian-variation",
+   "name": "Queen's Indian Defense: Kasparov-Petrosian Variation, Main Line",
+   "eco": "E12",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "b6",
+    "a3",
+    "Bb7",
+    "Nc3",
+    "d5"
+   ]
+  },
+  {
+   "id": "e12-queen-s-indian-defense-kasparov-variation",
+   "name": "Queen's Indian Defense: Kasparov Variation",
+   "eco": "E12",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "b6",
+    "Nc3",
+    "Bb7",
+    "a3",
+    "d5"
+   ]
+  },
+  {
+   "id": "e14-queen-s-indian-defense-spassky-system",
+   "name": "Queen's Indian Defense: Spassky System",
+   "eco": "E14",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "b6",
+    "e3",
+    "Bb7",
+    "Bd3",
+    "d5"
+   ]
+  },
+  {
+   "id": "e17-queen-s-indian-defense-opocensky-variation",
+   "name": "Queen's Indian Defense: Opocensky Variation",
+   "eco": "E17",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "b6",
+    "g3",
+    "Bb7",
+    "Bg2",
+    "Be7",
+    "Nc3",
+    "Ne4",
+    "Bd2"
+   ]
+  }
+ ],
+ "Italian Game": [
+  {
+   "id": "c53-italian-game-classical-variation",
+   "name": "Italian Game: Classical Variation",
+   "eco": "C54",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5",
+    "c3",
+    "Nf6",
+    "d3",
+    "d6"
+   ]
+  },
+  {
+   "id": "c57-italian-game-two-knights-defense-knight-attack",
+   "name": "Italian Game: Two Knights Defense, Polerio Defense",
+   "eco": "C58",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Nf6",
+    "Ng5",
+    "d5",
+    "exd5",
+    "Na5"
+   ]
+  },
+  {
+   "id": "c51-italian-game-evans-gambit-accepted",
+   "name": "Italian Game: Evans Gambit, Main Line",
+   "eco": "C52",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Bc5",
+    "b4",
+    "Bxb4",
+    "c3",
+    "Ba5"
+   ]
+  },
+  {
+   "id": "c56-italian-game-scotch-gambit",
+   "name": "Italian Game: Scotch Gambit, Double Gambit Accepted",
+   "eco": "C56",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Nf6",
+    "d4",
+    "exd4",
+    "O-O",
+    "Nxe4"
+   ]
+  },
+  {
+   "id": "c50-italian-game-hungarian-defense",
+   "name": "Italian Game: Hungarian Defense",
+   "eco": "C50",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "Be7",
+    "d4",
+    "d6",
+    "dxe5",
+    "dxe5"
+   ]
+  },
+  {
+   "id": "c50-italian-game-paris-defense",
+   "name": "Italian Game: Paris Defense",
+   "eco": "C50",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Bc4",
+    "d6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Nf6"
+   ]
+  }
+ ],
+ "Pirc Defense": [
+  {
+   "id": "b08-pirc-defense-classical-variation",
+   "name": "Pirc Defense: Classical Variation, Quiet System",
+   "eco": "B08",
+   "moves": [
+    "e4",
+    "d6",
+    "d4",
+    "Nf6",
+    "Nc3",
+    "g6",
+    "Nf3",
+    "Bg7",
+    "Be2",
+    "O-O"
+   ]
+  },
+  {
+   "id": "b07-pirc-defense-byrne-variation",
+   "name": "Pirc Defense: Byrne Variation",
+   "eco": "B07",
+   "moves": [
+    "e4",
+    "d6",
+    "d4",
+    "Nf6",
+    "Nc3",
+    "g6",
+    "Bg5",
+    "Bg7",
+    "Qd2",
+    "h6"
+   ]
+  },
+  {
+   "id": "b07-pirc-defense-sveshnikov-system",
+   "name": "Pirc Defense: Sveshnikov System",
+   "eco": "B07",
+   "moves": [
+    "e4",
+    "d6",
+    "d4",
+    "Nf6",
+    "Nc3",
+    "g6",
+    "g3",
+    "Bg7",
+    "Bg2",
+    "O-O"
+   ]
+  },
+  {
+   "id": "b07-pirc-defense-150-attack",
+   "name": "Pirc Defense: 150 Attack",
+   "eco": "B07",
+   "moves": [
+    "e4",
+    "d6",
+    "d4",
+    "Nf6",
+    "Nc3",
+    "g6",
+    "Be3",
+    "c6",
+    "Qd2",
+    "b5"
+   ]
+  },
+  {
+   "id": "b07-pirc-defense-bayonet-attack",
+   "name": "Pirc Defense: Bayonet Attack",
+   "eco": "B07",
+   "moves": [
+    "e4",
+    "d6",
+    "d4",
+    "Nf6",
+    "Nc3",
+    "g6",
+    "Be2",
+    "Bg7",
+    "h4",
+    "c5"
+   ]
+  }
+ ],
+ "Grünfeld Defense": [
+  {
+   "id": "d85-gr-nfeld-defense-exchange-variation",
+   "name": "Grünfeld Defense: Exchange Variation",
+   "eco": "D85",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "Nc3",
+    "d5",
+    "cxd5",
+    "Nxd5",
+    "e4",
+    "Nxc3"
+   ]
+  },
+  {
+   "id": "d90-gr-nfeld-defense-three-knights-variation",
+   "name": "Grünfeld Defense: Russian Variation",
+   "eco": "D96",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "Nc3",
+    "d5",
+    "Nf3",
+    "Bg7",
+    "Qb3",
+    "dxc4"
+   ]
+  },
+  {
+   "id": "d82-gr-nfeld-defense-brinckmann-attack",
+   "name": "Grünfeld Defense: Brinckmann Attack, Grünfeld Gambit",
+   "eco": "D83",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "Nc3",
+    "d5",
+    "Bf4",
+    "Bg7",
+    "e3",
+    "O-O"
+   ]
+  },
+  {
+   "id": "d80-gr-nfeld-defense-stockholm-variation",
+   "name": "Grünfeld Defense: Stockholm Variation",
+   "eco": "D80",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "Nc3",
+    "d5",
+    "Bg5",
+    "Ne4",
+    "Bh4",
+    "Nxc3"
+   ]
+  },
+  {
+   "id": "e60-gr-nfeld-defense-counterthrust-variation",
+   "name": "Grünfeld Defense: Counterthrust Variation",
+   "eco": "E60",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "g3",
+    "Bg7",
+    "Bg2",
+    "d5",
+    "cxd5",
+    "Nxd5"
+   ]
+  },
+  {
+   "id": "d94-gr-nfeld-defense-smyslov-defense",
+   "name": "Grünfeld Defense: Smyslov Defense",
+   "eco": "D94",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nc3",
+    "Nf6",
+    "e3",
+    "g6",
+    "Nf3",
+    "Bg7",
+    "Bd3",
+    "O-O",
+    "O-O",
+    "Bg4"
+   ]
+  }
+ ],
+ "King's Indian Attack": [
+  {
+   "id": "a05-king-s-indian-attack-symmetrical-defense",
+   "name": "King's Indian Attack: Symmetrical Defense",
+   "eco": "A05",
+   "moves": [
+    "Nf3",
+    "Nf6",
+    "g3",
+    "g6",
+    "Bg2",
+    "Bg7",
+    "O-O",
+    "O-O",
+    "d4",
+    "d6"
+   ]
+  },
+  {
+   "id": "a07-king-s-indian-attack-double-fianchetto",
+   "name": "King's Indian Attack: Double Fianchetto",
+   "eco": "A07",
+   "moves": [
+    "Nf3",
+    "d5",
+    "g3",
+    "g6",
+    "Bg2",
+    "Bg7",
+    "d4",
+    "Nf6",
+    "O-O",
+    "O-O"
+   ]
+  },
+  {
+   "id": "a05-king-s-indian-attack-spassky-variation",
+   "name": "King's Indian Attack: Spassky Variation",
+   "eco": "A05",
+   "moves": [
+    "Nf3",
+    "Nf6",
+    "g3",
+    "b5",
+    "Bg2",
+    "Bb7",
+    "O-O",
+    "e6",
+    "d3",
+    "Be7"
+   ]
+  },
+  {
+   "id": "a08-king-s-indian-attack-french-variation",
+   "name": "King's Indian Attack: French Variation",
+   "eco": "A08",
+   "moves": [
+    "Nf3",
+    "d5",
+    "g3",
+    "c5",
+    "Bg2",
+    "Nc6",
+    "d4",
+    "e6",
+    "O-O",
+    "Nf6"
+   ]
+  },
+  {
+   "id": "a07-king-s-indian-attack-pachman-system",
+   "name": "King's Indian Attack: Pachman System",
+   "eco": "A07",
+   "moves": [
+    "Nf3",
+    "d5",
+    "g3",
+    "g6",
+    "Bg2",
+    "Bg7",
+    "O-O",
+    "e5",
+    "d3",
+    "Ne7"
+   ]
+  },
+  {
+   "id": "a05-king-s-indian-attack-wahls-defense",
+   "name": "King's Indian Attack: Wahls Defense",
+   "eco": "A05",
+   "moves": [
+    "Nf3",
+    "Nf6",
+    "g3",
+    "g6",
+    "Bg2",
+    "Bg7",
+    "O-O",
+    "O-O",
+    "d3",
+    "d5"
+   ]
+  }
+ ],
+ "Petrov's Defense": [
+  {
+   "id": "c42-petrov-s-defense-classical-attack",
+   "name": "Petrov's Defense: Classical Attack",
+   "eco": "C42",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nf6",
+    "Nxe5",
+    "d6",
+    "Nf3",
+    "Nxe4",
+    "d4",
+    "d5"
+   ]
+  },
+  {
+   "id": "c42-petrov-s-defense-nimzowitsch-attack",
+   "name": "Petrov's Defense: Nimzowitsch Attack",
+   "eco": "C42",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nf6",
+    "Nxe5",
+    "d6",
+    "Nf3",
+    "Nxe4",
+    "Nc3",
+    "Nxc3"
+   ]
+  },
+  {
+   "id": "c42-petrov-s-defense-three-knights-game",
+   "name": "Petrov's Defense: Three Knights Game",
+   "eco": "C42",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nf6",
+    "Nc3",
+    "Nc6",
+    "Bb5",
+    "Bb4",
+    "O-O",
+    "O-O"
+   ]
+  },
+  {
+   "id": "c42-petrov-s-defense-cozio-attack",
+   "name": "Petrov's Defense: Cozio Attack",
+   "eco": "C42",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nf6",
+    "Nxe5",
+    "d6",
+    "Nf3",
+    "Nxe4",
+    "Qe2",
+    "Qe7"
+   ]
+  },
+  {
+   "id": "c42-petrov-s-defense-french-attack",
+   "name": "Petrov's Defense: French Attack",
+   "eco": "C42",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nf6",
+    "Nxe5",
+    "d6",
+    "Nf3",
+    "Nxe4",
+    "d3",
+    "Nf6"
+   ]
+  },
+  {
+   "id": "c42-petrov-s-defense-kaufmann-attack",
+   "name": "Petrov's Defense: Kaufmann Attack",
+   "eco": "C42",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nf6",
+    "Nxe5",
+    "d6",
+    "Nf3",
+    "Nxe4",
+    "c4",
+    "Be7"
+   ]
+  }
+ ],
+ "Modern Defense": [
+  {
+   "id": "b06-modern-defense-standard-defense",
+   "name": "Modern Defense: Standard Defense",
+   "eco": "B06",
+   "moves": [
+    "e4",
+    "g6",
+    "d4",
+    "Bg7",
+    "Nc3",
+    "d6",
+    "Be3",
+    "a6",
+    "Qd2",
+    "b5"
+   ]
+  },
+  {
+   "id": "b06-modern-defense-pseudo-austrian-attack",
+   "name": "Modern Defense: Pseudo-Austrian Attack",
+   "eco": "B06",
+   "moves": [
+    "e4",
+    "g6",
+    "d4",
+    "Bg7",
+    "Nc3",
+    "d6",
+    "f4",
+    "Nf6",
+    "Nf3",
+    "O-O"
+   ]
+  },
+  {
+   "id": "a42-modern-defense-averbakh-system",
+   "name": "Modern Defense: Averbakh System",
+   "eco": "A42",
+   "moves": [
+    "d4",
+    "g6",
+    "c4",
+    "Bg7",
+    "Nc3",
+    "d6",
+    "e4",
+    "Nf6",
+    "Nf3",
+    "O-O"
+   ]
+  },
+  {
+   "id": "b06-modern-defense-two-knights-variation",
+   "name": "Modern Defense: Two Knights Variation",
+   "eco": "B06",
+   "moves": [
+    "e4",
+    "g6",
+    "d4",
+    "Bg7",
+    "Nc3",
+    "d6",
+    "Nf3",
+    "Nf6",
+    "Be2",
+    "O-O"
+   ]
+  },
+  {
+   "id": "a42-modern-defense-kotov-variation",
+   "name": "Modern Defense: Kotov Variation",
+   "eco": "A42",
+   "moves": [
+    "d4",
+    "g6",
+    "c4",
+    "Bg7",
+    "Nc3",
+    "d6",
+    "e4",
+    "Nc6",
+    "Be3",
+    "e5"
+   ]
+  },
+  {
+   "id": "b07-modern-defense-geller-s-system",
+   "name": "Modern Defense: Geller's System",
+   "eco": "B07",
+   "moves": [
+    "e4",
+    "g6",
+    "d4",
+    "Bg7",
+    "Nf3",
+    "d6",
+    "c3",
+    "Nf6",
+    "Bd3",
+    "O-O"
+   ]
+  }
+ ],
+ "Catalan Opening": [
+  {
+   "id": "e01-catalan-opening-open-defense",
+   "name": "Catalan Opening: Open Defense",
+   "eco": "E01",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "g3",
+    "d5",
+    "Bg2",
+    "Be7",
+    "Nf3",
+    "O-O"
+   ]
+  },
+  {
+   "id": "e07-catalan-opening-closed",
+   "name": "Catalan Opening: Closed",
+   "eco": "E07",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "g3",
+    "d5",
+    "Bg2",
+    "Be7",
+    "Nf3",
+    "O-O",
+    "O-O",
+    "Nbd7"
+   ]
+  }
+ ],
+ "Dutch Defense": [
+  {
+   "id": "a81-dutch-defense-semi-leningrad-variation",
+   "name": "Dutch Defense: Semi-Leningrad Variation",
+   "eco": "A81",
+   "moves": [
+    "d4",
+    "f5",
+    "g3",
+    "Nf6",
+    "Bg2",
+    "g6",
+    "Nf3",
+    "Bg7",
+    "O-O",
+    "O-O"
+   ]
+  },
+  {
+   "id": "a84-dutch-defense-normal-variation",
+   "name": "Dutch Defense: Queen's Knight Variation",
+   "eco": "A85",
+   "moves": [
+    "d4",
+    "f5",
+    "c4",
+    "Nf6",
+    "Nc3",
+    "g6",
+    "g3",
+    "Bg7",
+    "Bg2",
+    "O-O"
+   ]
+  },
+  {
+   "id": "a80-dutch-defense-raphael-variation",
+   "name": "Dutch Defense: Raphael Variation",
+   "eco": "A80",
+   "moves": [
+    "d4",
+    "f5",
+    "Nc3",
+    "Nf6",
+    "Bg5",
+    "d5",
+    "Bxf6",
+    "exf6",
+    "e3",
+    "Be6"
+   ]
+  },
+  {
+   "id": "a80-dutch-defense-hopton-attack",
+   "name": "Dutch Defense: Hopton Attack",
+   "eco": "A80",
+   "moves": [
+    "d4",
+    "f5",
+    "Bg5",
+    "g6",
+    "Nc3",
+    "Bg7",
+    "e3"
+   ]
+  },
+  {
+   "id": "a85-dutch-defense-queen-s-knight-variation",
+   "name": "Dutch Defense: Queen's Knight Variation",
+   "eco": "A85",
+   "moves": [
+    "d4",
+    "f5",
+    "c4",
+    "Nf6",
+    "Nc3",
+    "g6",
+    "g3",
+    "Bg7",
+    "Bg2",
+    "O-O"
+   ]
+  },
+  {
+   "id": "a90-dutch-defense-stonewall-variation-modern-variation",
+   "name": "Dutch Defense: Stonewall Variation, Modern Variation",
+   "eco": "A90",
+   "moves": [
+    "d4",
+    "f5",
+    "c4",
+    "e6",
+    "Nf3",
+    "Nf6",
+    "g3",
+    "c6",
+    "Bg2",
+    "d5",
+    "O-O",
+    "Bd6"
+   ]
+  }
+ ],
+ "Queen's Gambit Accepted": [
+  {
+   "id": "d26-queen-s-gambit-accepted-classical-defense",
+   "name": "Queen's Gambit Accepted: Classical Defense",
+   "eco": "D26",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "dxc4",
+    "Nf3",
+    "Nf6",
+    "e3",
+    "e6",
+    "Bxc4",
+    "c5"
+   ]
+  },
+  {
+   "id": "d20-queen-s-gambit-accepted-saduleto-variation",
+   "name": "Queen's Gambit Accepted: Central Variation, McDonnell Defense",
+   "eco": "D20",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "dxc4",
+    "e4",
+    "e5",
+    "Nf3",
+    "exd4",
+    "Bxc4",
+    "Nc6"
+   ]
+  },
+  {
+   "id": "d20-queen-s-gambit-accepted-old-variation",
+   "name": "Queen's Gambit Accepted: Old Variation",
+   "eco": "D20",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "dxc4",
+    "e3",
+    "Nf6",
+    "Bxc4",
+    "e6",
+    "Nf3",
+    "c5"
+   ]
+  },
+  {
+   "id": "d22-queen-s-gambit-accepted-alekhine-defense",
+   "name": "Queen's Gambit Accepted: Alekhine Defense",
+   "eco": "D22",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "dxc4",
+    "Nf3",
+    "a6",
+    "e3",
+    "Nf6",
+    "Bxc4",
+    "e6"
+   ]
+  },
+  {
+   "id": "d24-queen-s-gambit-accepted-showalter-variation",
+   "name": "Queen's Gambit Accepted: Bogoljubow Defense",
+   "eco": "D24",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "dxc4",
+    "Nf3",
+    "Nf6",
+    "Nc3",
+    "a6",
+    "e4",
+    "b5"
+   ]
+  },
+  {
+   "id": "d20-queen-s-gambit-accepted-central-variation-alekhine-system",
+   "name": "Queen's Gambit Accepted: Central Variation, Alekhine System",
+   "eco": "D20",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "dxc4",
+    "e4",
+    "Nf6",
+    "e5",
+    "Nd5",
+    "Bxc4",
+    "Nb6"
+   ]
+  }
+ ],
+ "Scandinavian Defense": [
+  {
+   "id": "b01-scandinavian-defense-mieses-kotr-variation",
+   "name": "Scandinavian Defense: Main Line, Mieses Variation",
+   "eco": "B01",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "Qxd5",
+    "Nc3",
+    "Qa5",
+    "d4",
+    "Nf6",
+    "Nf3",
+    "c6"
+   ]
+  },
+  {
+   "id": "b01-scandinavian-defense-main-line",
+   "name": "Scandinavian Defense: Main Line, Mieses Variation",
+   "eco": "B01",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "Qxd5",
+    "Nc3",
+    "Qa5",
+    "d4",
+    "Nf6",
+    "Nf3",
+    "c6"
+   ]
+  },
+  {
+   "id": "b01-scandinavian-defense-gubinsky-melts-defense",
+   "name": "Scandinavian Defense: Bronstein Variation",
+   "eco": "B01",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "Qxd5",
+    "Nc3",
+    "Qd6",
+    "d4",
+    "Nf6",
+    "Nf3",
+    "a6"
+   ]
+  },
+  {
+   "id": "b01-scandinavian-defense-marshall-variation",
+   "name": "Scandinavian Defense: Richter Variation",
+   "eco": "B01",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "Nf6",
+    "d4",
+    "Nxd5",
+    "Nf3",
+    "g6",
+    "c4",
+    "Nb6"
+   ]
+  },
+  {
+   "id": "b01-scandinavian-defense-valencian-variation",
+   "name": "Scandinavian Defense: Valencian Variation, Main Line",
+   "eco": "B01",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "Qxd5",
+    "Nc3",
+    "Qd8",
+    "d4",
+    "Nf6",
+    "Nf3",
+    "Bg4"
+   ]
+  },
+  {
+   "id": "b01-scandinavian-defense-bronstein-variation",
+   "name": "Scandinavian Defense: Bronstein Variation",
+   "eco": "B01",
+   "moves": [
+    "e4",
+    "d5",
+    "exd5",
+    "Qxd5",
+    "Nc3",
+    "Qd6",
+    "d4",
+    "Nf6",
+    "Nf3",
+    "a6"
+   ]
+  }
+ ],
+ "Bogo-Indian Defense": [
+  {
+   "id": "e11-bogo-indian-defense-gr-nfeld-variation",
+   "name": "Bogo-Indian Defense: Grünfeld Variation",
+   "eco": "E11",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "Bb4+",
+    "Nbd2",
+    "b6",
+    "a3",
+    "Bxd2+"
+   ]
+  },
+  {
+   "id": "e11-bogo-indian-defense-nimzowitsch-variation",
+   "name": "Bogo-Indian Defense: Nimzowitsch Variation",
+   "eco": "E11",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "Bb4+",
+    "Bd2",
+    "Qe7",
+    "g3",
+    "Nc6"
+   ]
+  },
+  {
+   "id": "e11-bogo-indian-defense-wade-smyslov-variation",
+   "name": "Bogo-Indian Defense: Wade-Smyslov Variation",
+   "eco": "E11",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "Bb4+",
+    "Bd2",
+    "a5",
+    "g3",
+    "d6"
+   ]
+  },
+  {
+   "id": "e11-bogo-indian-defense-vitolins-variation",
+   "name": "Bogo-Indian Defense: Vitolins Variation",
+   "eco": "E11",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "Bb4+",
+    "Bd2",
+    "c5",
+    "Bxb4",
+    "cxb4"
+   ]
+  },
+  {
+   "id": "e11-bogo-indian-defense-exchange-variation",
+   "name": "Bogo-Indian Defense: Exchange Variation",
+   "eco": "E11",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "Bb4+",
+    "Bd2",
+    "Bxd2+",
+    "Qxd2",
+    "O-O"
+   ]
+  }
+ ],
+ "Trompowsky Attack": [
+  {
+   "id": "a45-trompowsky-attack-classical-defense",
+   "name": "Trompowsky Attack: Classical Defense, Big Center Variation",
+   "eco": "A45",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Bg5",
+    "e6",
+    "e4",
+    "h6",
+    "Bxf6",
+    "Qxf6",
+    "Nc3",
+    "d6"
+   ]
+  },
+  {
+   "id": "a45-trompowsky-attack-raptor-variation",
+   "name": "Trompowsky Attack: Raptor Variation",
+   "eco": "A45",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Bg5",
+    "Ne4",
+    "h4",
+    "c5",
+    "dxc5",
+    "Qa5+",
+    "Nd2"
+   ]
+  },
+  {
+   "id": "a45-trompowsky-attack-edge-variation",
+   "name": "Trompowsky Attack: Edge Variation",
+   "eco": "A45",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Bg5",
+    "Ne4",
+    "Bh4",
+    "c5",
+    "f3",
+    "g5",
+    "fxe4",
+    "gxh4"
+   ]
+  },
+  {
+   "id": "a45-trompowsky-attack-poisoned-pawn-variation",
+   "name": "Trompowsky Attack: Poisoned Pawn Variation",
+   "eco": "A45",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Bg5",
+    "c5",
+    "d5",
+    "Qb6",
+    "Nc3",
+    "Qxb2",
+    "Bd2",
+    "Qb6"
+   ]
+  }
+ ],
+ "Scotch Game": [
+  {
+   "id": "c45-scotch-game-classical-variation",
+   "name": "Scotch Game: Classical Variation",
+   "eco": "C45",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Bc5",
+    "Be3",
+    "Qf6"
+   ]
+  },
+  {
+   "id": "c45-scotch-game-mieses-variation",
+   "name": "Scotch Game: Mieses Variation",
+   "eco": "C45",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Nf6",
+    "Nxc6",
+    "bxc6",
+    "e5"
+   ]
+  },
+  {
+   "id": "c44-scotch-game-scotch-gambit",
+   "name": "Scotch Game: Scotch Gambit, Advance Variation",
+   "eco": "C44",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "d4",
+    "exd4",
+    "Bc4",
+    "Nf6",
+    "e5",
+    "d5"
+   ]
+  },
+  {
+   "id": "c45-scotch-game-potter-variation",
+   "name": "Scotch Game: Potter Variation",
+   "eco": "C45",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Bc5",
+    "Nb3",
+    "Bb6"
+   ]
+  },
+  {
+   "id": "c45-scotch-game-malaniuk-variation",
+   "name": "Scotch Game: Malaniuk Variation",
+   "eco": "C45",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Bb4+",
+    "c3",
+    "Bc5"
+   ]
+  },
+  {
+   "id": "c44-scotch-game-g-ring-gambit",
+   "name": "Scotch Game: Scotch Gambit, Göring Gambit Declined",
+   "eco": "C44",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "d4",
+    "exd4",
+    "c3",
+    "d5",
+    "exd5",
+    "Qxd5"
+   ]
+  }
+ ],
+ "Alekhine Defense": [
+  {
+   "id": "b04-alekhine-defense-modern-variation",
+   "name": "Alekhine Defense: Modern Variation, Main Line",
+   "eco": "B05",
+   "moves": [
+    "e4",
+    "Nf6",
+    "e5",
+    "Nd5",
+    "d4",
+    "d6",
+    "Nf3",
+    "Bg4",
+    "Be2",
+    "e6"
+   ]
+  },
+  {
+   "id": "b03-alekhine-defense-exchange-variation",
+   "name": "Alekhine Defense: Exchange Variation",
+   "eco": "B03",
+   "moves": [
+    "e4",
+    "Nf6",
+    "e5",
+    "Nd5",
+    "d4",
+    "d6",
+    "c4",
+    "Nb6",
+    "exd6",
+    "cxd6"
+   ]
+  },
+  {
+   "id": "b02-alekhine-defense-scandinavian-variation",
+   "name": "Alekhine Defense: Scandinavian Variation",
+   "eco": "B02",
+   "moves": [
+    "e4",
+    "Nf6",
+    "Nc3",
+    "d5",
+    "e5",
+    "Nfd7",
+    "d4",
+    "c5"
+   ]
+  },
+  {
+   "id": "b02-alekhine-defense-two-pawns-attack",
+   "name": "Alekhine Defense: Two Pawns Attack",
+   "eco": "B02",
+   "moves": [
+    "e4",
+    "Nf6",
+    "e5",
+    "Nd5",
+    "c4",
+    "Nb6",
+    "d4",
+    "d6",
+    "exd6",
+    "cxd6"
+   ]
+  },
+  {
+   "id": "b03-alekhine-defense-four-pawns-attack",
+   "name": "Alekhine Defense: Four Pawns Attack",
+   "eco": "B03",
+   "moves": [
+    "e4",
+    "Nf6",
+    "e5",
+    "Nd5",
+    "d4",
+    "d6",
+    "c4",
+    "Nb6",
+    "f4",
+    "dxe5"
+   ]
+  },
+  {
+   "id": "b02-alekhine-defense-s-misch-attack",
+   "name": "Alekhine Defense: Sämisch Attack",
+   "eco": "B02",
+   "moves": [
+    "e4",
+    "Nf6",
+    "e5",
+    "Nd5",
+    "Nc3",
+    "Nxc3",
+    "dxc3",
+    "d6",
+    "Nf3"
+   ]
+  }
+ ],
+ "Réti Opening": [
+  {
+   "id": "a09-r-ti-opening-advance-variation",
+   "name": "Réti Opening: Advance Variation, Michel Gambit",
+   "eco": "A09",
+   "moves": [
+    "Nf3",
+    "d5",
+    "c4",
+    "d4",
+    "b4",
+    "c5",
+    "e3",
+    "Nf6",
+    "b5"
+   ]
+  },
+  {
+   "id": "a09-r-ti-opening-r-ti-accepted",
+   "name": "Réti Opening: Réti Accepted",
+   "eco": "A09",
+   "moves": [
+    "Nf3",
+    "d5",
+    "c4",
+    "dxc4",
+    "e3",
+    "Nf6",
+    "Bxc4",
+    "e6",
+    "O-O",
+    "c5"
+   ]
+  },
+  {
+   "id": "a12-r-ti-opening-anglo-slav-variation",
+   "name": "Réti Opening: Anglo-Slav Variation",
+   "eco": "A12",
+   "moves": [
+    "c4",
+    "Nf6",
+    "g3",
+    "c6",
+    "Nf3",
+    "d5",
+    "b3",
+    "Bg4",
+    "Bg2",
+    "e6"
+   ]
+  }
+ ],
+ "Benko Gambit": [
+  {
+   "id": "a58-benko-gambit-fianchetto-variation",
+   "name": "Benko Gambit: Fianchetto Variation",
+   "eco": "A58",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5",
+    "cxb5",
+    "a6",
+    "bxa6",
+    "Bxa6",
+    "Nc3",
+    "d6",
+    "Nf3",
+    "g6",
+    "g3"
+   ]
+  },
+  {
+   "id": "a57-benko-gambit-zaitsev-variation-nescafe-frappe-attack",
+   "name": "Benko Gambit: Zaitsev Variation, Nescafe Frappe Attack",
+   "eco": "A57",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5",
+    "cxb5",
+    "a6",
+    "Nc3",
+    "axb5",
+    "e4",
+    "b4",
+    "Nb5"
+   ]
+  }
+ ],
+ "Four Knights Game": [
+  {
+   "id": "c48-four-knights-game-spanish-variation",
+   "name": "Four Knights Game: Spanish Variation",
+   "eco": "C48",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Nc3",
+    "Nf6",
+    "Bb5",
+    "Bb4",
+    "O-O",
+    "O-O"
+   ]
+  },
+  {
+   "id": "c47-four-knights-game-scotch-variation-accepted",
+   "name": "Four Knights Game: Scotch Variation Accepted",
+   "eco": "C47",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Nc3",
+    "Nf6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Bb4"
+   ]
+  },
+  {
+   "id": "c47-four-knights-game-gunsberg-variation",
+   "name": "Four Knights Game: Gunsberg Variation",
+   "eco": "C47",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Nc3",
+    "Nf6",
+    "a3",
+    "d5",
+    "Bb5",
+    "Nxe4"
+   ]
+  },
+  {
+   "id": "c47-four-knights-game-glek-system",
+   "name": "Four Knights Game: Glek System",
+   "eco": "C47",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Nc3",
+    "Nf6",
+    "g3",
+    "d5",
+    "exd5",
+    "Nxd5",
+    "Bg2",
+    "Nxc3",
+    "bxc3"
+   ]
+  }
+ ],
+ "Benko Gambit Accepted": [
+  {
+   "id": "a58-benko-gambit-accepted-fully-accepted-variation",
+   "name": "Benko Gambit Accepted: Fully Accepted Variation",
+   "eco": "A58",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5",
+    "cxb5",
+    "a6",
+    "bxa6",
+    "g6"
+   ]
+  },
+  {
+   "id": "a57-benko-gambit-accepted-pawn-return-variation",
+   "name": "Benko Gambit Accepted: Pawn Return Variation",
+   "eco": "A57",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5",
+    "cxb5",
+    "a6",
+    "b6",
+    "d6"
+   ]
+  },
+  {
+   "id": "a57-benko-gambit-accepted-modern-variation",
+   "name": "Benko Gambit Accepted: Modern Variation",
+   "eco": "A57",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5",
+    "cxb5",
+    "a6",
+    "e3",
+    "g6"
+   ]
+  },
+  {
+   "id": "a58-benko-gambit-accepted-fianchetto-variation",
+   "name": "Benko Gambit Accepted: Fianchetto Variation",
+   "eco": "A58",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5",
+    "cxb5",
+    "a6",
+    "bxa6",
+    "g6",
+    "Nc3",
+    "Bxa6",
+    "g3",
+    "d6",
+    "Bg2",
+    "Bg7",
+    "Nf3"
+   ]
+  },
+  {
+   "id": "a57-benko-gambit-accepted-dlugy-variation",
+   "name": "Benko Gambit Accepted: Dlugy Variation",
+   "eco": "A57",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5",
+    "cxb5",
+    "a6",
+    "f3",
+    "axb5"
+   ]
+  },
+  {
+   "id": "a59-benko-gambit-accepted-king-walk-variation",
+   "name": "Benko Gambit Accepted: King Walk Variation",
+   "eco": "A59",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5",
+    "cxb5",
+    "a6",
+    "bxa6",
+    "g6",
+    "Nc3",
+    "Bxa6",
+    "Nf3",
+    "d6",
+    "e4",
+    "Bxf1",
+    "Kxf1",
+    "Bg7",
+    "g3",
+    "O-O",
+    "Kg2"
+   ]
+  }
+ ],
+ "Semi-Slav Defense": [
+  {
+   "id": "d31-semi-slav-defense-accelerated-move-order",
+   "name": "Semi-Slav Defense: Accelerated Move Order",
+   "eco": "D31",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "c6",
+    "e3",
+    "Nf6",
+    "Nf3",
+    "Nbd7"
+   ]
+  },
+  {
+   "id": "d43-semi-slav-defense-anti-moscow-gambit",
+   "name": "Semi-Slav Defense: Anti-Moscow Gambit",
+   "eco": "D43",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "Nc3",
+    "e6",
+    "Bg5",
+    "h6",
+    "Bh4"
+   ]
+  },
+  {
+   "id": "d47-semi-slav-defense-meran-variation",
+   "name": "Semi-Slav Defense: Meran Variation",
+   "eco": "D47",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nc3",
+    "Nf6",
+    "e3",
+    "e6",
+    "Nf3",
+    "Nbd7",
+    "Bd3",
+    "dxc4",
+    "Bxc4",
+    "b5"
+   ]
+  },
+  {
+   "id": "d43-semi-slav-defense-moscow-variation",
+   "name": "Semi-Slav Defense: Moscow Variation",
+   "eco": "D43",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "Nc3",
+    "e6",
+    "Bg5",
+    "h6",
+    "Bxf6",
+    "Qxf6"
+   ]
+  },
+  {
+   "id": "d44-semi-slav-defense-botvinnik-variation",
+   "name": "Semi-Slav Defense: Botvinnik Variation",
+   "eco": "D44",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "c6",
+    "Nf3",
+    "Nf6",
+    "Nc3",
+    "e6",
+    "Bg5",
+    "dxc4",
+    "e4",
+    "b5",
+    "e5",
+    "h6",
+    "Bh4",
+    "g5",
+    "Nxg5"
+   ]
+  },
+  {
+   "id": "d31-semi-slav-defense-noteboom-variation",
+   "name": "Semi-Slav Defense: Noteboom Variation",
+   "eco": "D31",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "c6",
+    "Nf3",
+    "dxc4",
+    "a4",
+    "Bb4"
+   ]
+  }
+ ],
+ "Nimzo-Larsen Attack": [
+  {
+   "id": "a01-nimzo-larsen-attack-classical-variation",
+   "name": "Nimzo-Larsen Attack: Classical Variation",
+   "eco": "A01",
+   "moves": [
+    "b3",
+    "d5",
+    "Bb2",
+    "Nf6",
+    "e3",
+    "g6",
+    "c4"
+   ]
+  },
+  {
+   "id": "a01-nimzo-larsen-attack-indian-variation",
+   "name": "Nimzo-Larsen Attack: Indian Variation",
+   "eco": "A01",
+   "moves": [
+    "b3",
+    "Nf6",
+    "Bb2",
+    "g6",
+    "Bxf6",
+    "exf6",
+    "c4",
+    "Bg7",
+    "Nc3"
+   ]
+  },
+  {
+   "id": "a01-nimzo-larsen-attack-english-variation",
+   "name": "Nimzo-Larsen Attack: English Variation",
+   "eco": "A01",
+   "moves": [
+    "b3",
+    "c5",
+    "Bb2",
+    "Nc6",
+    "e3"
+   ]
+  },
+  {
+   "id": "a01-nimzo-larsen-attack-modern-variation",
+   "name": "Nimzo-Larsen Attack: Modern Variation",
+   "eco": "A01",
+   "moves": [
+    "b3",
+    "e5",
+    "Bb2",
+    "Nc6",
+    "c4",
+    "Nf6",
+    "e3",
+    "d5",
+    "cxd5",
+    "Nxd5"
+   ]
+  }
+ ],
+ "Bishop's Opening": [
+  {
+   "id": "c24-bishop-s-opening-berlin-defense",
+   "name": "Bishop's Opening: Paulsen Defense",
+   "eco": "C24",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Nf6",
+    "d3",
+    "c6",
+    "Nf3",
+    "d5",
+    "Bb3",
+    "Bd6"
+   ]
+  },
+  {
+   "id": "c24-bishop-s-opening-paulsen-defense",
+   "name": "Bishop's Opening: Paulsen Defense",
+   "eco": "C24",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Nf6",
+    "d3",
+    "c6",
+    "Nf3",
+    "d5",
+    "Bb3",
+    "Bd6"
+   ]
+  },
+  {
+   "id": "c24-bishop-s-opening-vienna-hybrid",
+   "name": "Bishop's Opening: Vienna Hybrid",
+   "eco": "C24",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Nf6",
+    "d3",
+    "Nc6",
+    "Nc3",
+    "Na5",
+    "Nge2",
+    "Nxc4"
+   ]
+  },
+  {
+   "id": "c43-bishop-s-opening-urusov-gambit",
+   "name": "Bishop's Opening: Urusov Gambit",
+   "eco": "C43",
+   "moves": [
+    "e4",
+    "e5",
+    "Bc4",
+    "Nf6",
+    "d4",
+    "exd4",
+    "Nf3",
+    "Nc6",
+    "e5",
+    "d5"
+   ]
+  }
+ ],
+ "Benoni Defense": [
+  {
+   "id": "a60-benoni-defense-modern-variation",
+   "name": "Benoni Defense: Modern Variation",
+   "eco": "A60",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "e6",
+    "Nc3",
+    "exd5",
+    "cxd5",
+    "d6"
+   ]
+  },
+  {
+   "id": "a56-benoni-defense-czech-benoni-defense",
+   "name": "Benoni Defense: Czech Benoni Defense",
+   "eco": "A56",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "e5",
+    "Nc3",
+    "d6",
+    "e4",
+    "Be7"
+   ]
+  },
+  {
+   "id": "a70-benoni-defense-classical-variation",
+   "name": "Benoni Defense: Classical Variation",
+   "eco": "A70",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "c5",
+    "d5",
+    "exd5",
+    "cxd5",
+    "d6",
+    "Nc3",
+    "g6",
+    "e4"
+   ]
+  },
+  {
+   "id": "a61-benoni-defense-knight-s-tour-variation",
+   "name": "Benoni Defense: Knight's Tour Variation",
+   "eco": "A61",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "c5",
+    "d5",
+    "exd5",
+    "cxd5",
+    "d6",
+    "Nc3",
+    "g6",
+    "Nd2"
+   ]
+  },
+  {
+   "id": "a67-benoni-defense-taimanov-variation",
+   "name": "Benoni Defense: Taimanov Variation",
+   "eco": "A67",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "e6",
+    "Nc3",
+    "exd5",
+    "cxd5",
+    "d6",
+    "e4",
+    "g6",
+    "f4",
+    "Bg7",
+    "Bb5+"
+   ]
+  },
+  {
+   "id": "a43-benoni-defense-benoni-indian-defense",
+   "name": "Benoni Defense: Benoni-Indian Defense",
+   "eco": "A43",
+   "moves": [
+    "d4",
+    "c5",
+    "d5",
+    "Nf6",
+    "c4",
+    "b5",
+    "cxb5",
+    "a6",
+    "bxa6",
+    "g6"
+   ]
+  }
+ ],
+ "Vienna Game": [
+  {
+   "id": "c26-vienna-game-falkbeer-variation",
+   "name": "Vienna Game: Mieses Variation",
+   "eco": "C26",
+   "moves": [
+    "e4",
+    "e5",
+    "Nc3",
+    "Nf6",
+    "g3",
+    "d5",
+    "exd5",
+    "Nxd5",
+    "Bg2",
+    "Nxc3"
+   ]
+  },
+  {
+   "id": "c26-vienna-game-mieses-variation",
+   "name": "Vienna Game: Mieses Variation",
+   "eco": "C26",
+   "moves": [
+    "e4",
+    "e5",
+    "Nc3",
+    "Nf6",
+    "g3",
+    "d5",
+    "exd5",
+    "Nxd5",
+    "Bg2",
+    "Nxc3"
+   ]
+  },
+  {
+   "id": "c25-vienna-game-max-lange-defense",
+   "name": "Vienna Game: Stanley Variation, Three Knights Variation",
+   "eco": "C28",
+   "moves": [
+    "e4",
+    "e5",
+    "Nc3",
+    "Nc6",
+    "Bc4",
+    "Nf6",
+    "d3",
+    "Na5",
+    "Nge2",
+    "Nxc4"
+   ]
+  },
+  {
+   "id": "c26-vienna-game-stanley-variation",
+   "name": "Vienna Game: Stanley Variation",
+   "eco": "C26",
+   "moves": [
+    "e4",
+    "e5",
+    "Nc3",
+    "Nf6",
+    "Bc4",
+    "Nc6",
+    "d3",
+    "Na5",
+    "Nge2",
+    "Nxc4"
+   ]
+  },
+  {
+   "id": "c29-vienna-game-vienna-gambit",
+   "name": "Vienna Game: Vienna Gambit, Breyer Variation",
+   "eco": "C29",
+   "moves": [
+    "e4",
+    "e5",
+    "Nc3",
+    "Nf6",
+    "f4",
+    "d5",
+    "fxe5",
+    "Nxe4",
+    "Nf3",
+    "Be7"
+   ]
+  },
+  {
+   "id": "c27-vienna-game-frankenstein-dracula-variation",
+   "name": "Vienna Game: Stanley Variation, Monster Declined",
+   "eco": "C27",
+   "moves": [
+    "e4",
+    "e5",
+    "Nc3",
+    "Nf6",
+    "Bc4",
+    "Nxe4",
+    "Qh5",
+    "Nd6",
+    "Bb3",
+    "Be7"
+   ]
+  }
+ ],
+ "Richter-Veresov Attack": [
+  {
+   "id": "d01-richter-veresov-attack-two-knights-system",
+   "name": "Richter-Veresov Attack: Two Knights System",
+   "eco": "D01",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nc3",
+    "d5",
+    "Bg5",
+    "Nbd7",
+    "Nf3",
+    "h6",
+    "Bh4",
+    "e6"
+   ]
+  }
+ ],
+ "Bird Opening": [
+  {
+   "id": "a03-bird-opening-dutch-variation",
+   "name": "Bird Opening: Dutch Variation",
+   "eco": "A03",
+   "moves": [
+    "f4",
+    "d5",
+    "Nf3",
+    "g6",
+    "g3",
+    "Bg7",
+    "Bg2",
+    "Nf6",
+    "O-O",
+    "O-O"
+   ]
+  },
+  {
+   "id": "a02-bird-opening-from-s-gambit",
+   "name": "Bird Opening: From's Gambit, Lasker Variation",
+   "eco": "A02",
+   "moves": [
+    "f4",
+    "e5",
+    "fxe5",
+    "d6",
+    "exd6",
+    "Bxd6",
+    "Nf3",
+    "g5",
+    "g3",
+    "g4"
+   ]
+  }
+ ],
+ "Old Indian Defense": [
+  {
+   "id": "a54-old-indian-defense-two-knights-variation",
+   "name": "Old Indian Defense: Two Knights Variation",
+   "eco": "A54",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "d6",
+    "Nc3",
+    "e5",
+    "Nf3",
+    "Nbd7",
+    "e4",
+    "Be7"
+   ]
+  },
+  {
+   "id": "a55-old-indian-defense-normal-variation",
+   "name": "Old Indian Defense: Normal Variation",
+   "eco": "A55",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "d6",
+    "Nc3",
+    "Nbd7",
+    "e4",
+    "e5",
+    "Nf3",
+    "Be7"
+   ]
+  },
+  {
+   "id": "a54-old-indian-defense-tartakower-indian",
+   "name": "Old Indian Defense: Tartakower-Indian",
+   "eco": "A54",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "d6",
+    "Nf3",
+    "Bg4",
+    "Nc3",
+    "Nbd7",
+    "e4",
+    "e5"
+   ]
+  },
+  {
+   "id": "a53-old-indian-defense-janowski-variation",
+   "name": "Old Indian Defense: Janowski Variation, Main Line",
+   "eco": "A53",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "d6",
+    "Nc3",
+    "Bf5",
+    "f3",
+    "e5",
+    "e4",
+    "exd4"
+   ]
+  }
+ ],
+ "Philidor Defense": [
+  {
+   "id": "c41-philidor-defense-lion-variation",
+   "name": "Philidor Defense: Lion Variation",
+   "eco": "C41",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "d6",
+    "d4",
+    "Nf6",
+    "Nc3",
+    "Nbd7",
+    "Bc4",
+    "Be7"
+   ]
+  },
+  {
+   "id": "c41-philidor-defense-exchange-variation",
+   "name": "Philidor Defense: Exchange Variation",
+   "eco": "C41",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "d6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Nf6",
+    "Nc3",
+    "Be7"
+   ]
+  },
+  {
+   "id": "c41-philidor-defense-hanham-variation",
+   "name": "Philidor Defense: Hanham Variation, Krause Variation",
+   "eco": "C41",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "d6",
+    "d4",
+    "Nd7",
+    "Bc4",
+    "c6",
+    "O-O",
+    "Be7"
+   ]
+  },
+  {
+   "id": "c41-philidor-defense-larsen-variation",
+   "name": "Philidor Defense: Larsen Variation",
+   "eco": "C41",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "d6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "g6",
+    "Nc3",
+    "Bg7"
+   ]
+  }
+ ],
+ "Nimzowitsch Defense": [
+  {
+   "id": "b00-nimzowitsch-defense-williams-variation",
+   "name": "Nimzowitsch Defense: Williams Variation",
+   "eco": "B00",
+   "moves": [
+    "e4",
+    "Nc6",
+    "Nf3",
+    "d6",
+    "d4",
+    "Nf6",
+    "Nc3",
+    "Bg4",
+    "Be3",
+    "e6"
+   ]
+  },
+  {
+   "id": "b00-nimzowitsch-defense-scandinavian-variation",
+   "name": "Nimzowitsch Defense: Scandinavian Variation, Advance Variation",
+   "eco": "B00",
+   "moves": [
+    "e4",
+    "Nc6",
+    "d4",
+    "d5",
+    "e5",
+    "Bf5",
+    "c3",
+    "e6"
+   ]
+  },
+  {
+   "id": "b00-nimzowitsch-defense-kennedy-variation",
+   "name": "Nimzowitsch Defense: Kennedy Variation, Paulsen Attack",
+   "eco": "B00",
+   "moves": [
+    "e4",
+    "Nc6",
+    "d4",
+    "e5",
+    "dxe5",
+    "Nxe5",
+    "Nf3"
+   ]
+  }
+ ],
+ "Robatsch Defense": [
+  {
+   "id": "a41-robatsch-defense-rossolimo-variation",
+   "name": "Robatsch Defense: Rossolimo Variation",
+   "eco": "A41",
+   "moves": [
+    "d4",
+    "d6",
+    "Nf3",
+    "g6",
+    "c4",
+    "Bg7",
+    "e4",
+    "Bg4",
+    "Be2",
+    "Nc6"
+   ]
+  }
+ ],
+ "Tarrasch Defense": [
+  {
+   "id": "d34-tarrasch-defense-classical-variation",
+   "name": "Tarrasch Defense: Classical Variation",
+   "eco": "D34",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "c5",
+    "cxd5",
+    "exd5",
+    "Nf3",
+    "Nc6",
+    "g3",
+    "Nf6",
+    "Bg2",
+    "Be7",
+    "O-O",
+    "O-O"
+   ]
+  },
+  {
+   "id": "d32-tarrasch-defense-symmetrical-variation",
+   "name": "Tarrasch Defense: Symmetrical Variation",
+   "eco": "D32",
+   "moves": [
+    "c4",
+    "c5",
+    "Nf3",
+    "Nc6",
+    "Nc3",
+    "Nf6",
+    "e3",
+    "e6",
+    "d4",
+    "d5",
+    "cxd5",
+    "exd5"
+   ]
+  },
+  {
+   "id": "d32-tarrasch-defense-schara-gambit",
+   "name": "Tarrasch Defense: Schara Gambit",
+   "eco": "D32",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "c5",
+    "cxd5",
+    "cxd4",
+    "Qa4+",
+    "Bd7"
+   ]
+  },
+  {
+   "id": "d33-tarrasch-defense-dubov-tarrasch",
+   "name": "Tarrasch Defense: Dubov Tarrasch",
+   "eco": "D33",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "c5",
+    "cxd5",
+    "exd5",
+    "Nf3",
+    "Nc6",
+    "g3",
+    "Nf6",
+    "Bg2",
+    "cxd4",
+    "Nxd4",
+    "Bc5"
+   ]
+  }
+ ],
+ "King's Gambit Accepted": [
+  {
+   "id": "c34-king-s-gambit-accepted-king-s-knight-s-gambit",
+   "name": "King's Gambit Accepted: Kieseritzky Gambit, Berlin Defense",
+   "eco": "C39",
+   "moves": [
+    "e4",
+    "e5",
+    "f4",
+    "exf4",
+    "Nf3",
+    "g5",
+    "h4",
+    "g4",
+    "Ne5",
+    "Nf6"
+   ]
+  },
+  {
+   "id": "c33-king-s-gambit-accepted-bishop-s-gambit",
+   "name": "King's Gambit Accepted: Bishop's Gambit, Bogoljubow Defense",
+   "eco": "C33",
+   "moves": [
+    "e4",
+    "e5",
+    "f4",
+    "exf4",
+    "Bc4",
+    "Nf6",
+    "Nc3",
+    "c6",
+    "Bb3",
+    "d5"
+   ]
+  },
+  {
+   "id": "c36-king-s-gambit-accepted-abbazia-defense",
+   "name": "King's Gambit Accepted: Abbazia Defense",
+   "eco": "C36",
+   "moves": [
+    "e4",
+    "e5",
+    "f4",
+    "exf4",
+    "Nf3",
+    "d5",
+    "exd5",
+    "Nf6",
+    "Bc4",
+    "Nxd5"
+   ]
+  },
+  {
+   "id": "c34-king-s-gambit-accepted-fischer-defense",
+   "name": "King's Gambit Accepted: Fischer Defense",
+   "eco": "C34",
+   "moves": [
+    "e4",
+    "e5",
+    "f4",
+    "exf4",
+    "Nf3",
+    "d6",
+    "d4",
+    "g5",
+    "h4",
+    "g4"
+   ]
+  },
+  {
+   "id": "c39-king-s-gambit-accepted-kieseritzky-gambit",
+   "name": "King's Gambit Accepted: Kieseritzky Gambit, Berlin Defense",
+   "eco": "C39",
+   "moves": [
+    "e4",
+    "e5",
+    "f4",
+    "exf4",
+    "Nf3",
+    "g5",
+    "h4",
+    "g4",
+    "Ne5",
+    "Nf6"
+   ]
+  }
+ ],
+ "English Defense": [
+  {
+   "id": "a40-english-defense-perrin-variation",
+   "name": "English Defense: Perrin Variation",
+   "eco": "A40",
+   "moves": [
+    "d4",
+    "e6",
+    "c4",
+    "b6",
+    "e4",
+    "Bb7",
+    "Bd3",
+    "Nc6",
+    "Ne2",
+    "Nb4"
+   ]
+  }
+ ],
+ "Rubinstein Opening": [
+  {
+   "id": "d05-rubinstein-opening-bogoljubow-defense",
+   "name": "Rubinstein Opening: Bogoljubow Defense",
+   "eco": "D05",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nf3",
+    "e6",
+    "e3",
+    "c5",
+    "Bd3",
+    "d5",
+    "b3",
+    "Nc6",
+    "O-O",
+    "Bd6",
+    "Bb2",
+    "O-O"
+   ]
+  }
+ ],
+ "Kangaroo Defense": [
+  {
+   "id": "a40-kangaroo-defense-keres-defense-transpositional-variation",
+   "name": "Kangaroo Defense: Keres Defense, Transpositional Variation",
+   "eco": "A40",
+   "moves": [
+    "d4",
+    "e6",
+    "c4",
+    "Bb4+",
+    "Nc3",
+    "c5",
+    "e3"
+   ]
+  }
+ ],
+ "Blumenfeld Countergambit": [
+  {
+   "id": "e10-blumenfeld-countergambit-duz-khotimirsky-variation",
+   "name": "Blumenfeld Countergambit: Duz-Khotimirsky Variation",
+   "eco": "E10",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "c5",
+    "d5",
+    "b5",
+    "Bg5",
+    "exd5"
+   ]
+  }
+ ],
+ "Lion Defense": [
+  {
+   "id": "b07-lion-defense-anti-philidor",
+   "name": "Lion Defense: Anti-Philidor, Lion's Cave",
+   "eco": "B07",
+   "moves": [
+    "e4",
+    "d6",
+    "d4",
+    "Nf6",
+    "Nc3",
+    "Nbd7",
+    "f4",
+    "e5",
+    "Nf3",
+    "exd4"
+   ]
+  }
+ ],
+ "Center Game": [
+  {
+   "id": "c22-center-game-berger-variation",
+   "name": "Center Game: Berger Variation",
+   "eco": "C22",
+   "moves": [
+    "e4",
+    "e5",
+    "d4",
+    "exd4",
+    "Qxd4",
+    "Nc6",
+    "Qe3",
+    "Nf6",
+    "Nc3",
+    "Bb4"
+   ]
+  }
+ ],
+ "Queen's Gambit Declined": [
+  {
+   "id": "d31-queen-s-gambit-declined-queen-s-knight-variation",
+   "name": "Queen's Gambit Declined: Normal Defense",
+   "eco": "D35",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "Nf6",
+    "cxd5",
+    "exd5",
+    "Bg5",
+    "c6"
+   ]
+  },
+  {
+   "id": "d35-queen-s-gambit-declined-normal-defense",
+   "name": "Queen's Gambit Declined: Normal Defense",
+   "eco": "D35",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "Nf6",
+    "cxd5",
+    "exd5",
+    "Bg5",
+    "c6"
+   ]
+  },
+  {
+   "id": "d38-queen-s-gambit-declined-ragozin-defense",
+   "name": "Queen's Gambit Declined: Ragozin Defense",
+   "eco": "D38",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "d5",
+    "Nc3",
+    "Bb4",
+    "Bg5",
+    "h6"
+   ]
+  },
+  {
+   "id": "d31-queen-s-gambit-declined-charousek-variation",
+   "name": "Queen's Gambit Declined: Charousek Variation",
+   "eco": "D31",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "Be7",
+    "Nf3",
+    "Nf6",
+    "Bg5",
+    "h6"
+   ]
+  },
+  {
+   "id": "d50-queen-s-gambit-declined-modern-variation",
+   "name": "Queen's Gambit Declined: Modern Variation",
+   "eco": "D50",
+   "moves": [
+    "d4",
+    "d5",
+    "c4",
+    "e6",
+    "Nc3",
+    "Nf6",
+    "Bg5",
+    "Be7",
+    "e3",
+    "O-O"
+   ]
+  },
+  {
+   "id": "d37-queen-s-gambit-declined-three-knights-vienna-variation",
+   "name": "Queen's Gambit Declined: Three Knights, Vienna Variation",
+   "eco": "D37",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e6",
+    "Nf3",
+    "d5",
+    "Nc3",
+    "dxc4",
+    "e4",
+    "Bb4"
+   ]
+  }
+ ],
+ "Neo-Grünfeld Defense": [
+  {
+   "id": "d77-neo-gr-nfeld-defense-classical-variation",
+   "name": "Neo-Grünfeld Defense: Classical Variation",
+   "eco": "D77",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nf3",
+    "g6",
+    "g3",
+    "Bg7",
+    "Bg2",
+    "O-O",
+    "O-O",
+    "d5",
+    "c4"
+   ]
+  },
+  {
+   "id": "d74-neo-gr-nfeld-defense-delayed-exchange-variation",
+   "name": "Neo-Grünfeld Defense: Delayed Exchange Variation",
+   "eco": "D74",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "Nf3",
+    "Bg7",
+    "g3",
+    "O-O",
+    "Bg2",
+    "d5",
+    "cxd5",
+    "Nxd5",
+    "O-O"
+   ]
+  },
+  {
+   "id": "d70-neo-gr-nfeld-defense-goglidze-attack",
+   "name": "Neo-Grünfeld Defense: Goglidze Attack",
+   "eco": "D70",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "g6",
+    "f3",
+    "d5",
+    "cxd5",
+    "Nxd5",
+    "e4",
+    "Nb6"
+   ]
+  },
+  {
+   "id": "d71-neo-gr-nfeld-defense-exchange-variation",
+   "name": "Neo-Grünfeld Defense: Exchange Variation",
+   "eco": "D71",
+   "moves": [
+    "c4",
+    "Nf6",
+    "g3",
+    "g6",
+    "Bg2",
+    "Bg7",
+    "d4",
+    "d5",
+    "cxd5",
+    "Nxd5",
+    "Nf3"
+   ]
+  }
+ ],
+ "King's Gambit Declined": [
+  {
+   "id": "c31-king-s-gambit-declined-falkbeer-countergambit-accepted",
+   "name": "King's Gambit Declined: Falkbeer Countergambit, Modern Transfer",
+   "eco": "C31",
+   "moves": [
+    "e4",
+    "e5",
+    "f4",
+    "d5",
+    "exd5",
+    "exf4",
+    "Nf3",
+    "Nf6",
+    "Bc4",
+    "Nxd5"
+   ]
+  }
+ ],
+ "Rat Defense": [
+  {
+   "id": "a41-rat-defense-english-rat",
+   "name": "Rat Defense: English Rat",
+   "eco": "A41",
+   "moves": [
+    "d4",
+    "d6",
+    "c4",
+    "e5",
+    "Nf3",
+    "e4",
+    "Ng5",
+    "f5",
+    "Nc3",
+    "Be7"
+   ]
+  },
+  {
+   "id": "b06-rat-defense-accelerated-gurgenidze",
+   "name": "Rat Defense: Accelerated Gurgenidze",
+   "eco": "B06",
+   "moves": [
+    "e4",
+    "g6",
+    "d4",
+    "d6",
+    "Nc3",
+    "c6",
+    "Be3",
+    "Bg7",
+    "Qd2",
+    "b5"
+   ]
+  },
+  {
+   "id": "b00-rat-defense-harmonist",
+   "name": "Rat Defense: Harmonist",
+   "eco": "B00",
+   "moves": [
+    "e4",
+    "d6",
+    "f4",
+    "Nf6",
+    "Nc3",
+    "g6",
+    "Nf3",
+    "Bg7"
+   ]
+  }
+ ],
+ "Three Knights Opening": [
+  {
+   "id": "c46-three-knights-opening-steinitz-defense",
+   "name": "Three Knights Opening: Steinitz Defense",
+   "eco": "C46",
+   "moves": [
+    "e4",
+    "e5",
+    "Nf3",
+    "Nc6",
+    "Nc3",
+    "g6",
+    "d4",
+    "exd4",
+    "Nxd4",
+    "Bg7"
+   ]
+  }
+ ],
+ "Benko Gambit Declined": [
+  {
+   "id": "a57-benko-gambit-declined-main-line",
+   "name": "Benko Gambit Declined: Main Line",
+   "eco": "A57",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5",
+    "Nf3",
+    "g6",
+    "cxb5",
+    "a6"
+   ]
+  },
+  {
+   "id": "a57-benko-gambit-declined-quiet-line",
+   "name": "Benko Gambit Declined: Quiet Line",
+   "eco": "A57",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5",
+    "Nd2",
+    "bxc4",
+    "e4",
+    "c3"
+   ]
+  },
+  {
+   "id": "a57-benko-gambit-declined-sosonko-variation",
+   "name": "Benko Gambit Declined: Sosonko Variation",
+   "eco": "A57",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "c5",
+    "d5",
+    "b5",
+    "a4",
+    "bxc4",
+    "Nc3",
+    "d6"
+   ]
+  }
+ ],
+ "London System": [
+  {
+   "id": "a46-indian-defense-london-system",
+   "name": "Indian Defense: London System",
+   "eco": "A46",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nf3",
+    "e6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "Nbd2",
+    "d5"
+   ]
+  }
+ ],
+ "Colle System": [
+  {
+   "id": "d04-queen-s-pawn-game-colle-system-anti-colle",
+   "name": "Queen's Pawn Game: Colle System, Anti-Colle",
+   "eco": "D04",
+   "moves": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "e3",
+    "Bf5",
+    "c4",
+    "c6",
+    "Nc3",
+    "e6"
+   ]
+  }
+ ],
+ "Torre Attack": [
+  {
+   "id": "a46-torre-attack-classical-defense-nimzowitsch-variation",
+   "name": "Torre Attack: Classical Defense, Nimzowitsch Variation",
+   "eco": "A46",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nf3",
+    "e6",
+    "Bg5",
+    "h6",
+    "Bh4",
+    "c5",
+    "e3",
+    "b6"
+   ]
+  },
+  {
+   "id": "d03-queen-s-pawn-game-torre-attack-gossip-variation",
+   "name": "Queen's Pawn Game: Torre Attack, Gossip Variation",
+   "eco": "D03",
+   "moves": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bg5",
+    "Ne4",
+    "Bf4",
+    "c5",
+    "e3",
+    "Qb6"
+   ]
+  },
+  {
+   "id": "a48-torre-attack-fianchetto-defense-euwe-variation",
+   "name": "Torre Attack: Fianchetto Defense, Euwe Variation",
+   "eco": "A48",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nf3",
+    "g6",
+    "Bg5",
+    "Bg7",
+    "Nbd2",
+    "c5",
+    "e3",
+    "cxd4"
+   ]
+  }
+ ],
+ "Budapest Gambit": [
+  {
+   "id": "a51-indian-defense-budapest-gambit-accepted",
+   "name": "Indian Defense: Budapest Gambit Accepted, Main Line, Rubinstein Variation",
+   "eco": "A52",
+   "moves": [
+    "d4",
+    "Nf6",
+    "c4",
+    "e5",
+    "dxe5",
+    "Ng4",
+    "Bf4",
+    "Nc6",
+    "Nf3",
+    "Bb4+"
+   ]
+  }
+ ],
+ "Barry Attack": [
+  {
+   "id": "a48-queen-s-pawn-game-barry-attack",
+   "name": "Queen's Pawn Game: Barry Attack",
+   "eco": "A48",
+   "moves": [
+    "d4",
+    "Nf6",
+    "Nf3",
+    "g6",
+    "Nc3",
+    "d5",
+    "Bf4",
+    "Bg7",
+    "e3",
+    "O-O"
+   ]
+  }
+ ],
+ "Levitsky Attack": [
+  {
+   "id": "d00-queen-s-pawn-game-levitsky-attack",
+   "name": "Queen's Pawn Game: Levitsky Attack",
+   "eco": "D00",
+   "moves": [
+    "d4",
+    "d5",
+    "Bg5",
+    "h6",
+    "Bh4",
+    "c6",
+    "e3",
+    "Qb6",
+    "Qc1",
+    "e5"
+   ]
+  }
+ ]
+}

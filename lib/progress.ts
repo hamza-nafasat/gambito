@@ -1,24 +1,46 @@
+// What a learned line remembers: how many clean recalls in a row, and when
+// it should come round again.
+export type Learned = { streak: number; due: number };
+
+// A position you went wrong in, kept so it can be asked again.
+export type Blunder = {
+  fen: string;
+  played: string;
+  best: string;
+  lost: number;
+};
+
 export type Progress = {
-  lines: string[]; // variation ids finished in Learn mode
+  lines: Record<string, Learned>; // lessons finished in Learn mode
   traps: string[]; // traps set or escaped
   games: Record<string, number>; // games played per opening family
   accuracy: number[]; // the player's accuracy, one entry per reviewed game
+  mistakes: Blunder[]; // positions to practise, worst first
 };
 
 const KEY = "opensage-progress";
 
 export const EMPTY: Progress = {
-  lines: [],
+  lines: {},
   traps: [],
   games: {},
   accuracy: [],
+  mistakes: [],
 };
 
 export function loadProgress(): Progress {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return EMPTY;
-    return { ...EMPTY, ...JSON.parse(raw) };
+    const saved = { ...EMPTY, ...JSON.parse(raw) };
+    // Records used to be a plain list of ids. Anything learned back then is
+    // kept, and comes up for review straight away.
+    if (Array.isArray(saved.lines)) {
+      const lines: Record<string, Learned> = {};
+      for (const id of saved.lines) lines[id] = { streak: 0, due: Date.now() };
+      saved.lines = lines;
+    }
+    return saved;
   } catch {
     return EMPTY;
   }

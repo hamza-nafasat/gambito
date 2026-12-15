@@ -1,6 +1,6 @@
 import { bookMoveAt } from "./helpers";
+import { lessonById, lessonsFor } from "./lessons";
 import {
-  coreLines,
   getOpening,
   liveLines,
   randomFamilyMove,
@@ -15,7 +15,19 @@ export const ANY = "any";
 // when none was picked, so the same lesson repeats the same way.
 function lessonLine(family: string, variationId: string) {
   if (variationId === ANY) return null;
-  return getOpening(variationId) ?? coreLines(family)[0] ?? null;
+  const lesson = lessonById(variationId);
+  if (lesson) return lesson;
+
+  const opening = getOpening(variationId);
+  if (!opening) return lessonsFor(family)[0] ?? null;
+  // Most entries in the opening list stop at the move that earns the name,
+  // which teaches nothing. Carry on down the lesson that runs through it.
+  const deeper = lessonsFor(family).find(
+    (line) =>
+      line.moves.length > opening.moves.length &&
+      opening.moves.every((san, index) => san === line.moves[index]),
+  );
+  return deeper ?? opening;
 }
 
 // Every book move that counts as correct right now: one for a fixed line, or

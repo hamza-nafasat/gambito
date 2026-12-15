@@ -1,6 +1,5 @@
 import data from "@/data/openings.json";
 import stats from "@/data/opening-stats.json";
-import core from "@/data/core-lines.json";
 import aliasData from "@/data/aliases.json";
 
 export type Opening = {
@@ -91,6 +90,11 @@ type Stats = { games: number; score?: number };
 
 const openingStats: Record<string, Stats> = stats;
 
+// How much master play a family has behind it.
+export function gamesOf(family: string) {
+  return openingStats[family]?.games ?? 0;
+}
+
 // How well a side scores in a family in master games, or null when the
 // database has too few games to say.
 export function strengthOf(family: string, side: Side) {
@@ -154,15 +158,6 @@ export function ranked(
         a.family.localeCompare(b.family),
     )
     .map((entry) => entry.family);
-}
-
-const coreIds: Record<string, string[]> = core;
-
-// The few lines worth knowing in a family, most played in master games first.
-export function coreLines(family: string) {
-  return (coreIds[family] ?? [])
-    .map(getOpening)
-    .filter((opening): opening is Opening => opening !== null);
 }
 
 let theory: Set<string> | null = null;

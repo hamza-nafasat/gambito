@@ -15,6 +15,7 @@ type Props = {
   status: string;
   message: string;
   thinking: boolean;
+  hideHint: boolean;
   canBack: boolean;
   canForward: boolean;
   onHint: () => void;
@@ -53,7 +54,9 @@ export default function PlayPanel(props: Props) {
               <FlipIcon />
             </IconButton>
           </div>
-          <HintButton thinking={props.thinking} onClick={props.onHint} />
+          {!props.hideHint && (
+            <HintButton thinking={props.thinking} onClick={props.onHint} />
+          )}
         </div>
         {props.stats && (
           <p className="text-text-secondary text-center text-xs">

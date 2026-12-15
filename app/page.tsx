@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Chess } from "chess.js";
-import type { Square } from "chess.js";
+import type { Move, Square } from "chess.js";
 import Board from "@/components/Board";
 import EvalBar from "@/components/EvalBar";
 import ActionBar from "@/components/ActionBar";
@@ -17,6 +17,7 @@ import { MenuIcon } from "@/components/Icons";
 import ReviewPanel, { type Mistake } from "@/components/ReviewPanel";
 import ProgressSection from "@/components/ProgressSection";
 import IdeaCard from "@/components/IdeaCard";
+import CoachCard from "@/components/CoachCard";
 import Section from "@/components/Section";
 import Toggle from "@/components/Toggle";
 import {
@@ -27,12 +28,14 @@ import {
   soundOn,
   subscribeSound,
 } from "@/lib/sounds";
+import { afterLesson } from "@/lib/schedule";
 import {
   reset as resetProgress,
   serverSnapshot,
   snapshot,
   subscribe,
   update,
+  type Blunder,
   type Progress,
 } from "@/lib/progress";
 import type { Mode } from "@/components/Segmented";
@@ -53,7 +56,15 @@ import {
   getOpening,
   inBook,
   randomFamilyMove,
+  sideOf,
 } from "@/lib/openings";
+import { deviationAt, mistakeFor, noteFor } from "@/lib/coach";
+import {
+  hasDrill,
+  playedFeedback,
+  refusedFeedback,
+  type Feedback,
+} from "@/lib/lesson";
 import { ideaFor } from "@/lib/ideas";
 import { getTrap, trapMessage } from "@/lib/traps";
 import {
@@ -133,6 +144,19 @@ export default function Home() {
   // The pawn move waiting for a piece to be chosen.
   const [promotion, setPromotion] = useState<Hint | null>(null);
   const [message, setMessage] = useState("");
+  // What the lesson has to say about the last move on each side.
+  const [youNote, setYouNote] = useState<Feedback | null>(null);
+  const [coachNote, setCoachNote] = useState("");
+  // Drilling: the coach plays a common mistake and waits to be punished.
+  const [drill, setDrill] = useState(false);
+  // The one move a drill waits for: the punishment for the coach's mistake,
+  // or the move you missed in an earlier game.
+  const [answer, setAnswer] = useState<string | null>(null);
+  // Recall: the lesson with the help switched off, which is what counts.
+  const [recall, setRecall] = useState(false);
+  const [helped, setHelped] = useState(false);
+  // Watching: the line plays itself through once.
+  const [watching, setWatching] = useState(false);
   const [stats, setStats] = useState("");
   const [thinking, setThinking] = useState(false);
   // How many plies the board is showing; null means the live position.
@@ -158,6 +182,14 @@ export default function Home() {
   const counted = useRef(false);
   // Bumped by a reset, so a review still running drops its result.
   const reviewRun = useRef(0);
+  // The lesson already written down, so finishing it records it once.
+  const recorded = useRef("");
+  // The position an explanation was asked about, so a slow answer about a
+  // move you have already moved on from is dropped.
+  const asking = useRef("");
+  // The stored mistake being practised, cleared off the list once it is put
+  // right.
+  const practising = useRef("");
 
   const playerTurn = game.turn() === playerColor[0];
   const moves = game.history({ verbose: true });
@@ -175,9 +207,10 @@ export default function Home() {
   const endScore = terminalScore(fen);
   const finished = endScore !== null;
 
-  // Beat mode is a test, so the engine keeps quiet until the review is run:
-  // no scores on the bar and no move marks to read the position from.
-  const showQuality = mode !== "beat" || reviewed;
+  // Beat mode is a test, and so is a recall lesson: the engine keeps quiet
+  // until the review is run, with no scores and no move marks to read.
+  const noHelp = mode === "beat" || (mode === "learn" && recall);
+  const showQuality = !noHelp || reviewed;
 
   function scoreAt(position: string) {
     if (endScore && position === fen) return endScore;
@@ -197,7 +230,7 @@ export default function Home() {
     !reviewing &&
     !reviewed &&
     !finished &&
-    mode !== "beat"
+    !noHelp
       ? suggestions(fen, analysis)
       : [];
 
@@ -239,13 +272,18 @@ export default function Home() {
   useEffect(() => {
     if (mode !== "learn") return;
     const line = completedLine(coachFamily, coachVariationId, game.history());
-    if (!line) return;
-    update((current) =>
-      current.lines.includes(line.id)
-        ? current
-        : { ...current, lines: [...current.lines, line.id] },
-    );
-  }, [fen, mode, coachFamily, coachVariationId, game]);
+    if (!line || recorded.current === line.id) return;
+    recorded.current = line.id;
+    // Only a lesson played from memory pushes the line further down the queue.
+    const clean = recall && !helped;
+    update((current) => ({
+      ...current,
+      lines: {
+        ...current.lines,
+        [line.id]: afterLesson(current.lines[line.id], clean),
+      },
+    }));
+  }, [fen, mode, coachFamily, coachVariationId, game, recall, helped]);
 
   // A trap counts as practised once it is sprung or dodged.
   useEffect(() => {
@@ -273,7 +311,7 @@ export default function Home() {
   // The opponent replies whenever the position settles on its turn: the book
   // move while the line lasts, then Stockfish for the rest of the game.
   useEffect(() => {
-    if (!started || playerTurn || game.isGameOver()) return;
+    if (!started || playerTurn || game.isGameOver() || watching) return;
 
     let active = true;
     const timer = setTimeout(async () => {
@@ -283,8 +321,12 @@ export default function Home() {
         trapId,
       };
       // A lesson follows its own line, so it plays out the same way each time.
-      const book =
-        mode === "learn"
+      // In a drill the coach goes wrong on purpose instead.
+      const mistake =
+        mode === "learn" && drill && !answer ? deviationAt(game.fen()) : null;
+      const book = mistake
+        ? { move: mistake.san, name: "" }
+        : mode === "learn"
           ? learnMove(coachFamily, coachVariationId, game.history())
           : resolveLine(choice, game.history(), true);
       let played = false;
@@ -304,6 +346,13 @@ export default function Home() {
       if (last) play(game.isGameOver() ? "end" : soundFor(last));
       if (mode !== "learn") {
         setMessage(messageFor(choice, game.history(), playerColor));
+      } else if (mistake && played) {
+        setAnswer(mistake.reply);
+        setCoachNote(
+          `${mistake.san} instead, which ${mistake.club}% of club players choose. Find the best answer.`,
+        );
+      } else if (last) {
+        setCoachNote(noteFor(last.before, last.san));
       }
       setFen(game.fen());
     }, 300);
@@ -322,8 +371,36 @@ export default function Home() {
     trapId,
     difficulty,
     playerColor,
+    drill,
+    answer,
+    watching,
     game,
   ]);
+
+  // Plays the lesson through on its own, so a line can be watched once before
+  // it has to be played.
+  useEffect(() => {
+    if (!watching) return;
+
+    const timer = setTimeout(() => {
+      const next = learnMove(coachFamily, coachVariationId, game.history());
+      if (!next) {
+        game.reset();
+        setWatching(false);
+        setCoachNote("");
+        setYouNote({ text: "Now play the line yourself.", tone: "note" });
+        setFen(game.fen());
+        return;
+      }
+      const before = game.fen();
+      const move = game.move(next.move);
+      play(soundFor(move));
+      setCoachNote(noteFor(before, next.move));
+      setFen(game.fen());
+    }, 900);
+
+    return () => clearTimeout(timer);
+  }, [watching, fen, coachFamily, coachVariationId, game]);
 
   function handleStart() {
     reset();
@@ -396,6 +473,35 @@ export default function Home() {
     const all = { ...evals, ...found };
     const lookup = (fen: string) => terminalScore(fen) ?? all[fen] ?? null;
     const mine = accuracyOf(playerColor === "white", lookup);
+
+    // Keep the positions the player went wrong in, to ask again later.
+    const blunders = moves
+      .filter((move) => (move.color === "w") === (playerColor === "white"))
+      .map((move) => {
+        const before = lookup(move.before);
+        const after = lookup(move.after);
+        if (!before?.best || !after) return null;
+        const lost = Math.round(lostChance(move, before, after));
+        if (lost < 10) return null;
+        const position = new Chess(move.before);
+        const best = playUciMove(position, before.best);
+        return best
+          ? { fen: move.before, played: move.san, best: best.san, lost }
+          : null;
+      })
+      .filter((entry) => entry !== null);
+
+    if (blunders.length > 0) {
+      update((current) => ({
+        ...current,
+        mistakes: [
+          ...blunders,
+          ...current.mistakes.filter(
+            (old) => !blunders.some((fresh) => fresh.fen === old.fen),
+          ),
+        ].slice(0, 30),
+      }));
+    }
 
     setEvals((current) => ({ ...current, ...found }));
     setAnalysing(false);
@@ -473,16 +579,41 @@ export default function Home() {
     // Learn mode holds you to the book until the line runs out; after that
     // the game carries on so you can see where the opening leads.
     if (mode === "learn") {
-      const expected = expectedMoves(
-        coachFamily,
-        coachVariationId,
-        game.history().slice(0, -1),
-      );
+      const expected = answer
+        ? [answer]
+        : expectedMoves(
+            coachFamily,
+            coachVariationId,
+            game.history().slice(0, -1),
+          );
       if (expected.length > 0 && !expected.includes(move.san)) {
         game.undo();
-        setMessage("Not the book move, try again");
+        setYouNote(refusedFeedback(move.before, move.san, Boolean(answer)));
+        setCoachNote("");
+        // Most wrong moves are not known mistakes, so ask the engine what
+        // this one costs and fill the answer in when it comes back.
+        if (!mistakeFor(move.before, move.san)) explainMove(move);
         return refuse();
       }
+      if (answer) {
+        setYouNote({
+          text: `${move.san} is the move. Well found.`,
+          tone: "good",
+        });
+        setAnswer(null);
+        setDrill(false);
+        if (practising.current) {
+          const fen = practising.current;
+          practising.current = "";
+          update((current) => ({
+            ...current,
+            mistakes: current.mistakes.filter((old) => old.fen !== fen),
+          }));
+        }
+      } else {
+        setYouNote(playedFeedback(move.before, move.san));
+      }
+      setCoachNote("");
       setMessage("");
     }
 
@@ -494,6 +625,22 @@ export default function Home() {
     if (mode !== "learn") refresh();
     else setFen(game.fen());
     return true;
+  }
+
+  // What a move off the line actually costs, scored after the fact.
+  async function explainMove(move: Move) {
+    asking.current = move.after;
+    const [before, after] = await Promise.all([
+      evaluate(move.before),
+      evaluate(move.after),
+    ]);
+    if (asking.current !== move.after) return;
+    const lost = Math.round(lostChance(move, before, after));
+    if (lost < 5) return;
+    setYouNote({
+      text: `${move.san} gives away ${lost}% of the position.`,
+      tone: "bad",
+    });
   }
 
   function handleDrop(from: string, to: string) {
@@ -516,6 +663,7 @@ export default function Home() {
   async function handleHint() {
     if (game.isGameOver()) return;
     setReviewIndex(null);
+    if (mode === "learn") setHelped(true);
 
     if (mode === "learn") {
       const expected = expectedMoves(
@@ -593,11 +741,66 @@ export default function Home() {
     setPromotion(null);
     setMessage("");
     setStats("");
+    setYouNote(null);
+    setCoachNote("");
+    setDrill(false);
+    setAnswer(null);
+    setHelped(false);
+    setWatching(false);
     setAnalysing(false);
     clearReview();
     counted.current = false;
+    recorded.current = "";
+    practising.current = "";
     reviewRun.current += 1;
     setFen(game.fen());
+  }
+
+  // Replay the line with the coach going wrong on purpose.
+  function startDrill() {
+    reset();
+    setDrill(true);
+    setYouNote({
+      text: "Somewhere in this line I will play what club players really play. Find the answer.",
+      tone: "note",
+    });
+  }
+
+  // Replay a position you went wrong in and ask for the move you missed.
+  function startMistake(blunder: Blunder) {
+    reset();
+    game.load(blunder.fen);
+    const side = game.turn() === "w" ? "white" : "black";
+    setMode("learn");
+    setCoachFamily("");
+    setCoachVariationId("");
+    setPlayerColor(side);
+    setOrientation(side);
+    setAnswer(blunder.best);
+    practising.current = blunder.fen;
+    setYouNote({
+      text: `You played ${blunder.played} here, and it cost ${blunder.lost}%. Find the better move.`,
+      tone: "note",
+    });
+    setFen(game.fen());
+    setStarted(true);
+  }
+
+  // Start a lesson that has come round again, from the side that plays it.
+  function reviewLine(id: string) {
+    const family = getOpening(id)?.family ?? "";
+    reset();
+    setMode("learn");
+    setCoachFamily(family);
+    setCoachVariationId(id);
+    setCoachTrapId("");
+    setHintTrapId("");
+    if (family) {
+      setPlayerColor(sideOf(family));
+      setOrientation(sideOf(family));
+    }
+    setRecall(true);
+    setStarted(true);
   }
 
   // Back to the setup screen, the only way to pick a different opening.
@@ -643,6 +846,15 @@ export default function Home() {
     setOrientation(color);
     clearChoices();
     reset();
+  }
+
+  // Picked by walking the move tree: the opening decides which side you are,
+  // since you cannot learn the Sicilian as White.
+  function pickFromTree(family: string) {
+    const side = sideOf(family);
+    const mine = mode === "learn" ? side : side === "white" ? "black" : "white";
+    if (mine !== playerColor) handlePlayerColor(mine);
+    handleCoachFamily(family);
   }
 
   // The trap list follows the opening, so an old trap can't stay selected.
@@ -700,8 +912,35 @@ export default function Home() {
       : "Out of book";
   }
 
+  // One lesson button at a time: watch the line, then drill its mistakes.
+  function lessonLabel() {
+    if (mode !== "learn" || reviewing || reviewed) return "";
+    if (watching) return "Stop";
+    if (moves.length === 0) {
+      return coachFamily || coachVariationId ? "Show me the line" : "";
+    }
+    const history = game.history();
+    if (
+      !drill &&
+      lineComplete(coachFamily, coachVariationId, history) &&
+      hasDrill(history, playerColor === "white")
+    ) {
+      return "Drill the deviations";
+    }
+    return "";
+  }
+
+  function runLesson() {
+    if (watching) setWatching(false);
+    else if (moves.length === 0) setWatching(true);
+    else startDrill();
+  }
+
+  const lesson = lessonLabel();
+
   // A finished lesson leaves room in the panel to say what the line was for.
-  const lessonFamily = coachFamily || getOpening(coachVariationId)?.family || "";
+  const lessonFamily =
+    coachFamily || getOpening(coachVariationId)?.family || "";
   const learnIdea =
     mode === "learn" &&
     !reviewed &&
@@ -747,7 +986,8 @@ export default function Home() {
       hintVariationId={hintVariationId}
       coachTrapId={coachTrapId}
       hintTrapId={hintTrapId}
-      doneLines={progress.lines}
+      doneLines={Object.keys(progress.lines)}
+      recall={recall}
       onMode={handleMode}
       onPlayerColor={handlePlayerColor}
       onDifficulty={setDifficulty}
@@ -757,6 +997,8 @@ export default function Home() {
       onHintVariationId={setHintVariationId}
       onCoachTrapId={setCoachTrapId}
       onHintTrapId={setHintTrapId}
+      onRecall={setRecall}
+      onTreePick={pickFromTree}
     />
   );
 
@@ -808,7 +1050,7 @@ export default function Home() {
                 checkSquare={checkSquare}
                 marks={marks}
                 shake={shake}
-                interactive={started && !reviewing}
+                interactive={started && !reviewing && !watching}
                 promotion={promotion}
                 movesFrom={movesFrom}
                 onDrop={handleDrop}
@@ -836,6 +1078,8 @@ export default function Home() {
                   </div>
                 )}
                 {learnIdea && <IdeaCard idea={learnIdea} />}
+                <CoachCard you={youNote} coach={coachNote} />
+                {lesson && <PanelButton label={lesson} onClick={runLesson} />}
                 <PlayPanel
                   suggestions={advice}
                   history={game.history()}
@@ -845,6 +1089,7 @@ export default function Home() {
                   status={status()}
                   message={message}
                   thinking={thinking}
+                  hideHint={noHelp && mode === "learn"}
                   canBack={shown > 0}
                   canForward={reviewing}
                   onHint={handleHint}
@@ -878,6 +1123,8 @@ export default function Home() {
                   <Section title="Progress">
                     <ProgressSection
                       progress={progress}
+                      onReview={reviewLine}
+                      onDrill={startMistake}
                       onReset={resetProgress}
                     />
                   </Section>
@@ -903,6 +1150,7 @@ export default function Home() {
       {started && (
         <ActionBar
           thinking={thinking}
+          hideHint={noHelp && mode === "learn"}
           canBack={shown > 0}
           canForward={reviewing}
           onHint={handleHint}

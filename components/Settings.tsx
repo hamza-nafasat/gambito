@@ -6,8 +6,8 @@ import Picker, { type PickerItem } from "./Picker";
 import LinePicker from "./LinePicker";
 import Section from "./Section";
 import IdeaCard from "./IdeaCard";
+import MoveTree from "./MoveTree";
 import {
-  coreLines,
   familiesFor,
   familyMoves,
   ranked,
@@ -18,6 +18,8 @@ import {
   type Sort,
 } from "@/lib/openings";
 import { ideaFor } from "@/lib/ideas";
+import { lessonsFor } from "@/lib/lessons";
+import Toggle from "./Toggle";
 import { ANY } from "@/lib/learn";
 import { trapsFor } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
@@ -33,6 +35,7 @@ type Props = {
   coachTrapId: string;
   hintTrapId: string;
   doneLines: string[];
+  recall: boolean;
   onMode: (mode: Mode) => void;
   onPlayerColor: (color: "white" | "black") => void;
   onDifficulty: (difficulty: Difficulty) => void;
@@ -42,6 +45,8 @@ type Props = {
   onHintVariationId: (id: string) => void;
   onCoachTrapId: (id: string) => void;
   onHintTrapId: (id: string) => void;
+  onRecall: (on: boolean) => void;
+  onTreePick: (family: string) => void;
 };
 
 function trapItems(side: Side, family: string): PickerItem[] {
@@ -89,7 +94,7 @@ function variationName(opening: Opening) {
 
 function variationItems(family: string, done: string[]): PickerItem[] {
   const all = variationsOf(family);
-  const core = new Set(coreLines(family).map((opening) => opening.id));
+  const core = new Set(lessonsFor(family).map((lesson) => lesson.id));
   const counts = new Map<string, number>();
   for (const opening of all) {
     const name = variationName(opening);
@@ -182,7 +187,19 @@ export default function Settings(props: Props) {
         onLine={props.onCoachVariationId}
       />
 
+      <Section title="Browse by move">
+        <MoveTree onPick={props.onTreePick} />
+      </Section>
+
       {coachIdea && <IdeaCard idea={coachIdea} />}
+
+      {mode === "learn" && (
+        <Toggle
+          label="Test me (no hints)"
+          on={props.recall}
+          onChange={props.onRecall}
+        />
+      )}
 
       {mode === "play" && (
         <>
