@@ -828,15 +828,6 @@ export default function Home() {
     reset();
   }
 
-  // Picked by walking the move tree: the opening decides which side you are,
-  // since you cannot learn the Sicilian as White.
-  function pickFromTree(family: string) {
-    const side = sideOf(family);
-    const mine = mode === "learn" ? side : side === "white" ? "black" : "white";
-    if (mine !== playerColor) handlePlayerColor(mine);
-    handleCoachFamily(family);
-  }
-
   // The trap list follows the opening, so an old trap can't stay selected.
   function handleCoachFamily(family: string) {
     setCoachFamily(family);
@@ -965,7 +956,6 @@ export default function Home() {
       onCoachTrapId={setCoachTrapId}
       onHintTrapId={setHintTrapId}
       onRecall={setRecall}
-      onTreePick={pickFromTree}
     />
   );
 

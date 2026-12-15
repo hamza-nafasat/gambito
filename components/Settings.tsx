@@ -6,7 +6,6 @@ import Picker, { type PickerItem } from "./Picker";
 import LinePicker from "./LinePicker";
 import Section from "./Section";
 import IdeaCard from "./IdeaCard";
-import MoveTree from "./MoveTree";
 import {
   familiesFor,
   familyMoves,
@@ -46,7 +45,6 @@ type Props = {
   onCoachTrapId: (id: string) => void;
   onHintTrapId: (id: string) => void;
   onRecall: (on: boolean) => void;
-  onTreePick: (family: string) => void;
 };
 
 function trapItems(side: Side, family: string): PickerItem[] {
@@ -186,10 +184,6 @@ export default function Settings(props: Props) {
         onGroup={props.onCoachFamily}
         onLine={props.onCoachVariationId}
       />
-
-      <Section title="Browse by move">
-        <MoveTree onPick={props.onTreePick} />
-      </Section>
 
       {coachIdea && <IdeaCard idea={coachIdea} />}
 
