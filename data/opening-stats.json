@@ -1,521 +1,535 @@
 {
- "Alekhine Defense": {
-  "games": 21867,
-  "score": 0.556
- },
- "Amar Opening": {
-  "games": 32
- },
- "Amazon Attack": {
-  "games": 0
- },
- "Amsterdam Attack": {
-  "games": 592
- },
- "Anderssen's Opening": {
-  "games": 875
- },
- "Australian Defense": {
-  "games": 46
- },
- "Barnes Defense": {
-  "games": 5
- },
- "Barnes Opening": {
-  "games": 12
- },
- "Basque Opening": {
-  "games": 15
- },
- "Benko Gambit": {
-  "games": 17139,
-  "score": 0.57
- },
- "Benko Gambit Accepted": {
-  "games": 13156,
-  "score": 0.568
- },
- "Benko Gambit Declined": {
-  "games": 98
- },
- "Benoni Defense": {
-  "games": 8965,
-  "score": 0.575
- },
- "Bird Opening": {
-  "games": 6904,
-  "score": 0.471
- },
- "Bishop's Opening": {
-  "games": 9627,
-  "score": 0.557
- },
- "Blackmar-Diemer Gambit": {
-  "games": 3
- },
- "Blackmar-Diemer Gambit Accepted": {
-  "games": 271
- },
- "Blackmar-Diemer Gambit Declined": {
-  "games": 5
- },
- "Blumenfeld Countergambit": {
-  "games": 2300,
-  "score": 0.565
- },
- "Blumenfeld Countergambit Accepted": {
-  "games": 922
- },
- "Bogo-Indian Defense": {
-  "games": 23881,
-  "score": 0.565
- },
- "Bongcloud Attack": {
-  "games": 0
- },
- "Borg Defense": {
-  "games": 42
- },
- "Canard Opening": {
-  "games": 31
- },
- "Caro-Kann Defense": {
-  "games": 111624,
-  "score": 0.54
- },
- "Carr Defense": {
-  "games": 23
- },
- "Catalan Opening": {
-  "games": 32437,
-  "score": 0.535
- },
- "Center Game": {
-  "games": 1965
- },
- "Center Game Accepted": {
-  "games": 1870
- },
- "Clemenz Opening": {
-  "games": 135
- },
- "Colle System": {
-  "games": 221
- },
- "Creepy Crawly Formation": {
-  "games": 47
- },
- "Czech Defense": {
-  "games": 4005,
-  "score": 0.569
- },
- "Danish Gambit": {
-  "games": 209
- },
- "Danish Gambit Accepted": {
-  "games": 209
- },
- "Danish Gambit Declined": {
-  "games": 103
- },
- "Dresden Opening": {
-  "games": 22
- },
- "Duras Gambit": {
-  "games": 4
- },
- "Dutch Defense": {
-  "games": 29020,
-  "score": 0.565
- },
- "D\u00f6ry Defense": {
-  "games": 14
- },
- "East Indian Defense": {
-  "games": 56418,
-  "score": 0.539
- },
- "Elephant Gambit": {
-  "games": 289
- },
- "English Defense": {
-  "games": 4743,
-  "score": 0.498
- },
- "English Opening": {
-  "games": 206316,
-  "score": 0.555
- },
- "English Orangutan": {
-  "games": 1147
- },
- "Englund Gambit": {
-  "games": 121
- },
- "Englund Gambit Declined": {
-  "games": 2
- },
- "Formation": {
-  "games": 172
- },
- "Four Knights Game": {
-  "games": 15562,
-  "score": 0.515
- },
- "French Defense": {
-  "games": 158336,
-  "score": 0.555
- },
- "Fried Fox Defense": {
-  "games": 9
- },
- "Global Opening": {
-  "games": 52
- },
- "Goldsmith Defense": {
-  "games": 8
- },
- "Grob Opening": {
-  "games": 190
- },
- "Gr\u00fcnfeld Defense": {
-  "games": 44390,
-  "score": 0.546
- },
- "Gunderam Defense": {
-  "games": 304
- },
- "Hippopotamus Defense": {
-  "games": 8
- },
- "Horwitz Defense": {
-  "games": 42784,
-  "score": 0.548
- },
- "Hungarian Opening": {
-  "games": 20769,
-  "score": 0.551
- },
- "Indian Defense": {
-  "games": 649930,
-  "score": 0.542
- },
- "Irish Gambit": {
-  "games": 1
- },
- "Italian Game": {
-  "games": 51257,
-  "score": 0.53
- },
- "Kangaroo Defense": {
-  "games": 3759,
-  "score": 0.538
- },
- "King's Gambit": {
-  "games": 5060,
-  "score": 0.474
- },
- "King's Gambit Accepted": {
-  "games": 5060,
-  "score": 0.474
- },
- "King's Gambit Declined": {
-  "games": 910
- },
- "King's Indian Attack": {
-  "games": 38946,
-  "score": 0.56
- },
- "King's Indian Attack, with Bf5": {
-  "games": 12117,
-  "score": 0.557
- },
- "King's Indian Attack, with e6": {
-  "games": 8500,
-  "score": 0.612
- },
- "King's Indian Defense": {
-  "games": 156503,
-  "score": 0.561
- },
- "King's Knight Opening": {
-  "games": 307183,
-  "score": 0.546
- },
- "King's Pawn Game": {
-  "games": 1368125,
-  "score": 0.538
- },
- "King's Pawn Opening": {
-  "games": 4
- },
- "K\u00e1das Opening": {
-  "games": 55
- },
- "Lasker Simul Special": {
-  "games": 28
- },
- "Latvian Gambit": {
-  "games": 380
- },
- "Latvian Gambit Accepted": {
-  "games": 30
- },
- "Lemming Defense": {
-  "games": 17
- },
- "Lion Defense": {
-  "games": 2092,
-  "score": 0.584
- },
- "London System": {
-  "games": 1801
- },
- "London System, with Bd3": {
-  "games": 14
- },
- "London System, with Be2": {
-  "games": 1514
- },
- "Marienbad System": {
-  "games": 3171,
-  "score": 0.497
- },
- "Mexican Defense": {
-  "games": 2090,
-  "score": 0.551
- },
- "Mieses Opening": {
-  "games": 829
- },
- "Mikenas Defense": {
-  "games": 1699
- },
- "Modern Defense": {
-  "games": 35861,
-  "score": 0.528
- },
- "Montevideo Defense": {
-  "games": 245
- },
- "Neo-Gr\u00fcnfeld Defense": {
-  "games": 1382
- },
- "Nimzo-Indian Defense": {
-  "games": 107465,
-  "score": 0.534
- },
- "Nimzo-Larsen Attack": {
-  "games": 11637,
-  "score": 0.518
- },
- "Nimzowitsch Defense": {
-  "games": 6513,
-  "score": 0.549
- },
- "Old Indian Defense": {
-  "games": 6629,
-  "score": 0.478
- },
- "Owen Defense": {
-  "games": 2015,
-  "score": 0.598
- },
- "Paleface Attack": {
-  "games": 104
- },
- "Petrov's Defense": {
-  "games": 36198,
-  "score": 0.572
- },
- "Philidor Defense": {
-  "games": 6612,
-  "score": 0.578
- },
- "Pirc Defense": {
-  "games": 46459,
-  "score": 0.56
- },
- "Polish Defense": {
-  "games": 676
- },
- "Polish Opening": {
-  "games": 2269,
-  "score": 0.467
- },
- "Polish Opening, with d5": {
-  "games": 176
- },
- "Ponziani Opening": {
-  "games": 1594
- },
- "Portuguese Opening": {
-  "games": 66
- },
- "Pseudo Queen's Indian Defense": {
-  "games": 368
- },
- "Pterodactyl Defense": {
-  "games": 914
- },
- "Queen's Gambit": {
-  "games": 215722,
-  "score": 0.567
- },
- "Queen's Gambit Accepted": {
-  "games": 25393,
-  "score": 0.562
- },
- "Queen's Gambit Declined": {
-  "games": 1504
- },
- "Queen's Indian Accelerated": {
-  "games": 1896
- },
- "Queen's Indian Defense": {
-  "games": 59306,
-  "score": 0.542
- },
- "Queen's Indian Defense, with e3": {
-  "games": 4327,
-  "score": 0.51
- },
- "Queen's Indian Defense, with e3, Bb4+ Line": {
-  "games": 9302,
-  "score": 0.584
- },
- "Queen's Pawn Game": {
-  "games": 1070515,
-  "score": 0.548
- },
- "Queen's Pawn, Mengarini Attack": {
-  "games": 3
- },
- "Rapport-Jobava System": {
-  "games": 8367,
-  "score": 0.481
- },
- "Rapport-Jobava System, with e6": {
-  "games": 359
- },
- "Rat Defense": {
-  "games": 377
- },
- "Richter-Veresov Attack": {
-  "games": 7140,
-  "score": 0.482
- },
- "Robatsch Defense": {
-  "games": 6064,
-  "score": 0.535
- },
- "Rubinstein Opening": {
-  "games": 3900,
-  "score": 0.504
- },
- "Ruy Lopez": {
-  "games": 172668,
-  "score": 0.549
- },
- "R\u00e9ti Opening": {
-  "games": 18127,
-  "score": 0.549
- },
- "Saragossa Opening": {
-  "games": 358
- },
- "Scandinavian Defense": {
-  "games": 24938,
-  "score": 0.57
- },
- "Scotch Game": {
-  "games": 23542,
-  "score": 0.523
- },
- "Semi-Slav Defense": {
-  "games": 12986,
-  "score": 0.522
- },
- "Semi-Slav Defense Accepted": {
-  "games": 4892,
-  "score": 0.566
- },
- "Sicilian Defense": {
-  "games": 627286,
-  "score": 0.528
- },
- "Slav Defense": {
-  "games": 111032,
-  "score": 0.565
- },
- "Slav Indian": {
-  "games": 4893,
-  "score": 0.549
- },
- "Sodium Attack": {
-  "games": 20
- },
- "St. George Defense": {
-  "games": 482
- },
- "Tarrasch Defense": {
-  "games": 5401,
-  "score": 0.589
- },
- "Three Knights Opening": {
-  "games": 102
- },
- "Torre Attack": {
-  "games": 7162,
-  "score": 0.5
- },
- "Trompowsky Attack": {
-  "games": 23860,
-  "score": 0.528
- },
- "Valencia Opening": {
-  "games": 129
- },
- "Van Geet Opening": {
-  "games": 4105,
-  "score": 0.488
- },
- "Van't Kruijs Opening": {
-  "games": 937
- },
- "Vienna Gambit, with Max Lange Defense": {
-  "games": 2054,
-  "score": 0.524
- },
- "Vienna Game": {
-  "games": 8538,
-  "score": 0.521
- },
- "Vulture Defense": {
-  "games": 123
- },
- "Wade Defense": {
-  "games": 4937,
-  "score": 0.551
- },
- "Ware Defense": {
-  "games": 3
- },
- "Ware Opening": {
-  "games": 30
- },
- "Yusupov-Rubinstein System": {
-  "games": 7767,
-  "score": 0.514
- },
- "Zaire Defense": {
-  "games": 245
- },
- "Zukertort Defense": {
-  "games": 2
- },
- "Zukertort Opening": {
-  "games": 303300,
-  "score": 0.555
- }
+  "Alekhine Defense": {
+    "games": 21866,
+    "score": 0.556
+  },
+  "Amar Opening": {
+    "games": 32
+  },
+  "Amazon Attack": {
+    "games": 14
+  },
+  "Amsterdam Attack": {
+    "games": 52
+  },
+  "Anderssen's Opening": {
+    "games": 1
+  },
+  "Australian Defense": {
+    "games": 46
+  },
+  "Barnes Opening": {
+    "games": 12
+  },
+  "Barry Attack": {
+    "games": 2936,
+    "score": 0.546
+  },
+  "Basque Opening": {
+    "games": 13
+  },
+  "Benko Gambit": {
+    "games": 3285,
+    "score": 0.585
+  },
+  "Benko Gambit Accepted": {
+    "games": 7945,
+    "score": 0.566
+  },
+  "Benko Gambit Declined": {
+    "games": 3234,
+    "score": 0.576
+  },
+  "Benoni Defense": {
+    "games": 36812,
+    "score": 0.573
+  },
+  "Bird Opening": {
+    "games": 6963,
+    "score": 0.47
+  },
+  "Bishop's Opening": {
+    "games": 10684,
+    "score": 0.545
+  },
+  "Blackmar-Diemer Gambit": {
+    "games": 68
+  },
+  "Blackmar-Diemer Gambit Accepted": {
+    "games": 248
+  },
+  "Blackmar-Diemer Gambit Declined": {
+    "games": 65
+  },
+  "Blumenfeld Countergambit": {
+    "games": 1144
+  },
+  "Blumenfeld Countergambit Accepted": {
+    "games": 922
+  },
+  "Bogo-Indian Defense": {
+    "games": 26420,
+    "score": 0.534
+  },
+  "Borg Defense": {
+    "games": 45
+  },
+  "Budapest Gambit": {
+    "games": 3494,
+    "score": 0.622
+  },
+  "Canard Opening": {
+    "games": 29
+  },
+  "Caro-Kann Defense": {
+    "games": 111624,
+    "score": 0.54
+  },
+  "Carr Defense": {
+    "games": 23
+  },
+  "Catalan Opening": {
+    "games": 48187,
+    "score": 0.561
+  },
+  "Center Game": {
+    "games": 1659
+  },
+  "Colle System": {
+    "games": 6551,
+    "score": 0.508
+  },
+  "Creepy Crawly Formation": {
+    "games": 47
+  },
+  "Czech Defense": {
+    "games": 3883,
+    "score": 0.569
+  },
+  "Damiano Defense": {
+    "games": 5
+  },
+  "Danish Gambit Accepted": {
+    "games": 61
+  },
+  "Danish Gambit Declined": {
+    "games": 102
+  },
+  "Dresden Opening": {
+    "games": 5
+  },
+  "Duras Gambit": {
+    "games": 4
+  },
+  "Dutch Defense": {
+    "games": 27498,
+    "score": 0.564
+  },
+  "Döry Defense": {
+    "games": 14
+  },
+  "East Indian Defense": {
+    "games": 0
+  },
+  "Elephant Gambit": {
+    "games": 288
+  },
+  "English Defense": {
+    "games": 6746,
+    "score": 0.512
+  },
+  "English Opening": {
+    "games": 237154,
+    "score": 0.559
+  },
+  "English Orangutan": {
+    "games": 1135
+  },
+  "Englund Gambit": {
+    "games": 109
+  },
+  "Englund Gambit Declined": {
+    "games": 6
+  },
+  "Formation": {
+    "games": 3
+  },
+  "Four Knights Game": {
+    "games": 18788,
+    "score": 0.518
+  },
+  "French Defense": {
+    "games": 152981,
+    "score": 0.556
+  },
+  "Global Opening": {
+    "games": 52
+  },
+  "Goldsmith Defense": {
+    "games": 8
+  },
+  "Grob Opening": {
+    "games": 190
+  },
+  "Grünfeld Defense": {
+    "games": 56287,
+    "score": 0.545
+  },
+  "Hippopotamus Defense": {
+    "games": 8
+  },
+  "Horwitz Defense": {
+    "games": 0
+  },
+  "Hungarian Opening": {
+    "games": 20582,
+    "score": 0.55
+  },
+  "Indian Defense": {
+    "games": 13708,
+    "score": 0.547
+  },
+  "Italian Game": {
+    "games": 52276,
+    "score": 0.526
+  },
+  "Kangaroo Defense": {
+    "games": 3759,
+    "score": 0.538
+  },
+  "King's Gambit Accepted": {
+    "games": 3382,
+    "score": 0.45
+  },
+  "King's Gambit Declined": {
+    "games": 2985,
+    "score": 0.537
+  },
+  "King's Indian Attack": {
+    "games": 24669,
+    "score": 0.537
+  },
+  "King's Indian Attack, with Bf5": {
+    "games": 119
+  },
+  "King's Indian Attack, with e6": {
+    "games": 6980,
+    "score": 0.606
+  },
+  "King's Indian Defense": {
+    "games": 114235,
+    "score": 0.571
+  },
+  "King's Knight Opening": {
+    "games": 349
+  },
+  "King's Pawn Game": {
+    "games": 1255
+  },
+  "King's Pawn Opening": {
+    "games": 5
+  },
+  "Kádas Opening": {
+    "games": 55
+  },
+  "Latvian Gambit": {
+    "games": 383
+  },
+  "Latvian Gambit Accepted": {
+    "games": 234
+  },
+  "Lemming Defense": {
+    "games": 17
+  },
+  "Levitsky Attack": {
+    "games": 10704,
+    "score": 0.537
+  },
+  "Lion Defense": {
+    "games": 2967,
+    "score": 0.59
+  },
+  "London System": {
+    "games": 58154,
+    "score": 0.52
+  },
+  "London System, with Bd3": {
+    "games": 11
+  },
+  "London System, with Be2": {
+    "games": 1268
+  },
+  "Marienbad System": {
+    "games": 910
+  },
+  "Mexican Defense": {
+    "games": 2080,
+    "score": 0.552
+  },
+  "Mieses Opening": {
+    "games": 207
+  },
+  "Mikenas Defense": {
+    "games": 267
+  },
+  "Modern Defense": {
+    "games": 41615,
+    "score": 0.538
+  },
+  "Neo-Grünfeld Defense": {
+    "games": 22644,
+    "score": 0.548
+  },
+  "Nimzo-Indian Defense": {
+    "games": 91660,
+    "score": 0.525
+  },
+  "Nimzo-Larsen Attack": {
+    "games": 11928,
+    "score": 0.52
+  },
+  "Nimzowitsch Defense": {
+    "games": 6532,
+    "score": 0.551
+  },
+  "Old Indian Defense": {
+    "games": 6136,
+    "score": 0.572
+  },
+  "Owen Defense": {
+    "games": 2015,
+    "score": 0.598
+  },
+  "Petrov's Defense": {
+    "games": 31469,
+    "score": 0.573
+  },
+  "Philidor Defense": {
+    "games": 21827,
+    "score": 0.557
+  },
+  "Pirc Defense": {
+    "games": 19935,
+    "score": 0.567
+  },
+  "Polish Defense": {
+    "games": 676
+  },
+  "Polish Opening": {
+    "games": 2100,
+    "score": 0.469
+  },
+  "Polish Opening, with d5": {
+    "games": 139
+  },
+  "Ponziani Opening": {
+    "games": 1594
+  },
+  "Portuguese Opening": {
+    "games": 66
+  },
+  "Pseudo Queen's Indian Defense": {
+    "games": 346
+  },
+  "Pterodactyl Defense": {
+    "games": 24111,
+    "score": 0.56
+  },
+  "Queen's Gambit": {
+    "games": 0
+  },
+  "Queen's Gambit Accepted": {
+    "games": 31985,
+    "score": 0.554
+  },
+  "Queen's Gambit Declined": {
+    "games": 274765,
+    "score": 0.558
+  },
+  "Queen's Indian Accelerated": {
+    "games": 1853
+  },
+  "Queen's Indian Defense": {
+    "games": 58169,
+    "score": 0.543
+  },
+  "Queen's Indian Defense, with e3": {
+    "games": 710
+  },
+  "Queen's Indian Defense, with e3, Bb4+ Line": {
+    "games": 3660,
+    "score": 0.595
+  },
+  "Queen's Pawn Game": {
+    "games": 8569,
+    "score": 0.549
+  },
+  "Queen's Pawn, Mengarini Attack": {
+    "games": 3
+  },
+  "Rapport-Jobava System": {
+    "games": 2437,
+    "score": 0.499
+  },
+  "Rapport-Jobava System, with e6": {
+    "games": 128
+  },
+  "Rat Defense": {
+    "games": 12596,
+    "score": 0.515
+  },
+  "Richter-Veresov Attack": {
+    "games": 3957,
+    "score": 0.457
+  },
+  "Robatsch Defense": {
+    "games": 3393,
+    "score": 0.543
+  },
+  "Rubinstein Opening": {
+    "games": 3287,
+    "score": 0.537
+  },
+  "Ruy Lopez": {
+    "games": 172655,
+    "score": 0.549
+  },
+  "Réti Opening": {
+    "games": 116523,
+    "score": 0.568
+  },
+  "Saragossa Opening": {
+    "games": 358
+  },
+  "Scandinavian Defense": {
+    "games": 24165,
+    "score": 0.574
+  },
+  "Scotch Game": {
+    "games": 24179,
+    "score": 0.523
+  },
+  "Semi-Slav Defense": {
+    "games": 119394,
+    "score": 0.541
+  },
+  "Sicilian Defense": {
+    "games": 624617,
+    "score": 0.528
+  },
+  "Slav Defense": {
+    "games": 66343,
+    "score": 0.557
+  },
+  "Slav Indian": {
+    "games": 4886,
+    "score": 0.553
+  },
+  "Sodium Attack": {
+    "games": 20
+  },
+  "St. George Defense": {
+    "games": 482
+  },
+  "Tarrasch Defense": {
+    "games": 14976,
+    "score": 0.578
+  },
+  "Three Knights Opening": {
+    "games": 677
+  },
+  "Torre Attack": {
+    "games": 16207,
+    "score": 0.51
+  },
+  "Trompowsky Attack": {
+    "games": 23859,
+    "score": 0.528
+  },
+  "Valencia Opening": {
+    "games": 6
+  },
+  "Van Geet Opening": {
+    "games": 4647,
+    "score": 0.488
+  },
+  "Vienna Gambit, with Max Lange Defense": {
+    "games": 184
+  },
+  "Vienna Game": {
+    "games": 5520,
+    "score": 0.525
+  },
+  "Vulture Defense": {
+    "games": 123
+  },
+  "Wade Defense": {
+    "games": 0
+  },
+  "Ware Defense": {
+    "games": 3
+  },
+  "Ware Opening": {
+    "games": 30
+  },
+  "Wayward Queen Attack": {
+    "games": 49
+  },
+  "Yusupov-Rubinstein System": {
+    "games": 0
+  },
+  "Zaire Defense": {
+    "games": 12
+  },
+  "Zukertort Defense": {
+    "games": 3
+  },
+  "Zukertort Opening": {
+    "games": 42616,
+    "score": 0.567
+  },
+  "Barnes Defense": {
+    "games": 5
+  },
+  "Bongcloud Attack": {
+    "games": 0
+  },
+  "Center Game Accepted": {
+    "games": 1869
+  },
+  "Clemenz Opening": {
+    "games": 0
+  },
+  "Danish Gambit": {
+    "games": 209
+  },
+  "Fried Fox Defense": {
+    "games": 0
+  },
+  "Gunderam Defense": {
+    "games": 304
+  },
+  "Irish Gambit": {
+    "games": 1
+  },
+  "King's Gambit": {
+    "games": 4989,
+    "score": 0.473
+  },
+  "Lasker Simul Special": {
+    "games": 28
+  },
+  "Montevideo Defense": {
+    "games": 20
+  },
+  "Paleface Attack": {
+    "games": 104
+  },
+  "Semi-Slav Defense Accepted": {
+    "games": 4818,
+    "score": 0.568
+  },
+  "Van't Kruijs Opening": {
+    "games": 0
+  }
 }

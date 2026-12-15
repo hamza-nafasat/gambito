@@ -234,10 +234,6 @@
     "c29-vienna-game-vienna-gambit",
     "c27-vienna-game-frankenstein-dracula-variation"
   ],
-  "Torre Attack": [
-    "a46-torre-attack-classical-defense-nimzowitsch-variation",
-    "a48-torre-attack-fianchetto-defense-euwe-variation"
-  ],
   "Richter-Veresov Attack": ["d01-richter-veresov-attack-two-knights-system"],
   "Bird Opening": [
     "a03-bird-opening-dutch-variation",
@@ -311,5 +307,15 @@
     "a57-benko-gambit-declined-main-line",
     "a57-benko-gambit-declined-quiet-line",
     "a57-benko-gambit-declined-sosonko-variation"
-  ]
+  ],
+  "London System": ["a46-indian-defense-london-system"],
+  "Colle System": ["d04-queen-s-pawn-game-colle-system-anti-colle"],
+  "Torre Attack": [
+    "a46-torre-attack-classical-defense-nimzowitsch-variation",
+    "d03-queen-s-pawn-game-torre-attack-gossip-variation",
+    "a48-torre-attack-fianchetto-defense-euwe-variation"
+  ],
+  "Budapest Gambit": ["a51-indian-defense-budapest-gambit-accepted"],
+  "Barry Attack": ["a48-queen-s-pawn-game-barry-attack"],
+  "Levitsky Attack": ["d00-queen-s-pawn-game-levitsky-attack"]
 }

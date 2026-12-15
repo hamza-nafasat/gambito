@@ -7,10 +7,13 @@ import LinePicker from "./LinePicker";
 import Section from "./Section";
 import IdeaCard from "./IdeaCard";
 import {
+  coreLines,
   familiesFor,
+  familyMoves,
   ranked,
   strengthOf,
   variationsOf,
+  type Opening,
   type Side,
   type Sort,
 } from "@/lib/openings";
@@ -72,17 +75,47 @@ function groupsFor(side: Side, whiteFamily: string, sort: Sort): PickerItem[] {
   return ranked(familiesFor(side), side, against, sort).map((family) => ({
     id: family,
     name: family,
+    moves: familyMoves(family),
     strength: strengthOf(family, side) ?? undefined,
   }));
 }
 
+// "Sicilian Defense: Najdorf Variation" reads as "Najdorf Variation" in a
+// list that is already inside the Sicilian; the bare family line is its main
+// line. Lines left with the same name are told apart by their first own move.
+function variationName(opening: Opening) {
+  return opening.name.split(": ")[1] ?? "Main line";
+}
+
 function variationItems(family: string, done: string[]): PickerItem[] {
-  const lines = variationsOf(family).map((opening) => ({
-    id: opening.id,
-    name: opening.name,
-    tag: opening.eco,
-    done: done.includes(opening.id),
-  }));
+  const all = variationsOf(family);
+  const core = new Set(coreLines(family).map((opening) => opening.id));
+  const counts = new Map<string, number>();
+  for (const opening of all) {
+    const name = variationName(opening);
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+
+  const lines = all.map((opening) => {
+    const name = variationName(opening);
+    const twin = all.find(
+      (other) => other !== opening && variationName(other) === name,
+    );
+    const apart = twin
+      ? opening.moves.findIndex((san, index) => san !== twin.moves[index])
+      : -1;
+    return {
+      id: opening.id,
+      name:
+        counts.get(name)! > 1 && apart >= 0
+          ? `${name} · ${Math.floor(apart / 2) + 1}${apart % 2 ? "…" : "."}${opening.moves[apart]}`
+          : name,
+      tag: opening.eco,
+      done: done.includes(opening.id),
+      core: core.has(opening.id),
+      moves: opening.moves.join(" "),
+    };
+  });
   // Picked instead of a line to roam the whole family.
   return [{ id: ANY, name: "Any variation" }, ...lines];
 }

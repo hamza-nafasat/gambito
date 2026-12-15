@@ -8,6 +8,8 @@ export type PickerItem = {
   name: string;
   tag?: string;
   done?: boolean;
+  core?: boolean;
+  moves?: string;
   strength?: number;
 };
 
@@ -52,16 +54,21 @@ export default function Picker({
   const selected = items.find((item) => item.id === value);
 
   const shown = useMemo(() => {
-    const text = query.trim().toLowerCase();
+    // "1.e4 c5" and "e4 c5" should both find the Sicilian.
+    const text = query.replace(/\d+\./g, " ").trim().replace(/\s+/g, " ").toLowerCase();
     if (!text) return items.slice(0, MAX_SHOWN);
     return items
       .filter(
         (item) =>
           item.name.toLowerCase().includes(text) ||
-          item.tag?.toLowerCase().includes(text),
+          item.tag?.toLowerCase().includes(text) ||
+          item.moves?.toLowerCase().includes(text),
       )
       .slice(0, MAX_SHOWN);
   }, [items, query]);
+
+  // Only when the list itself was cut short, not when a search narrowed it.
+  const cut = shown.length === MAX_SHOWN && items.length > MAX_SHOWN;
 
   function pick(id: string) {
     onChange(id);
@@ -70,7 +77,7 @@ export default function Picker({
   }
 
   function row(item: PickerItem) {
-    const { id, name, tag, done, strength } = item;
+    const { id, name, tag, done, core, strength } = item;
     const active = id === value;
     return (
       <button
@@ -82,6 +89,11 @@ export default function Picker({
         }`}
       >
         {done && <span className="text-primary shrink-0">✓</span>}
+        {!done && core && (
+          <span className="text-primary shrink-0 text-[10px]" title="Main line">
+            ●
+          </span>
+        )}
         <span className="truncate">{name}</span>
         {tag && (
           <span className="text-text-secondary ml-auto shrink-0 text-[11px] tracking-wide">
@@ -169,6 +181,12 @@ export default function Picker({
             {shown.length === 0 && (
               <p className="text-text-secondary px-3 py-3 text-sm">
                 Nothing found.
+              </p>
+            )}
+            {cut && (
+              <p className="text-text-secondary px-3 py-2 text-xs">
+                Showing {shown.length} of {items.length} — keep typing to narrow
+                it down.
               </p>
             )}
           </div>

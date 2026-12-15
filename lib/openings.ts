@@ -1,6 +1,7 @@
 import data from "@/data/openings.json";
 import stats from "@/data/opening-stats.json";
 import core from "@/data/core-lines.json";
+import aliasData from "@/data/aliases.json";
 
 export type Opening = {
   id: string;
@@ -10,7 +11,22 @@ export type Opening = {
   moves: string[];
 };
 
-export const openings = data as Opening[];
+// Openings the ECO list files under a catch-all, which is where people
+// actually look for them: the London, the Budapest, the Torre.
+const alias = new Map<string, string>();
+for (const [family, names] of Object.entries(aliasData as Record<string, string[]>)) {
+  for (const name of names) alias.set(name, family);
+}
+
+function familyOf(opening: Opening) {
+  const sub = opening.name.split(": ")[1]?.split(",")[0] ?? "";
+  return alias.get(sub) ?? opening.family;
+}
+
+export const openings = (data as Opening[]).map((opening) => ({
+  ...opening,
+  family: familyOf(opening),
+}));
 
 export const families = [...new Set(openings.map((o) => o.family))].sort();
 
@@ -19,6 +35,7 @@ export type Side = "white" | "black";
 // Openings Black steers whose name doesn't say so.
 const BLACK_LINES = [
   "Benko Gambit",
+  "Budapest Gambit",
   "Duras Gambit",
   "Elephant Gambit",
   "Englund Gambit",
@@ -56,6 +73,20 @@ function openingMoves(family: string) {
   return moves;
 }
 
+const shortestLine = new Map<string, string>();
+
+// The move order a family is reached by, so it can be searched for by moves.
+export function familyMoves(family: string) {
+  const known = shortestLine.get(family);
+  if (known) return known;
+  const lines = variationsOf(family);
+  const line = lines.reduce((best, opening) =>
+    opening.moves.length < best.moves.length ? opening : best,
+  );
+  shortestLine.set(family, line.moves.join(" "));
+  return line.moves.join(" ");
+}
+
 type Stats = { games: number; score?: number };
 
 const openingStats: Record<string, Stats> = stats;
@@ -66,6 +97,31 @@ export function strengthOf(family: string, side: Side) {
   const score = openingStats[family]?.score;
   if (score === undefined) return null;
   return side === "white" ? score : 1 - score;
+}
+
+// ECO buckets rather than openings anyone sets out to learn: they hold the
+// lines that have no name of their own, so they stay pickable but last.
+const GENERIC = new Set([
+  "King's Pawn Game",
+  "Queen's Pawn Game",
+  "Indian Defense",
+  "King's Knight Opening",
+  "Zukertort Opening",
+  "Horwitz Defense",
+  "East Indian Defense",
+  "Slav Indian",
+  "Wade Defense",
+  "Yusupov-Rubinstein System",
+  "Rapport-Jobava System",
+  "Hungarian Opening",
+  "Mieses Opening",
+  "Van Geet Opening",
+  "Amar Opening",
+  "Queen's Gambit",
+]);
+
+export function isGeneric(family: string) {
+  return GENERIC.has(family);
 }
 
 export type Sort = "played" | "strong";
@@ -83,6 +139,7 @@ export function ranked(
   return list
     .map((family) => ({
       family,
+      named: !GENERIC.has(family),
       direct: !opener || openingMoves(family)[0] === opener,
       rank:
         sort === "played"
@@ -91,6 +148,7 @@ export function ranked(
     }))
     .sort(
       (a, b) =>
+        Number(b.named) - Number(a.named) ||
         Number(b.direct) - Number(a.direct) ||
         b.rank - a.rank ||
         a.family.localeCompare(b.family),
