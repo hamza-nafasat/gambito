@@ -44,6 +44,7 @@ import type { Analysis, Difficulty } from "@/lib/stockfish";
 import {
   QUALITY,
   classify,
+  engineOrder,
   lostChance,
   moveAccuracy,
   suggestions,
@@ -234,11 +235,11 @@ export default function Home() {
       ? expectedMoves(coachFamily, coachVariationId, game.history())
       : [];
   // A fixed line has one move; a whole family can branch many ways, and three
-  // is as many as anyone can hold in mind at once.
-  const book: Suggestion[] = lessonMoves.slice(0, 3).map((san) => ({
-    san,
-    quality: "book",
-  }));
+  // is as many as anyone can hold in mind at once. Strongest first, the same
+  // order the engine's own suggestions come in.
+  const book: Suggestion[] = engineOrder(fen, lessonMoves, analysis)
+    .slice(0, 3)
+    .map((san) => ({ san, quality: "book" }));
 
   // A move's quality is the drop between the scores either side of it.
   const sans = moves.map((move) => move.san);

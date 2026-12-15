@@ -147,6 +147,37 @@ export function suggestions(fen: string, before: Analysis): Suggestion[] {
   });
 }
 
+// Moves in the order the engine ranks them, best first. Anything it did not
+// rate highly enough to report keeps its place at the back.
+export function engineOrder(
+  fen: string,
+  sans: string[],
+  analysis: Analysis | null,
+) {
+  if (!analysis) return sans;
+
+  const position = new Chess(fen);
+  const rank = new Map<string, number>();
+  analysis.lines.forEach((line, index) => {
+    try {
+      const move = position.move({
+        from: line.uci.slice(0, 2),
+        to: line.uci.slice(2, 4),
+        promotion: line.uci.slice(4) || undefined,
+      });
+      position.undo();
+      rank.set(move.san, index);
+    } catch {
+      // Not a legal move in this position, so it ranks nothing.
+    }
+  });
+
+  const last = analysis.lines.length;
+  return [...sans].sort(
+    (a, b) => (rank.get(a) ?? last) - (rank.get(b) ?? last),
+  );
+}
+
 export function terminalScore(fen: string): Analysis | null {
   const position = new Chess(fen);
   let score: Score | null = null;
