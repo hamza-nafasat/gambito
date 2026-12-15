@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Chess } from "chess.js";
+import type { Square } from "chess.js";
 import Board from "@/components/Board";
 import EvalBar from "@/components/EvalBar";
 import ActionBar from "@/components/ActionBar";
@@ -11,6 +12,7 @@ import Drawer from "@/components/Drawer";
 import StartButton from "@/components/StartButton";
 import Controls from "@/components/Controls";
 import IconButton from "@/components/IconButton";
+import PanelButton from "@/components/PanelButton";
 import { MenuIcon } from "@/components/Icons";
 import ReviewPanel, { type Mistake } from "@/components/ReviewPanel";
 import ProgressSection from "@/components/ProgressSection";
@@ -62,7 +64,15 @@ import {
   lineLength,
 } from "@/lib/learn";
 import { bestReply, describeStats } from "@/lib/explorer";
-import { bookMoveAt, kingSquare, playUciMove, uciSquares } from "@/lib/helpers";
+import {
+  bookMoveAt,
+  isPromotion,
+  kingSquare,
+  moveNumber,
+  playUciMove,
+  stepIndex,
+  uciSquares,
+} from "@/lib/helpers";
 
 type Color = "white" | "black";
 type Hint = { from: string; to: string };
@@ -120,6 +130,8 @@ export default function Home() {
   const [coachTrapId, setCoachTrapId] = useState("");
   const [hintTrapId, setHintTrapId] = useState("");
   const [hint, setHint] = useState<Hint | null>(null);
+  // The pawn move waiting for a piece to be chosen.
+  const [promotion, setPromotion] = useState<Hint | null>(null);
   const [message, setMessage] = useState("");
   const [stats, setStats] = useState("");
   const [thinking, setThinking] = useState(false);
@@ -142,6 +154,10 @@ export default function Home() {
   // Scores are keyed by position, so they survive undo and a new game.
   const [evals, setEvals] = useState<Record<string, Analysis>>({});
   const pending = useRef(new Set<string>());
+  // A game counts once, on the first move the player actually makes.
+  const counted = useRef(false);
+  // Bumped by a reset, so a review still running drops its result.
+  const reviewRun = useRef(0);
 
   const playerTurn = game.turn() === playerColor[0];
   const moves = game.history({ verbose: true });
@@ -158,6 +174,10 @@ export default function Home() {
   // Only the live position can be finished, and a result stands in for a score.
   const endScore = terminalScore(fen);
   const finished = endScore !== null;
+
+  // Beat mode is a test, so the engine keeps quiet until the review is run:
+  // no scores on the bar and no move marks to read the position from.
+  const showQuality = mode !== "beat" || reviewed;
 
   function scoreAt(position: string) {
     if (endScore && position === fen) return endScore;
@@ -192,7 +212,7 @@ export default function Home() {
   // Mark the player's last move and the coach's reply to it. Moving again
   // starts a fresh pair, so only the moves being compared stay marked.
   const marks: Mark[] = [];
-  for (let ply = shown - 1; ply >= 0; ply--) {
+  for (let ply = shown - 1; showQuality && ply >= 0; ply--) {
     const { from, to, color } = moves[ply];
     const quality = qualities[ply];
     // A capture can put two marks on one square; the later move wins.
@@ -308,15 +328,26 @@ export default function Home() {
   function handleStart() {
     reset();
     setStarted(true);
-    if (coachFamily) {
-      update((current) => ({
-        ...current,
-        games: {
-          ...current.games,
-          [coachFamily]: (current.games[coachFamily] ?? 0) + 1,
-        },
-      }));
-    }
+  }
+
+  // Counted on the first move rather than on Start, so a game that was set up
+  // and abandoned never lands in the record.
+  function countGame() {
+    if (counted.current || !coachFamily) return;
+    counted.current = true;
+    update((current) => ({
+      ...current,
+      games: {
+        ...current.games,
+        [coachFamily]: (current.games[coachFamily] ?? 0) + 1,
+      },
+    }));
+  }
+
+  // The review describes the game as it stood, so a new move retires it.
+  function clearReview() {
+    setReviewed(false);
+    setReviewShare(0);
   }
 
   // One accuracy score per side, averaged over that side's moves.
@@ -341,12 +372,14 @@ export default function Home() {
 
   async function runReview() {
     if (moves.length === 0 || analysing) return;
+    const run = reviewRun.current;
     setAnalysing(true);
     setReviewShare(0);
 
     const positions = [START_FEN, ...moves.map((move) => move.after)];
     const found: Record<string, Analysis> = {};
     for (let i = 0; i < positions.length; i++) {
+      if (run !== reviewRun.current) return;
       const position = positions[i];
       if (!evals[position] && !terminalScore(position)) {
         found[position] = await evaluate(position);
@@ -357,6 +390,8 @@ export default function Home() {
       }
       setReviewShare((i + 1) / positions.length);
     }
+
+    if (run !== reviewRun.current) return;
 
     const all = { ...evals, ...found };
     const lookup = (fen: string) => terminalScore(fen) ?? all[fen] ?? null;
@@ -382,13 +417,44 @@ export default function Home() {
 
   function handleBack() {
     setHint(null);
-    setReviewIndex(Math.max(0, shown - 1));
+    setReviewIndex(stepIndex(shown, moves.length, -1));
   }
 
   function handleForward() {
-    const next = shown + 1;
-    setReviewIndex(next >= moves.length ? null : next);
+    setHint(null);
+    setReviewIndex(stepIndex(shown, moves.length, 1));
   }
+
+  // Jump to the position a move in the list led to.
+  function showPly(ply: number) {
+    setHint(null);
+    setReviewIndex(ply + 1 >= moves.length ? null : ply + 1);
+  }
+
+  // Where the piece on a square can go, for moving by clicks.
+  function movesFrom(square: string) {
+    if (!playerTurn || reviewing || promotion) return [];
+    return game
+      .moves({ square: square as Square, verbose: true })
+      .map((move) => ({ to: move.to, capture: Boolean(move.captured) }));
+  }
+
+  // Arrow keys step through the game, the way every board does.
+  useEffect(() => {
+    if (!started) return;
+
+    function onKey(event: KeyboardEvent) {
+      // Not while the opening search box has the keyboard.
+      if ((event.target as HTMLElement).tagName === "INPUT") return;
+      const delta = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!delta) return;
+      setHint(null);
+      setReviewIndex(stepIndex(shown, moves.length, delta));
+    }
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [started, shown, moves.length]);
 
   function refuse() {
     play("illegal");
@@ -396,12 +462,10 @@ export default function Home() {
     return false;
   }
 
-  function handleDrop(from: string, to: string) {
-    if (!playerTurn || reviewing) return false;
-
+  function tryMove(from: string, to: string, piece: string) {
     let move;
     try {
-      move = game.move({ from, to, promotion: "q" });
+      move = game.move({ from, to, promotion: piece });
     } catch {
       return refuse();
     }
@@ -425,9 +489,28 @@ export default function Home() {
     play(game.isGameOver() ? "end" : soundFor(move));
     setHint(null);
     setStats("");
+    clearReview();
+    countGame();
     if (mode !== "learn") refresh();
     else setFen(game.fen());
     return true;
+  }
+
+  function handleDrop(from: string, to: string) {
+    if (!playerTurn || reviewing || promotion) return false;
+    // Ask which piece the pawn becomes instead of assuming a queen.
+    if (isPromotion(game, from, to)) {
+      setPromotion({ from, to });
+      return false;
+    }
+    return tryMove(from, to, "q");
+  }
+
+  function handlePromote(piece: string) {
+    if (!promotion) return;
+    const { from, to } = promotion;
+    setPromotion(null);
+    tryMove(from, to, piece);
   }
 
   async function handleHint() {
@@ -507,9 +590,20 @@ export default function Home() {
     game.reset();
     setReviewIndex(null);
     setHint(null);
+    setPromotion(null);
     setMessage("");
     setStats("");
+    setAnalysing(false);
+    clearReview();
+    counted.current = false;
+    reviewRun.current += 1;
     setFen(game.fen());
+  }
+
+  // Back to the setup screen, the only way to pick a different opening.
+  function exitGame() {
+    reset();
+    setStarted(false);
   }
 
   function flipBoard() {
@@ -522,7 +616,9 @@ export default function Home() {
     if (game.turn() !== playerColor[0]) game.undo();
     setReviewIndex(null);
     setHint(null);
+    setPromotion(null);
     setMessage("");
+    clearReview();
     setFen(game.fen());
   }
 
@@ -570,7 +666,12 @@ export default function Home() {
   }
 
   function status() {
-    if (reviewing) return `Reviewing move ${shown} of ${moves.length}`;
+    if (reviewing) {
+      if (shown === 0) return "Reviewing the starting position";
+      return `Reviewing move ${moveNumber(shown - 1)} of ${moveNumber(
+        moves.length - 1,
+      )}`;
+    }
     if (game.isCheckmate())
       return game.turn() === "w" ? "Black wins." : "White wins.";
     if (game.isDraw()) return "Draw.";
@@ -592,7 +693,7 @@ export default function Home() {
     const history = game.history();
     if (expectedMoves(coachFamily, coachVariationId, history).length > 0) {
       const total = lineLength(coachFamily, coachVariationId, history);
-      return `Move ${history.length + 1} of ${total}`;
+      return `Move ${moveNumber(history.length)} of ${moveNumber(total - 1)}`;
     }
     return lineComplete(coachFamily, coachVariationId, history)
       ? "Line complete!"
@@ -690,7 +791,7 @@ export default function Home() {
           <div className="flex flex-col gap-4 lg:min-h-0">
             {/* Board is capped by viewport height so it never overflows. */}
             <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl md:max-w-none lg:max-w-[min(100%,calc(100dvh-10.5rem))]">
-              {started && (
+              {started && showQuality && (
                 <div className="mb-2.5 px-4 sm:px-0">
                   <EvalBar
                     score={shownScore && shownScore.score}
@@ -708,7 +809,11 @@ export default function Home() {
                 marks={marks}
                 shake={shake}
                 interactive={started && !reviewing}
+                promotion={promotion}
+                movesFrom={movesFrom}
                 onDrop={handleDrop}
+                onPromote={handlePromote}
+                onCancelPromotion={() => setPromotion(null)}
               />
             </div>
           </div>
@@ -735,7 +840,7 @@ export default function Home() {
                   suggestions={advice}
                   history={game.history()}
                   current={shown - 1}
-                  qualities={qualities}
+                  qualities={showQuality ? qualities : []}
                   stats={stats}
                   status={status()}
                   message={message}
@@ -747,6 +852,7 @@ export default function Home() {
                   onForward={handleForward}
                   onUndo={handleUndo}
                   onFlip={flipBoard}
+                  onSelect={showPly}
                 />
                 <ReviewPanel
                   running={analysing}
@@ -759,13 +865,10 @@ export default function Home() {
                   onRun={runReview}
                   onJump={jumpTo}
                 />
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="focus-visible:ring-primary/70 min-h-11 w-full rounded-full bg-white/5 px-5 text-sm font-semibold ring-1 ring-white/10 ring-inset transition duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
-                >
-                  Reset
-                </button>
+                <div className="flex gap-2">
+                  <PanelButton label="Reset" onClick={reset} />
+                  <PanelButton label="Change opening" onClick={exitGame} />
+                </div>
               </div>
             ) : (
               <div className="flex min-h-0 flex-1 flex-col gap-5">

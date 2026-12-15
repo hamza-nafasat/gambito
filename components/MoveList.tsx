@@ -9,9 +9,15 @@ type Props = {
   history: string[];
   current: number;
   qualities: (Quality | null)[];
+  onSelect: (ply: number) => void;
 };
 
-export default function MoveList({ history, current, qualities }: Props) {
+export default function MoveList({
+  history,
+  current,
+  qualities,
+  onSelect,
+}: Props) {
   const pairs = toMovePairs(history);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -48,9 +54,11 @@ export default function MoveList({ history, current, qualities }: Props) {
                   const quality = qualities[ply];
 
                   return (
-                    <span
+                    <button
                       key={half}
-                      className={`flex items-center gap-1 rounded-md px-1.5 py-0.5 ${
+                      type="button"
+                      onClick={() => onSelect(ply)}
+                      className={`focus-visible:ring-primary/70 flex items-center gap-1 rounded-md px-1.5 py-0.5 text-left transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none ${
                         ply === current
                           ? "bg-primary/20 text-primary font-semibold"
                           : ""
@@ -60,7 +68,7 @@ export default function MoveList({ history, current, qualities }: Props) {
                       {quality && (
                         <QualityIcon quality={quality} className="w-3.5" />
                       )}
-                    </span>
+                    </button>
                   );
                 })}
               </li>

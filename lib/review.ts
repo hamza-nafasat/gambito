@@ -31,6 +31,8 @@ const STEPS: [number, Quality][] = [
 
 // A move is only a find if the runner-up is this much worse.
 const ONLY_MOVE_GAP = 15;
+// Theory that costs this much is not theory worth trusting.
+const BOOK_LIMIT = 10;
 // Above this the game is decided and the gap stops meaning anything.
 const DECIDED = 92;
 // Below this the mover has nothing left to miss.
@@ -87,11 +89,13 @@ export function classify(
   after: Analysis,
   book: boolean,
 ): Quality {
-  if (book) return "book";
-
   const white = move.color === "w";
   const chanceAfter = moverChance(after.score, white);
   const lost = moverChance(before.score, white) - chanceAfter;
+
+  // The opening list holds plenty of bad gambits, so a move only keeps the
+  // book label while it holds up. Otherwise it is judged like any other move.
+  if (book && lost < BOOK_LIMIT) return "book";
 
   // The engine's score for a position already assumes best play, so the drop
   // either side of a move is what the move cost.

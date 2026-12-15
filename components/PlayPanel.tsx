@@ -22,6 +22,7 @@ type Props = {
   onForward: () => void;
   onUndo: () => void;
   onFlip: () => void;
+  onSelect: (ply: number) => void;
 };
 
 // Only what a game in progress needs. Everything else lives in the drawer.
@@ -69,6 +70,7 @@ export default function PlayPanel(props: Props) {
         history={props.history}
         current={props.current}
         qualities={props.qualities}
+        onSelect={props.onSelect}
       />
 
       <p className="text-text-secondary text-center text-xs">{props.status}</p>

@@ -13,6 +13,26 @@ export function uciSquares(uci: string) {
   return { from: uci.slice(0, 2), to: uci.slice(2, 4) };
 }
 
+// True when that move is legal and the pawn has to become something, so the
+// board can ask which piece instead of assuming a queen.
+export function isPromotion(game: Chess, from: string, to: string) {
+  return game
+    .moves({ verbose: true })
+    .some((move) => move.from === from && move.to === to && move.promotion);
+}
+
+// Which ply the board shows after stepping through the game, where null is
+// the live position: stepping past the last move goes back to it.
+export function stepIndex(shown: number, total: number, delta: number) {
+  const next = shown + delta;
+  return next >= total ? null : Math.max(0, next);
+}
+
+// Players count full moves, chess.js counts halves: ply 0 and 1 are move 1.
+export function moveNumber(ply: number) {
+  return Math.floor(ply / 2) + 1;
+}
+
 // The line's next move for a game that has played `history`,
 // or null when the game has left the line. Used for openings and traps.
 export function bookMoveAt(line: string[], history: string[]): string | null {
