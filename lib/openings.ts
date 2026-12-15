@@ -1,5 +1,6 @@
 import data from "@/data/openings.json";
 import stats from "@/data/opening-stats.json";
+import core from "@/data/core-lines.json";
 
 export type Opening = {
   id: string;
@@ -95,6 +96,15 @@ export function ranked(
         a.family.localeCompare(b.family),
     )
     .map((entry) => entry.family);
+}
+
+const coreIds: Record<string, string[]> = core;
+
+// The few lines worth knowing in a family, most played in master games first.
+export function coreLines(family: string) {
+  return (coreIds[family] ?? [])
+    .map(getOpening)
+    .filter((opening): opening is Opening => opening !== null);
 }
 
 let theory: Set<string> | null = null;

@@ -14,6 +14,7 @@ import IconButton from "@/components/IconButton";
 import { MenuIcon } from "@/components/Icons";
 import ReviewPanel, { type Mistake } from "@/components/ReviewPanel";
 import ProgressSection from "@/components/ProgressSection";
+import IdeaCard from "@/components/IdeaCard";
 import Section from "@/components/Section";
 import Toggle from "@/components/Toggle";
 import {
@@ -51,10 +52,12 @@ import {
   inBook,
   randomFamilyMove,
 } from "@/lib/openings";
+import { ideaFor } from "@/lib/ideas";
 import { getTrap, trapMessage } from "@/lib/traps";
 import {
   completedLine,
   expectedMoves,
+  learnMove,
   lineComplete,
   lineLength,
 } from "@/lib/learn";
@@ -259,7 +262,11 @@ export default function Home() {
         variationId: coachVariationId,
         trapId,
       };
-      const book = resolveLine(choice, game.history(), true);
+      // A lesson follows its own line, so it plays out the same way each time.
+      const book =
+        mode === "learn"
+          ? learnMove(coachFamily, coachVariationId, game.history())
+          : resolveLine(choice, game.history(), true);
       let played = false;
 
       if (book) {
@@ -592,6 +599,15 @@ export default function Home() {
       : "Out of book";
   }
 
+  // A finished lesson leaves room in the panel to say what the line was for.
+  const lessonFamily = coachFamily || getOpening(coachVariationId)?.family || "";
+  const learnIdea =
+    mode === "learn" &&
+    !reviewed &&
+    lineComplete(coachFamily, coachVariationId, game.history())
+      ? ideaFor(lessonFamily)
+      : null;
+
   const counts = (Object.keys(QUALITY) as Quality[])
     .map((quality) => [quality, qualities.filter((q) => q === quality).length])
     .filter(([, count]) => (count as number) > 0) as [Quality, number][];
@@ -714,6 +730,7 @@ export default function Home() {
                     )}
                   </div>
                 )}
+                {learnIdea && <IdeaCard idea={learnIdea} />}
                 <PlayPanel
                   suggestions={advice}
                   history={game.history()}

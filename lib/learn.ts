@@ -1,16 +1,33 @@
 import { bookMoveAt } from "./helpers";
-import { getOpening, liveLines, variationsOf } from "./openings";
+import {
+  coreLines,
+  getOpening,
+  liveLines,
+  randomFamilyMove,
+  variationsOf,
+} from "./openings";
 
-// Every book move that counts as correct right now: one for a chosen variation,
-// or all branches when the whole family is in play.
+// Picked in place of a variation to roam the whole family instead of
+// following one line.
+export const ANY = "any";
+
+// The line a lesson follows: the chosen variation, or the family's main line
+// when none was picked, so the same lesson repeats the same way.
+function lessonLine(family: string, variationId: string) {
+  if (variationId === ANY) return null;
+  return getOpening(variationId) ?? coreLines(family)[0] ?? null;
+}
+
+// Every book move that counts as correct right now: one for a fixed line, or
+// all branches when the whole family is in play.
 export function expectedMoves(
   family: string,
   variationId: string,
   history: string[],
 ) {
-  const opening = getOpening(variationId);
-  if (opening) {
-    const move = bookMoveAt(opening.moves, history);
+  const line = lessonLine(family, variationId);
+  if (line) {
+    const move = bookMoveAt(line.moves, history);
     return move ? [move] : [];
   }
   if (!family) return [];
@@ -21,14 +38,26 @@ export function expectedMoves(
   ];
 }
 
+// The coach's reply in a lesson: the line's next move, or any branch of the
+// family when no line was picked.
+export function learnMove(
+  family: string,
+  variationId: string,
+  history: string[],
+) {
+  if (variationId === ANY) return randomFamilyMove(family, history);
+  const [move] = expectedMoves(family, variationId, history);
+  return move ? { move, name: "" } : null;
+}
+
 // Length of the line being learned, so progress has a total to count towards.
 export function lineLength(
   family: string,
   variationId: string,
   history: string[],
 ) {
-  const opening = getOpening(variationId);
-  if (opening) return opening.moves.length;
+  const line = lessonLine(family, variationId);
+  if (line) return line.moves.length;
 
   const lines = liveLines(family, history);
   if (lines.length === 0) return history.length;
@@ -42,18 +71,18 @@ export function completedLine(
   variationId: string,
   history: string[],
 ) {
-  const played = (line: { moves: string[] }) =>
-    line.moves.every((san, index) => san === history[index]);
+  const played = (opening: { moves: string[] }) =>
+    opening.moves.every((san, index) => san === history[index]);
 
-  const opening = getOpening(variationId);
-  if (opening) return played(opening) ? opening : null;
+  const line = lessonLine(family, variationId);
+  if (line) return played(line) ? line : null;
   if (!family) return null;
 
   const done = variationsOf(family).filter(played);
   if (done.length === 0) return null;
   // The longest match is the most specific line the game finished.
-  return done.reduce((best, line) =>
-    line.moves.length > best.moves.length ? line : best,
+  return done.reduce((best, opening) =>
+    opening.moves.length > best.moves.length ? opening : best,
   );
 }
 

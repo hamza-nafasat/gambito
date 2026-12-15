@@ -1,0 +1,246 @@
+{
+  "Sicilian Defense": {
+    "idea": "Black answers 1.e4 with a flank pawn, trading a centre pawn for a queenside majority and an open c-file instead of copying White's symmetry.",
+    "plan": "Castle short, play ...d6, ...e6 or ...e5, and use the half-open c-file for pressure while White attacks on the kingside."
+  },
+  "French Defense": {
+    "idea": "Black supports ...d5 with the e-pawn, accepting a passive light-squared bishop in return for a rock-solid pawn chain.",
+    "plan": "Strike at the base of White's chain with ...c5 and ...f6, and find a way to free the bishop on c8 before the endgame."
+  },
+  "Caro-Kann Defense": {
+    "idea": "Like the French, Black backs up ...d5, but with the c-pawn, so the light-squared bishop gets out to f5 or g4 first.",
+    "plan": "Trade off White's attacking pieces, break with ...c5 or ...e5 at the right moment, and aim for a sound endgame."
+  },
+  "Ruy Lopez": {
+    "idea": "White attacks the knight that defends e5, building long-term pressure on Black's centre rather than grabbing a pawn.",
+    "plan": "Play c3 and d4 to build the big centre, manoeuvre the queen's knight to f1 and g3, then attack on the kingside."
+  },
+  "Italian Game": {
+    "idea": "The bishop goes straight to c4 to eye f7, the weakest square in Black's position before castling.",
+    "plan": "Either play slowly with d3 and c3 and build a centre, or open up fast with d4 and go after the king."
+  },
+  "Scotch Game": {
+    "idea": "White opens the centre at once with d4, trading off Black's e-pawn before Black can get organised.",
+    "plan": "Free play for the pieces, a knight landing on b5 or f5, and pressure down the open d- and e-files."
+  },
+  "Petrov's Defense": {
+    "idea": "Instead of defending e5, Black counterattacks e4 at once, aiming for symmetry and equality.",
+    "plan": "Trade the centre pawns, develop smoothly, and head for a balanced middlegame that is hard for White to break."
+  },
+  "Philidor Defense": {
+    "idea": "Black props up e5 with the d-pawn, keeping the position closed and solid at the cost of space.",
+    "plan": "Complete development behind the pawns, then free the game with ...d5 or ...f5 once the pieces are ready."
+  },
+  "King's Gambit": {
+    "idea": "White gives up the f-pawn to drag Black's e-pawn away from the centre and open the f-file for attack.",
+    "plan": "Castle short fast, take the centre with d4, and throw the rook and pieces at f7."
+  },
+  "Vienna Game": {
+    "idea": "White develops the queen's knight first, keeping the option of f4 with the king's knight still at home.",
+    "plan": "Play f4 for a King's Gambit with an extra tempo, or fianchetto with g3 for a quiet build-up."
+  },
+  "Bishop's Opening": {
+    "idea": "The bishop takes aim at f7 before the knights come out, sidestepping the Petrov and the Two Knights.",
+    "plan": "Follow with d3, Nc3 and f4, often transposing into a Vienna or a slow Italian."
+  },
+  "Four Knights Game": {
+    "idea": "Both sides develop every knight before anything else, producing the most symmetrical of the open games.",
+    "plan": "Break the symmetry with Bb5 and d4, or play Nd5 to provoke a trade and win a small structural edge."
+  },
+  "Three Knights Opening": {
+    "idea": "Black avoids the symmetrical Four Knights by delaying ...Nf6, usually with ...g6 or ...Bb4.",
+    "plan": "Fianchetto the dark-squared bishop and fight for d4, accepting slightly less space for a flexible set-up."
+  },
+  "Ponziani Opening": {
+    "idea": "White prepares d4 with c3 straight away, an old attempt to build a big centre on move three.",
+    "plan": "Push d4 and occupy the centre; Black usually hits back at once with ...d5 or ...Nf6."
+  },
+  "Center Game": {
+    "idea": "White opens the centre immediately and recaptures with the queen, accepting an early queen sortie for quick development.",
+    "plan": "Castle queenside, line up the rooks on the central files, and attack on the kingside before the queen gets chased."
+  },
+  "Danish Gambit": {
+    "idea": "White gives up one or two pawns to point both bishops at Black's kingside along open diagonals.",
+    "plan": "Develop everything fast and attack f7 and g7 before Black can finish development and consolidate the extra material."
+  },
+  "Scandinavian Defense": {
+    "idea": "Black challenges e4 on the first move, giving the centre away but getting a clear, easy-to-learn structure.",
+    "plan": "Retreat the queen to a5 or d6, develop with ...Nf6, ...Bf5 or ...Bg4 and ...e6, and castle quickly."
+  },
+  "Alekhine Defense": {
+    "idea": "Black offers the knight as a target, inviting White to build a big pawn centre that can later be attacked.",
+    "plan": "Chase the knight back, then undermine the overextended centre with ...d6, ...c5 and ...dxe5."
+  },
+  "Pirc Defense": {
+    "idea": "Black lets White take the whole centre and plans to hit it from the flanks with pieces instead of pawns.",
+    "plan": "Fianchetto on g7, castle, then strike with ...c5 or ...e5 once the pieces are aimed at d4 and e4."
+  },
+  "Modern Defense": {
+    "idea": "A Pirc without an early ...Nf6, so Black keeps White guessing and avoids being chased by e5.",
+    "plan": "Fianchetto, castle, then pick the right break: ...c5 against a big centre, ...e5 against a slow one."
+  },
+  "Robatsch Defense": {
+    "idea": "Black's Modern set-up against 1.d4: fianchetto first, decide on the pawn structure later.",
+    "plan": "Pressure d4 with the g7 bishop and a knight, then open the game with ...c5 or ...e5."
+  },
+  "Czech Defense": {
+    "idea": "A Pirc where Black props the centre with ...c6 instead of fianchettoing, keeping ...d5 in reserve.",
+    "plan": "Play ...Qa5 or ...e5 and strike the centre once White has committed, staying compact meanwhile."
+  },
+  "Lion Defense": {
+    "idea": "Black builds the Philidor set-up by a Pirc move order, keeping both knights flexible behind the pawns.",
+    "plan": "Castle short, then unwind with ...e5 and ...Re8, or ...c6 and ...Qc7 for a slow build-up."
+  },
+  "Nimzowitsch Defense": {
+    "idea": "Black develops the knight to c6 before committing a pawn, inviting White into unfamiliar ground.",
+    "plan": "Hit the centre with ...d5 or ...e5 at once; without a pawn on c5 or e5 White's centre is easier to challenge than it looks."
+  },
+  "Owen Defense": {
+    "idea": "Black fianchettoes the queen's bishop immediately, aiming it at e4 along the long diagonal.",
+    "plan": "Pressure e4, play ...e6 and ...d5 behind it, and accept less space for an unusual game."
+  },
+  "Queen's Gambit Declined": {
+    "idea": "Black defends d5 with the e-pawn, the classical way to meet the Queen's Gambit: solid, slightly passive, very hard to break.",
+    "plan": "Finish development, trade a pair of pieces, and free the position with ...c5 or ...dxc4 followed by ...c5."
+  },
+  "Queen's Gambit Accepted": {
+    "idea": "Black takes the pawn, not to keep it but to give up the centre in exchange for free, fast development.",
+    "plan": "Play ...a6 and ...b5 or return the pawn with ...e6 and ...c5, trading off White's broad centre."
+  },
+  "Slav Defense": {
+    "idea": "Black supports d5 with the c-pawn instead of the e-pawn, so the light-squared bishop keeps its diagonal.",
+    "plan": "Develop the bishop to f5 or g4 before ...e6, then challenge the centre with ...dxc4 and ...b5 or ...c5."
+  },
+  "Semi-Slav Defense": {
+    "idea": "Black plays both ...c6 and ...e6, the toughest defensive wall in the Queen's Gambit, at the cost of the light-squared bishop.",
+    "plan": "Take on c4 and hold the pawn with ...b5, then break out with ...c5 and the bishop finally coming to b7."
+  },
+  "Tarrasch Defense": {
+    "idea": "Black takes an isolated d-pawn on purpose, buying active piece play and open lines.",
+    "plan": "Develop quickly, use the half-open e-file and the e4 and c4 squares, and attack before the endgame makes the weak pawn tell."
+  },
+  "Catalan Opening": {
+    "idea": "White combines the Queen's Gambit with a kingside fianchetto, so the g2 bishop stares down the long diagonal all game.",
+    "plan": "Regain the c4 pawn, press on c6 and d5, and squeeze on the queenside; Black must free the game with ...c5 or ...dxc4 and ...b5."
+  },
+  "Nimzo-Indian Defense": {
+    "idea": "Black pins the knight that guards e4, fighting for the centre with pieces rather than occupying it.",
+    "plan": "Trade the bishop for the knight to leave White with doubled pawns, then blockade on the light squares with ...d5 and ...c5."
+  },
+  "Queen's Indian Defense": {
+    "idea": "When White avoids the Nimzo with Nf3, Black fianchettoes to fight for e4 from the long diagonal.",
+    "plan": "Control e4 with the b7 bishop and ...Ne4, keep the structure flexible, and break with ...c5 or ...d5 later."
+  },
+  "Bogo-Indian Defense": {
+    "idea": "The bishop checks on b4 so that Black can trade it off or make White block with a piece, before building a solid set-up.",
+    "plan": "Trade the dark-squared bishop, then play ...d5 or ...d6 and ...e5 for a comfortable, equal game."
+  },
+  "King's Indian Defense": {
+    "idea": "Black hands White the whole centre, then attacks it — and later the king — from a fianchettoed fortress.",
+    "plan": "Castle, close the centre with ...e5, and storm the kingside with ...f5, ...g5 and ...f4 while White breaks through on the queenside."
+  },
+  "Grünfeld Defense": {
+    "idea": "Black lets White build a huge pawn centre and attacks it at once from the flank: hypermodern chess in its purest form.",
+    "plan": "Trade on d5, aim the g7 bishop at d4, then hit the centre with ...c5 and ...Nc6 until it collapses."
+  },
+  "Old Indian Defense": {
+    "idea": "A King's Indian without the fianchetto: Black supports e5 with ...d6 and develops the bishop inside the pawn chain.",
+    "plan": "Play ...e5 and ...Nbd7, keep the centre closed, and look for ...f5 or ...c6 and ...d5 at the right moment."
+  },
+  "Benoni Defense": {
+    "idea": "Black meets d4 with ...c5 and lets White push past, taking a queenside pawn majority and the long diagonal in return.",
+    "plan": "Fianchetto, castle, and push ...b5 on the queenside while White attacks with e4 and f4 in the centre."
+  },
+  "Benko Gambit": {
+    "idea": "Black gives a wing pawn for lasting pressure down the half-open a- and b-files — the clearest long-term compensation in the openings.",
+    "plan": "Fianchetto, double rooks on the queenside, and press the a2 and b2 pawns; the pressure lasts into the endgame."
+  },
+  "Blumenfeld Countergambit": {
+    "idea": "Black offers a pawn to take the centre with pawns instead of letting White's d5 pawn rule the board.",
+    "plan": "Recapture on e6 with the pawn, build the ...d5 and ...e5 centre, and roll it forward."
+  },
+  "Dutch Defense": {
+    "idea": "Black grabs kingside space with ...f5 and plays for an attack, accepting a slightly loose king.",
+    "plan": "Pick a set-up — Leningrad with ...g6, Stonewall with ...d5 and ...e6, or Classical with ...e6 and ...d6 — and attack down the f-file."
+  },
+  "English Opening": {
+    "idea": "White takes the centre from the side, controlling d5 with a pawn and keeping every structure available.",
+    "plan": "Fianchetto on g2, press on d5 and the long diagonal, and transpose into a Queen's Gambit or a reversed Sicilian as it suits."
+  },
+  "Réti Opening": {
+    "idea": "White attacks Black's centre from the flank with Nf3 and c4, never committing a centre pawn early.",
+    "plan": "Fianchetto, trade on d5, and work against the centre with pieces; the game often becomes an English or a Catalan."
+  },
+  "King's Indian Attack": {
+    "idea": "The King's Indian set-up with colours reversed: White builds the same fortress and gets the extra tempo.",
+    "plan": "Play Nf3, g3, Bg2, d3, Nbd2 and e4, then launch the kingside pawns with e5, Nf1-g3 and h4."
+  },
+  "London System": {
+    "idea": "White puts the bishop outside the pawn chain on f4 and plays the same solid set-up against almost anything.",
+    "plan": "Build with e3, Bd3, c3 and Nbd2, then choose a side: Ne5 and f4 on the kingside, or a minority attack on the queenside."
+  },
+  "Colle System": {
+    "idea": "A quiet build-up where every piece has a fixed square and White waits for the e4 break.",
+    "plan": "Play e3, Bd3, c3 and Nbd2, castle, then fire e3-e4 open and attack on the kingside."
+  },
+  "Torre Attack": {
+    "idea": "The bishop comes to g5 to pin the knight and support an early e4 or a queenside squeeze.",
+    "plan": "Play e3, Nbd2 and c3, then either break with e4 or trade on f6 and press on the dark squares."
+  },
+  "Trompowsky Attack": {
+    "idea": "White plays Bg5 on move two, taking the game out of theory before Black can choose an Indian defence.",
+    "plan": "Trade on f6 to damage the structure, take the centre with e4 or c4, and play against the doubled pawns."
+  },
+  "Richter-Veresov Attack": {
+    "idea": "White develops the knight and bishop early and plays for a quick e4, a queen's-side Ruy Lopez in spirit.",
+    "plan": "Play Bg5, Nc3 and f3 or Qd3, break with e4, and attack along the central files."
+  },
+  "Rubinstein Opening": {
+    "idea": "A Colle-style centre where White keeps the pieces flexible and waits for Black to commit first.",
+    "plan": "Finish development, decide between e4 and c4, and play the structure that Black's set-up invites."
+  },
+  "Nimzo-Larsen Attack": {
+    "idea": "White fianchettoes the queen's bishop on move one, aiming it at e5 and the kingside from the very start.",
+    "plan": "Follow with e3, Nf3, c4 and Bb5, fight for e5, and play on the dark squares in the centre."
+  },
+  "Bird Opening": {
+    "idea": "A Dutch Defence with colours reversed: White grabs kingside space with f4 and the extra tempo.",
+    "plan": "Play Nf3, e3, b3 and Bb2, control e5, and attack on the kingside; watch out for the From Gambit."
+  },
+  "Polish Opening": {
+    "idea": "White plays 1.b4 to take queenside space and aim the bishop at the long diagonal, well outside normal theory.",
+    "plan": "Fianchetto on b2, press e5 and g7, and use the queenside space before Black gets organised in the centre."
+  },
+  "English Defense": {
+    "idea": "Black answers 1.d4 with ...e6 and ...b6, fighting for e4 from the long diagonal instead of occupying the centre.",
+    "plan": "Pressure e4 with the b7 bishop, strike with ...f5 or ...Bb4, and keep the position unbalanced."
+  },
+  "Kangaroo Defense": {
+    "idea": "Black checks on b4 at once, forcing White to block or trade before the game settles into a shape.",
+    "plan": "Trade the dark-squared bishop, then build with ...d5 or ...f5 depending on how White blocks."
+  },
+  "Mexican Defense": {
+    "idea": "Black's knight goes to c6 in front of the c-pawn, playing for ...e5 instead of a normal Indian set-up.",
+    "plan": "Fight for e5 and d4 with the knights and the dark-squared bishop; the c-pawn stays home."
+  },
+  "Marienbad System": {
+    "idea": "Black fianchettoes the queen's bishop early against the Zukertort set-up, aiming at e4 before White takes it.",
+    "plan": "Play ...Bb7, ...e6 and ...d5, keep the long diagonal open, and break with ...c5."
+  },
+  "Queen's Indian Accelerated": {
+    "idea": "Black plays ...b6 a move early, cutting out White's c4-and-Nc3 set-ups before they appear.",
+    "plan": "Fianchetto, fight for e4, and transpose into a normal Queen's Indian once White commits."
+  },
+  "Latvian Gambit": {
+    "idea": "Black offers the f-pawn for an immediate attack: a King's Gambit a tempo down, and genuinely risky.",
+    "plan": "Open the f-file, develop the pieces fast, and go for the king before the missing pawn starts to count."
+  },
+  "Elephant Gambit": {
+    "idea": "Black meets 2.Nf3 with ...d5, a sharp pawn offer that leads straight out of theory.",
+    "plan": "Trade in the centre, develop with tempo, and play for quick piece activity rather than material."
+  },
+  "Englund Gambit": {
+    "idea": "Black gives a pawn on move one to open lines against b2 and e5 and set traps early.",
+    "plan": "Hit b2 with the queen and develop quickly; against accurate play the pawn simply stays lost."
+  }
+}

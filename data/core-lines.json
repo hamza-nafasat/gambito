@@ -1,0 +1,315 @@
+{
+  "Sicilian Defense": [
+    "b90-sicilian-defense-najdorf-variation",
+    "b40-sicilian-defense-french-variation",
+    "b32-sicilian-defense-open",
+    "b30-sicilian-defense-nyezhmetdinov-rossolimo-attack",
+    "b22-sicilian-defense-alapin-variation",
+    "b41-sicilian-defense-kan-variation"
+  ],
+  "English Opening": [
+    "a15-english-opening-anglo-indian-defense",
+    "a20-english-opening-king-s-english-variation",
+    "a11-english-opening-caro-kann-defensive-system",
+    "a10-english-opening-great-snake-variation",
+    "a30-english-opening-symmetrical-variation",
+    "a13-english-opening-neo-catalan-declined"
+  ],
+  "Ruy Lopez": [
+    "c84-ruy-lopez-closed",
+    "c65-ruy-lopez-berlin-defense",
+    "c68-ruy-lopez-exchange-variation",
+    "c63-ruy-lopez-schliemann-defense",
+    "c60-ruy-lopez-fianchetto-defense",
+    "c60-ruy-lopez-cozio-defense"
+  ],
+  "French Defense": [
+    "c10-french-defense-paulsen-variation",
+    "c03-french-defense-tarrasch-variation",
+    "c15-french-defense-winawer-variation",
+    "c11-french-defense-classical-variation",
+    "c12-french-defense-classical-4-bg5",
+    "c00-french-defense-king-s-indian-attack"
+  ],
+  "King's Indian Defense": [
+    "e91-king-s-indian-defense-orthodox-variation",
+    "e60-king-s-indian-defense-normal-variation-king-s-knight-variation",
+    "e80-king-s-indian-defense-s-misch-variation",
+    "e60-king-s-indian-defense-fianchetto-variation-immediate-fianchetto",
+    "e71-king-s-indian-defense-makogonov-variation",
+    "e73-king-s-indian-defense-averbakh-variation"
+  ],
+  "Caro-Kann Defense": [
+    "b12-caro-kann-defense-advance-variation",
+    "b18-caro-kann-defense-classical-variation",
+    "b13-caro-kann-defense-panov-attack",
+    "b17-caro-kann-defense-karpov-variation",
+    "b10-caro-kann-defense-accelerated-panov-attack",
+    "b10-caro-kann-defense-two-knights-attack"
+  ],
+  "Slav Defense": [
+    "d15-slav-defense-three-knights-variation",
+    "d11-slav-defense-quiet-variation",
+    "d17-slav-defense-czech-variation",
+    "d10-slav-defense-exchange-variation",
+    "d15-slav-defense-chebanenko-variation-advance-system",
+    "d16-slav-defense-soultanbeieff-variation"
+  ],
+  "Nimzo-Indian Defense": [
+    "e32-nimzo-indian-defense-classical-variation",
+    "e46-nimzo-indian-defense-normal-variation",
+    "e20-nimzo-indian-defense-kmoch-variation",
+    "e21-nimzo-indian-defense-three-knights-variation",
+    "e46-nimzo-indian-defense-reshevsky-variation",
+    "e44-nimzo-indian-defense-st-petersburg-variation"
+  ],
+  "Queen's Indian Defense": [
+    "e15-queen-s-indian-defense-fianchetto-variation",
+    "e17-queen-s-indian-defense-classical-variation",
+    "e12-queen-s-indian-defense-kasparov-petrosian-variation",
+    "e12-queen-s-indian-defense-kasparov-variation",
+    "e14-queen-s-indian-defense-spassky-system",
+    "e17-queen-s-indian-defense-opocensky-variation"
+  ],
+  "Italian Game": [
+    "c53-italian-game-classical-variation",
+    "c57-italian-game-two-knights-defense-knight-attack",
+    "c51-italian-game-evans-gambit-accepted",
+    "c56-italian-game-scotch-gambit",
+    "c50-italian-game-hungarian-defense",
+    "c50-italian-game-paris-defense"
+  ],
+  "Pirc Defense": [
+    "b08-pirc-defense-classical-variation",
+    "b07-pirc-defense-byrne-variation",
+    "b07-pirc-defense-sveshnikov-system",
+    "b07-pirc-defense-150-attack",
+    "b07-pirc-defense-bayonet-attack"
+  ],
+  "Grünfeld Defense": [
+    "d85-gr-nfeld-defense-exchange-variation",
+    "d90-gr-nfeld-defense-three-knights-variation",
+    "d82-gr-nfeld-defense-brinckmann-attack",
+    "d80-gr-nfeld-defense-stockholm-variation",
+    "e60-gr-nfeld-defense-counterthrust-variation",
+    "d94-gr-nfeld-defense-smyslov-defense"
+  ],
+  "King's Indian Attack": [
+    "a05-king-s-indian-attack-symmetrical-defense",
+    "a07-king-s-indian-attack-double-fianchetto",
+    "a05-king-s-indian-attack-spassky-variation",
+    "a08-king-s-indian-attack-french-variation",
+    "a07-king-s-indian-attack-pachman-system",
+    "a05-king-s-indian-attack-wahls-defense"
+  ],
+  "Petrov's Defense": [
+    "c42-petrov-s-defense-classical-attack",
+    "c42-petrov-s-defense-nimzowitsch-attack",
+    "c42-petrov-s-defense-three-knights-game",
+    "c42-petrov-s-defense-cozio-attack",
+    "c42-petrov-s-defense-french-attack",
+    "c42-petrov-s-defense-kaufmann-attack"
+  ],
+  "Modern Defense": [
+    "b06-modern-defense-standard-defense",
+    "b06-modern-defense-pseudo-austrian-attack",
+    "a42-modern-defense-averbakh-system",
+    "b06-modern-defense-two-knights-variation",
+    "a42-modern-defense-kotov-variation",
+    "b07-modern-defense-geller-s-system"
+  ],
+  "Catalan Opening": [
+    "e01-catalan-opening-open-defense",
+    "e07-catalan-opening-closed"
+  ],
+  "Dutch Defense": [
+    "a81-dutch-defense-semi-leningrad-variation",
+    "a84-dutch-defense-normal-variation",
+    "a80-dutch-defense-raphael-variation",
+    "a80-dutch-defense-hopton-attack",
+    "a85-dutch-defense-queen-s-knight-variation",
+    "a90-dutch-defense-stonewall-variation-modern-variation"
+  ],
+  "Queen's Gambit Accepted": [
+    "d26-queen-s-gambit-accepted-classical-defense",
+    "d20-queen-s-gambit-accepted-saduleto-variation",
+    "d20-queen-s-gambit-accepted-old-variation",
+    "d22-queen-s-gambit-accepted-alekhine-defense",
+    "d24-queen-s-gambit-accepted-showalter-variation",
+    "d20-queen-s-gambit-accepted-central-variation-alekhine-system"
+  ],
+  "Scandinavian Defense": [
+    "b01-scandinavian-defense-mieses-kotr-variation",
+    "b01-scandinavian-defense-main-line",
+    "b01-scandinavian-defense-gubinsky-melts-defense",
+    "b01-scandinavian-defense-marshall-variation",
+    "b01-scandinavian-defense-valencian-variation",
+    "b01-scandinavian-defense-bronstein-variation"
+  ],
+  "Bogo-Indian Defense": [
+    "e11-bogo-indian-defense-gr-nfeld-variation",
+    "e11-bogo-indian-defense-nimzowitsch-variation",
+    "e11-bogo-indian-defense-wade-smyslov-variation",
+    "e11-bogo-indian-defense-vitolins-variation",
+    "e11-bogo-indian-defense-exchange-variation"
+  ],
+  "Trompowsky Attack": [
+    "a45-trompowsky-attack-classical-defense",
+    "a45-trompowsky-attack-raptor-variation",
+    "a45-trompowsky-attack-edge-variation",
+    "a45-trompowsky-attack-poisoned-pawn-variation"
+  ],
+  "Scotch Game": [
+    "c45-scotch-game-classical-variation",
+    "c45-scotch-game-mieses-variation",
+    "c44-scotch-game-scotch-gambit",
+    "c45-scotch-game-potter-variation",
+    "c45-scotch-game-malaniuk-variation",
+    "c44-scotch-game-g-ring-gambit"
+  ],
+  "Alekhine Defense": [
+    "b04-alekhine-defense-modern-variation",
+    "b03-alekhine-defense-exchange-variation",
+    "b02-alekhine-defense-scandinavian-variation",
+    "b02-alekhine-defense-two-pawns-attack",
+    "b03-alekhine-defense-four-pawns-attack",
+    "b02-alekhine-defense-s-misch-attack"
+  ],
+  "Réti Opening": [
+    "a09-r-ti-opening-advance-variation",
+    "a09-r-ti-opening-r-ti-accepted",
+    "a12-r-ti-opening-anglo-slav-variation"
+  ],
+  "Benko Gambit": [
+    "a58-benko-gambit-fianchetto-variation",
+    "a57-benko-gambit-zaitsev-variation-nescafe-frappe-attack"
+  ],
+  "Four Knights Game": [
+    "c48-four-knights-game-spanish-variation",
+    "c47-four-knights-game-scotch-variation-accepted",
+    "c47-four-knights-game-gunsberg-variation",
+    "c47-four-knights-game-glek-system"
+  ],
+  "Benko Gambit Accepted": [
+    "a58-benko-gambit-accepted-fully-accepted-variation",
+    "a57-benko-gambit-accepted-pawn-return-variation",
+    "a57-benko-gambit-accepted-modern-variation",
+    "a58-benko-gambit-accepted-fianchetto-variation",
+    "a57-benko-gambit-accepted-dlugy-variation",
+    "a59-benko-gambit-accepted-king-walk-variation"
+  ],
+  "Semi-Slav Defense": [
+    "d31-semi-slav-defense-accelerated-move-order",
+    "d43-semi-slav-defense-anti-moscow-gambit",
+    "d47-semi-slav-defense-meran-variation",
+    "d43-semi-slav-defense-moscow-variation",
+    "d44-semi-slav-defense-botvinnik-variation",
+    "d31-semi-slav-defense-noteboom-variation"
+  ],
+  "Nimzo-Larsen Attack": [
+    "a01-nimzo-larsen-attack-classical-variation",
+    "a01-nimzo-larsen-attack-indian-variation",
+    "a01-nimzo-larsen-attack-english-variation",
+    "a01-nimzo-larsen-attack-modern-variation"
+  ],
+  "Bishop's Opening": [
+    "c24-bishop-s-opening-berlin-defense",
+    "c24-bishop-s-opening-paulsen-defense",
+    "c24-bishop-s-opening-vienna-hybrid",
+    "c43-bishop-s-opening-urusov-gambit"
+  ],
+  "Benoni Defense": [
+    "a60-benoni-defense-modern-variation",
+    "a56-benoni-defense-czech-benoni-defense",
+    "a70-benoni-defense-classical-variation",
+    "a61-benoni-defense-knight-s-tour-variation",
+    "a67-benoni-defense-taimanov-variation",
+    "a43-benoni-defense-benoni-indian-defense"
+  ],
+  "Vienna Game": [
+    "c26-vienna-game-falkbeer-variation",
+    "c26-vienna-game-mieses-variation",
+    "c25-vienna-game-max-lange-defense",
+    "c26-vienna-game-stanley-variation",
+    "c29-vienna-game-vienna-gambit",
+    "c27-vienna-game-frankenstein-dracula-variation"
+  ],
+  "Torre Attack": [
+    "a46-torre-attack-classical-defense-nimzowitsch-variation",
+    "a48-torre-attack-fianchetto-defense-euwe-variation"
+  ],
+  "Richter-Veresov Attack": ["d01-richter-veresov-attack-two-knights-system"],
+  "Bird Opening": [
+    "a03-bird-opening-dutch-variation",
+    "a02-bird-opening-from-s-gambit"
+  ],
+  "Old Indian Defense": [
+    "a54-old-indian-defense-two-knights-variation",
+    "a55-old-indian-defense-normal-variation",
+    "a54-old-indian-defense-tartakower-indian",
+    "a53-old-indian-defense-janowski-variation"
+  ],
+  "Philidor Defense": [
+    "c41-philidor-defense-lion-variation",
+    "c41-philidor-defense-exchange-variation",
+    "c41-philidor-defense-hanham-variation",
+    "c41-philidor-defense-larsen-variation"
+  ],
+  "Nimzowitsch Defense": [
+    "b00-nimzowitsch-defense-williams-variation",
+    "b00-nimzowitsch-defense-scandinavian-variation",
+    "b00-nimzowitsch-defense-kennedy-variation"
+  ],
+  "Robatsch Defense": ["a41-robatsch-defense-rossolimo-variation"],
+  "Tarrasch Defense": [
+    "d34-tarrasch-defense-classical-variation",
+    "d32-tarrasch-defense-symmetrical-variation",
+    "d32-tarrasch-defense-schara-gambit",
+    "d33-tarrasch-defense-dubov-tarrasch"
+  ],
+  "King's Gambit Accepted": [
+    "c34-king-s-gambit-accepted-king-s-knight-s-gambit",
+    "c33-king-s-gambit-accepted-bishop-s-gambit",
+    "c36-king-s-gambit-accepted-abbazia-defense",
+    "c34-king-s-gambit-accepted-fischer-defense",
+    "c39-king-s-gambit-accepted-kieseritzky-gambit"
+  ],
+  "English Defense": ["a40-english-defense-perrin-variation"],
+  "Rubinstein Opening": ["d05-rubinstein-opening-bogoljubow-defense"],
+  "Kangaroo Defense": [
+    "a40-kangaroo-defense-keres-defense-transpositional-variation"
+  ],
+  "Blumenfeld Countergambit": [
+    "e10-blumenfeld-countergambit-duz-khotimirsky-variation"
+  ],
+  "Lion Defense": ["b07-lion-defense-anti-philidor"],
+  "Center Game": ["c22-center-game-berger-variation"],
+  "Queen's Gambit Declined": [
+    "d31-queen-s-gambit-declined-queen-s-knight-variation",
+    "d35-queen-s-gambit-declined-normal-defense",
+    "d38-queen-s-gambit-declined-ragozin-defense",
+    "d31-queen-s-gambit-declined-charousek-variation",
+    "d50-queen-s-gambit-declined-modern-variation",
+    "d37-queen-s-gambit-declined-three-knights-vienna-variation"
+  ],
+  "Neo-Grünfeld Defense": [
+    "d77-neo-gr-nfeld-defense-classical-variation",
+    "d74-neo-gr-nfeld-defense-delayed-exchange-variation",
+    "d70-neo-gr-nfeld-defense-goglidze-attack",
+    "d71-neo-gr-nfeld-defense-exchange-variation"
+  ],
+  "King's Gambit Declined": [
+    "c31-king-s-gambit-declined-falkbeer-countergambit-accepted"
+  ],
+  "Rat Defense": [
+    "a41-rat-defense-english-rat",
+    "b06-rat-defense-accelerated-gurgenidze",
+    "b00-rat-defense-harmonist"
+  ],
+  "Three Knights Opening": ["c46-three-knights-opening-steinitz-defense"],
+  "Benko Gambit Declined": [
+    "a57-benko-gambit-declined-main-line",
+    "a57-benko-gambit-declined-quiet-line",
+    "a57-benko-gambit-declined-sosonko-variation"
+  ]
+}

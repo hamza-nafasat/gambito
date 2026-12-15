@@ -5,6 +5,7 @@ import Segmented, { type Mode } from "./Segmented";
 import Picker, { type PickerItem } from "./Picker";
 import LinePicker from "./LinePicker";
 import Section from "./Section";
+import IdeaCard from "./IdeaCard";
 import {
   familiesFor,
   ranked,
@@ -13,6 +14,8 @@ import {
   type Side,
   type Sort,
 } from "@/lib/openings";
+import { ideaFor } from "@/lib/ideas";
+import { ANY } from "@/lib/learn";
 import { trapsFor } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
 
@@ -74,12 +77,14 @@ function groupsFor(side: Side, whiteFamily: string, sort: Sort): PickerItem[] {
 }
 
 function variationItems(family: string, done: string[]): PickerItem[] {
-  return variationsOf(family).map((opening) => ({
+  const lines = variationsOf(family).map((opening) => ({
     id: opening.id,
     name: opening.name,
     tag: opening.eco,
     done: done.includes(opening.id),
   }));
+  // Picked instead of a line to roam the whole family.
+  return [{ id: ANY, name: "Any variation" }, ...lines];
 }
 
 export default function Settings(props: Props) {
@@ -91,6 +96,7 @@ export default function Settings(props: Props) {
   // Traps belong to the opening on the board, which is the coach's line
   // unless you pointed your hints at one of your own.
   const hintOpening = props.hintFamily || props.coachFamily;
+  const coachIdea = ideaFor(props.coachFamily);
 
   return (
     <div className="flex flex-col gap-5">
@@ -138,10 +144,12 @@ export default function Settings(props: Props) {
         sort={sort}
         onSort={(value) => setSort(value as Sort)}
         lines={variationItems(props.coachFamily, props.doneLines)}
-        anyLabel="Any variation"
+        anyLabel="Main line"
         onGroup={props.onCoachFamily}
         onLine={props.onCoachVariationId}
       />
+
+      {coachIdea && <IdeaCard idea={coachIdea} />}
 
       {mode === "play" && (
         <>
@@ -155,7 +163,7 @@ export default function Settings(props: Props) {
             sort={sort}
             onSort={(value) => setSort(value as Sort)}
             lines={variationItems(props.hintFamily, props.doneLines)}
-            anyLabel="Any variation"
+            anyLabel="Main line"
             onGroup={props.onHintFamily}
             onLine={props.onHintVariationId}
           />

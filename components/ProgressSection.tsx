@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import ProgressRing from "./ProgressRing";
-import { variationsOf } from "@/lib/openings";
+import { coreLines, variationsOf } from "@/lib/openings";
 import { averageAccuracy, gamesPlayed, type Progress } from "@/lib/progress";
 import { getOpening } from "@/lib/openings";
 
@@ -48,14 +48,16 @@ export default function ProgressSection({ progress, onReset }: Props) {
       ) : (
         <div className="scroll-soft flex max-h-40 flex-col gap-3 overflow-y-auto">
           {families.map(([family, done]) => {
-            const total = variationsOf(family).length;
+            // Against the family's main lines, not its every last sideline.
+            const core = coreLines(family).length;
+            const total = Math.max(core || variationsOf(family).length, done);
             return (
               <div key={family} className="flex items-center gap-3">
                 <ProgressRing value={done} total={total} size={40} />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{family}</p>
                   <p className="text-text-secondary text-xs tabular-nums">
-                    {done} / {total} variations
+                    {done} / {total} lines
                   </p>
                 </div>
               </div>
