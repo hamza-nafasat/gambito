@@ -1,14 +1,17 @@
 import QualityIcon from "./QualityIcon";
 import { QUALITY, type Suggestion } from "@/lib/review";
 
-// The replies the engine likes best, labelled as they would be if played.
-export default function Suggestions({ moves }: { moves: Suggestion[] }) {
+type Props = { moves: Suggestion[]; title: string };
+
+// The replies the engine likes best, or in a lesson the moves the line itself
+// plays, labelled as they would be if played.
+export default function Suggestions({ moves, title }: Props) {
   if (moves.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-text-secondary text-[11px] font-medium tracking-[0.08em] uppercase">
-        Your best replies
+        {title}
       </span>
       {moves.map((move) => (
         <div

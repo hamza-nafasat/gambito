@@ -43,11 +43,16 @@ export function expectedMoves(
     return move ? [move] : [];
   }
   if (!family) return [];
-  return [
-    ...new Set(
-      liveLines(family, history).map((line) => line.moves[history.length]),
-    ),
-  ];
+
+  // The whole family is in play, so every branch still alive counts. The ones
+  // more lines run through come first, which is the closest thing to a main
+  // line when no line was picked.
+  const counts = new Map<string, number>();
+  for (const line of liveLines(family, history)) {
+    const san = line.moves[history.length];
+    counts.set(san, (counts.get(san) ?? 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1]).map(([san]) => san);
 }
 
 // The coach's reply in a lesson: the line's next move, or any branch of the

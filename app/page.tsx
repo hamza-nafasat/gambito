@@ -49,7 +49,7 @@ import {
   suggestions,
   terminalScore,
 } from "@/lib/review";
-import type { Mark, Quality } from "@/lib/review";
+import type { Mark, Quality, Suggestion } from "@/lib/review";
 import {
   commonFamilyMove,
   currentVariation,
@@ -155,8 +155,6 @@ export default function Home() {
   // Recall: the lesson with the help switched off, which is what counts.
   const [recall, setRecall] = useState(false);
   const [helped, setHelped] = useState(false);
-  // Watching: the line plays itself through once.
-  const [watching, setWatching] = useState(false);
   const [stats, setStats] = useState("");
   const [thinking, setThinking] = useState(false);
   // How many plies the board is showing; null means the live position.
@@ -219,20 +217,28 @@ export default function Home() {
 
   const shownScore = scoreAt(viewFen);
 
-  // Play and Learn coach you through the opening; Beat is a test, so it gets
-  // no help. Only shown once the engine has looked at the position, and never
-  // next to a finished review, which needs the room more.
+  // Play coaches you through the opening; Beat is a test, so it gets no help.
+  // Only shown once the engine has looked at the position, and never next to
+  // a finished review, which needs the room more. A drill shows nothing: the
+  // whole point is to find the move yourself.
   const analysis = evals[fen] ?? null;
+  const helping =
+    started && playerTurn && !reviewing && !reviewed && !finished && !noHelp;
   const advice =
-    analysis &&
-    started &&
-    playerTurn &&
-    !reviewing &&
-    !reviewed &&
-    !finished &&
-    !noHelp
-      ? suggestions(fen, analysis)
+    analysis && helping && !answer ? suggestions(fen, analysis) : [];
+
+  // A lesson shows its own moves instead: the one the line plays here, or
+  // both when the line splits.
+  const lessonMoves =
+    mode === "learn" && helping && !answer
+      ? expectedMoves(coachFamily, coachVariationId, game.history())
       : [];
+  // A fixed line has one move; a whole family can branch many ways, and three
+  // is as many as anyone can hold in mind at once.
+  const book: Suggestion[] = lessonMoves.slice(0, 3).map((san) => ({
+    san,
+    quality: "book",
+  }));
 
   // A move's quality is the drop between the scores either side of it.
   const sans = moves.map((move) => move.san);
@@ -311,7 +317,7 @@ export default function Home() {
   // The opponent replies whenever the position settles on its turn: the book
   // move while the line lasts, then Stockfish for the rest of the game.
   useEffect(() => {
-    if (!started || playerTurn || game.isGameOver() || watching) return;
+    if (!started || playerTurn || game.isGameOver()) return;
 
     let active = true;
     const timer = setTimeout(async () => {
@@ -373,34 +379,8 @@ export default function Home() {
     playerColor,
     drill,
     answer,
-    watching,
     game,
   ]);
-
-  // Plays the lesson through on its own, so a line can be watched once before
-  // it has to be played.
-  useEffect(() => {
-    if (!watching) return;
-
-    const timer = setTimeout(() => {
-      const next = learnMove(coachFamily, coachVariationId, game.history());
-      if (!next) {
-        game.reset();
-        setWatching(false);
-        setCoachNote("");
-        setYouNote({ text: "Now play the line yourself.", tone: "note" });
-        setFen(game.fen());
-        return;
-      }
-      const before = game.fen();
-      const move = game.move(next.move);
-      play(soundFor(move));
-      setCoachNote(noteFor(before, next.move));
-      setFen(game.fen());
-    }, 900);
-
-    return () => clearTimeout(timer);
-  }, [watching, fen, coachFamily, coachVariationId, game]);
 
   function handleStart() {
     reset();
@@ -746,7 +726,6 @@ export default function Home() {
     setDrill(false);
     setAnswer(null);
     setHelped(false);
-    setWatching(false);
     setAnalysing(false);
     clearReview();
     counted.current = false;
@@ -912,31 +891,18 @@ export default function Home() {
       : "Out of book";
   }
 
-  // One lesson button at a time: watch the line, then drill its mistakes.
-  function lessonLabel() {
-    if (mode !== "learn" || reviewing || reviewed) return "";
-    if (watching) return "Stop";
-    if (moves.length === 0) {
-      return coachFamily || coachVariationId ? "Show me the line" : "";
-    }
+  // Offered once a line is finished, and only when the coach has somewhere
+  // to go wrong in it.
+  function drillable() {
+    if (mode !== "learn" || reviewing || reviewed || drill) return false;
     const history = game.history();
-    if (
-      !drill &&
+    return (
       lineComplete(coachFamily, coachVariationId, history) &&
       hasDrill(history, playerColor === "white")
-    ) {
-      return "Drill the deviations";
-    }
-    return "";
+    );
   }
 
-  function runLesson() {
-    if (watching) setWatching(false);
-    else if (moves.length === 0) setWatching(true);
-    else startDrill();
-  }
-
-  const lesson = lessonLabel();
+  const canDrill = drillable();
 
   // A finished lesson leaves room in the panel to say what the line was for.
   const lessonFamily =
@@ -1050,7 +1016,7 @@ export default function Home() {
                 checkSquare={checkSquare}
                 marks={marks}
                 shake={shake}
-                interactive={started && !reviewing && !watching}
+                interactive={started && !reviewing}
                 promotion={promotion}
                 movesFrom={movesFrom}
                 onDrop={handleDrop}
@@ -1079,9 +1045,21 @@ export default function Home() {
                 )}
                 {learnIdea && <IdeaCard idea={learnIdea} />}
                 <CoachCard you={youNote} coach={coachNote} />
-                {lesson && <PanelButton label={lesson} onClick={runLesson} />}
+                {canDrill && (
+                  <PanelButton
+                    label="Drill the deviations"
+                    onClick={startDrill}
+                  />
+                )}
                 <PlayPanel
-                  suggestions={advice}
+                  suggestions={lessonMoves.length > 0 ? book : advice}
+                  suggestionTitle={
+                    lessonMoves.length > 1
+                      ? "Play one of these"
+                      : lessonMoves.length === 1
+                        ? "Your move in this line"
+                        : "Your best replies"
+                  }
                   history={game.history()}
                   current={shown - 1}
                   qualities={showQuality ? qualities : []}
