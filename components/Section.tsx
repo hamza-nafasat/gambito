@@ -13,7 +13,7 @@ export default function Section({
         <svg
           aria-hidden
           viewBox="0 0 20 20"
-          className="text-text-secondary ml-auto h-4 w-4 transition-transform duration-200 group-open:rotate-180"
+          className="text-text-secondary ml-auto h-4 w-4 transition-transform group-open:rotate-180"
         >
           <path
             d="M5 8l5 5 5-5"

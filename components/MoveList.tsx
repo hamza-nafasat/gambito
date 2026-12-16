@@ -68,7 +68,7 @@ export default function MoveList({
                       key={half}
                       type="button"
                       onClick={() => onSelect(ply)}
-                      className={`focus-visible:ring-primary/70 flex items-center gap-1 rounded-md px-1.5 py-0.5 text-left transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none ${
+                      className={`focus-visible:ring-primary/70 flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-left transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none ${
                         ply === current
                           ? "bg-primary/20 text-primary font-semibold"
                           : ""

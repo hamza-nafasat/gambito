@@ -14,7 +14,7 @@ export default function HintButton({ thinking, onClick, compact }: Props) {
       disabled={thinking}
       aria-label="Hint"
       title="Hint"
-      className={`bg-primary hover:bg-primary-hover focus-visible:ring-primary/70 flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold whitespace-nowrap text-black shadow-lg transition duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 ${
+      className={`bg-primary hover:bg-primary-hover focus-visible:ring-primary/70 flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold whitespace-nowrap text-black shadow-lg transition active:scale-[0.97] focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 ${
         compact ? "min-w-0 flex-1 px-3" : "w-full px-5"
       }`}
     >

@@ -26,7 +26,7 @@ export default function BoardFrame({
         onClick={onSettings}
         aria-label="Board settings"
         title="Board settings"
-        className="focus-visible:ring-primary/70 absolute top-0 right-4 grid h-7 w-7 place-items-center rounded-full text-white/75 transition duration-150 hover:bg-white/10 hover:text-white active:scale-95 focus-visible:ring-2 focus-visible:outline-none sm:right-0"
+        className="focus-visible:ring-primary/70 absolute top-0 right-4 grid h-7 w-7 place-items-center rounded-full text-white/75 transition hover:bg-white/10 hover:text-white active:scale-95 focus-visible:ring-2 focus-visible:outline-none sm:right-0"
       >
         <GearIcon />
       </button>

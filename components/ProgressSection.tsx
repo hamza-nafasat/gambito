@@ -82,7 +82,7 @@ export default function ProgressSection({
               key={id}
               type="button"
               onClick={() => onReview(id)}
-              className="focus-visible:ring-primary/70 truncate rounded-lg px-2 py-1 text-left text-sm transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
+              className="focus-visible:ring-primary/70 truncate rounded-lg px-2 py-1 text-left text-sm transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
             >
               {lineName(id)}
             </button>
@@ -100,7 +100,7 @@ export default function ProgressSection({
               key={blunder.fen}
               type="button"
               onClick={() => onDrill(blunder)}
-              className="focus-visible:ring-primary/70 flex items-center gap-2 rounded-lg px-2 py-1 text-left text-sm transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
+              className="focus-visible:ring-primary/70 flex items-center gap-2 rounded-lg px-2 py-1 text-left text-sm transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
             >
               <span className="font-medium">{blunder.played}</span>
               <span className="text-text-secondary ml-auto text-xs tabular-nums">
@@ -178,7 +178,7 @@ export default function ProgressSection({
           setConfirming(false);
         }}
         onBlur={() => setConfirming(false)}
-        className="focus-visible:ring-primary/70 min-h-11 rounded-full bg-white/5 px-4 text-sm font-medium ring-1 ring-white/10 ring-inset transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
+        className="focus-visible:ring-primary/70 min-h-11 rounded-full bg-white/5 px-4 text-sm font-medium ring-1 ring-white/10 ring-inset transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
       >
         {confirming ? "Tap again to erase everything" : "Reset progress"}
       </button>

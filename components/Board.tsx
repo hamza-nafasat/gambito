@@ -54,10 +54,11 @@ const LAST_TO = {
   boxShadow:
     "inset 0 0 0 3px color-mix(in srgb, var(--color-square-last) 70%, transparent)",
 };
+// A steady glow rather than a blinking one: it says "check" without pulling
+// the eye off the board.
 const CHECK = {
   backgroundImage:
-    "radial-gradient(circle, var(--color-square-check) 36%, transparent 72%)",
-  animation: "pulse-soft 1.8s ease-in-out infinite",
+    "radial-gradient(circle, var(--color-square-check) 34%, transparent 74%)",
 };
 // Where the picked piece can go: a dot on an empty square, a ring on a capture.
 const DOT = {
@@ -71,6 +72,16 @@ const CAPTURE = {
 };
 
 const FILES = "abcdefgh";
+
+// The marks that colour the square they land on.
+const LOUD = [
+  "brilliant",
+  "great",
+  "inaccuracy",
+  "mistake",
+  "miss",
+  "blunder",
+];
 
 // A square's name in the colour of the opposite square, the way a printed
 // diagram marks its edges.
@@ -154,10 +165,10 @@ export default function Board({
     squareStyles[lastMove.from] = LAST;
     squareStyles[lastMove.to] = LAST_TO;
   }
-  // A marked move takes the colour of its icon, so the square and the badge
-  // say the same thing.
+  // A move worth remarking on takes the colour of its icon; an ordinary good
+  // move keeps the plain amber, so the board stays calm.
   if (look.lastMove) {
-    for (const mark of marks) {
+    for (const mark of marks.filter((mark) => LOUD.includes(mark.quality))) {
       const colour = `var(--color-${mark.quality})`;
       const wash = {
         backgroundColor: `color-mix(in srgb, ${colour} 45%, transparent)`,
@@ -217,7 +228,14 @@ export default function Board({
           // on, so that layer is rebuilt here, with the square's name on top.
           squareRenderer: ({ square, children }) => (
             <div
-              style={{ width: "100%", height: "100%", ...squareStyles[square] }}
+              style={{
+                width: "100%",
+                height: "100%",
+                transition: animate
+                  ? "background-color 200ms var(--ease-soft)"
+                  : undefined,
+                ...squareStyles[square],
+              }}
             >
               {children}
               {look.coordinates === "squares" && (

@@ -25,12 +25,12 @@ export default function EvalBar({ score, orientation, vertical }: Props) {
 
   return (
     <div
-      className={`relative overflow-hidden rounded-[3px] bg-[#403d39] ${
+      className={`relative overflow-hidden rounded-[4px] bg-[#4d4843] ring-1 ring-black/30 ring-inset ${
         vertical ? "min-h-0 w-full flex-1" : "h-5 w-full"
       }`}
     >
       <div
-        className={`absolute bg-white transition-all duration-500 ease-out ${
+        className={`absolute bg-white transition-all duration-500 ${
           vertical
             ? `inset-x-0 ${fromStart ? "bottom-0" : "top-0"}`
             : `inset-y-0 ${fromStart ? "left-0" : "right-0"}`
@@ -40,7 +40,7 @@ export default function EvalBar({ score, orientation, vertical }: Props) {
       <span
         className={`absolute text-[9px] leading-none font-bold tabular-nums ${corner} ${
           vertical ? "inset-x-0 text-center" : "top-1/2 -translate-y-1/2"
-        } ${ahead ? "text-[#403d39]" : "text-white"}`}
+        } ${ahead ? "text-[#2b2825]" : "text-white"}`}
       >
         {label}
       </span>

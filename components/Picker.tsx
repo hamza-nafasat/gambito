@@ -84,7 +84,7 @@ export default function Picker({
         key={id || "none"}
         type="button"
         onClick={() => pick(id)}
-        className={`flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm transition-colors duration-150 hover:bg-white/10 ${
+        className={`flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm transition-colors hover:bg-white/10 ${
           active ? "text-primary font-medium" : ""
         }`}
       >
@@ -118,7 +118,7 @@ export default function Picker({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="focus-visible:ring-primary/70 flex min-h-11 w-full items-center gap-2 rounded-2xl bg-white/5 px-4 text-left text-sm ring-1 ring-white/10 ring-inset transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
+        className="focus-visible:ring-primary/70 flex min-h-11 w-full items-center gap-2 rounded-2xl bg-white/5 px-4 text-left text-sm ring-1 ring-white/10 ring-inset transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
       >
         <span className={`truncate ${selected ? "" : "text-text-secondary"}`}>
           {selected ? selected.name : emptyLabel}
@@ -131,7 +131,7 @@ export default function Picker({
         <svg
           aria-hidden
           viewBox="0 0 20 20"
-          className={`text-text-secondary ml-auto h-4 w-4 shrink-0 transition-transform duration-200 ${
+          className={`text-text-secondary ml-auto h-4 w-4 shrink-0 transition-transform ${
             open ? "rotate-180" : ""
           }`}
         >
@@ -163,7 +163,7 @@ export default function Picker({
                   key={option.value}
                   type="button"
                   onClick={() => onSort?.(option.value)}
-                  className={`focus-visible:ring-primary/70 min-h-11 flex-1 rounded-full text-[11px] tracking-wide transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none ${
+                  className={`focus-visible:ring-primary/70 min-h-11 flex-1 rounded-full text-[11px] tracking-wide transition-colors focus-visible:ring-2 focus-visible:outline-none ${
                     option.value === sort
                       ? "bg-primary font-semibold text-black"
                       : "text-text-secondary hover:text-white"

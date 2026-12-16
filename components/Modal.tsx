@@ -27,7 +27,7 @@ export default function Modal({ open, title, onClose, children }: Props) {
       onClick={(event) => {
         if (event.target === dialog.current) onClose();
       }}
-      className="bg-panel/95 animate-pop-in text-white backdrop:bg-black/55 m-auto w-[min(92vw,30rem)] rounded-[22px] p-0 shadow-2xl shadow-black/60 ring-1 ring-white/10 backdrop-blur-xl"
+      className="bg-panel/95 animate-pop-in text-white backdrop:bg-black/55 m-auto w-[min(92vw,30rem)] rounded-[20px] p-0 shadow-2xl shadow-black/60 ring-1 ring-white/10 backdrop-blur-xl"
     >
       <div className="flex items-center justify-between gap-4 px-5 pt-5">
         <h2 className="text-base font-semibold tracking-[-0.01em]">{title}</h2>
@@ -35,7 +35,7 @@ export default function Modal({ open, title, onClose, children }: Props) {
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="focus-visible:ring-primary/70 text-text-secondary flex h-9 w-9 items-center justify-center rounded-full transition duration-150 hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:outline-none"
+          className="focus-visible:ring-primary/70 text-text-secondary flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:outline-none"
         >
           <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4">
             <path

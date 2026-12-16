@@ -37,7 +37,7 @@ function Row({
         <select
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="focus-visible:ring-primary/70 min-h-11 w-full appearance-none rounded-xl bg-white/5 px-3 pr-9 text-sm ring-1 ring-white/10 ring-inset transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
+          className="focus-visible:ring-primary/70 min-h-11 w-full appearance-none rounded-xl bg-white/5 px-3 pr-9 text-sm ring-1 ring-white/10 ring-inset transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
         >
           {options.map((option) => (
             <option
@@ -80,7 +80,7 @@ function Preview({ board }: { board: Settings["board"] }) {
           return (
             <div
               key={index}
-              className="aspect-square transition-colors duration-200"
+              className="aspect-square transition-colors"
               style={{ backgroundColor: even ? light : dark }}
             />
           );

@@ -27,7 +27,7 @@ export default function ReviewPanel(props: Props) {
       <div className="flex flex-col gap-2">
         <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
           <div
-            className="bg-primary h-full transition-[width] duration-200"
+            className="bg-primary h-full transition-[width]"
             style={{ width: `${Math.round(props.share * 100)}%` }}
           />
         </div>
@@ -43,7 +43,7 @@ export default function ReviewPanel(props: Props) {
       <button
         type="button"
         onClick={props.onRun}
-        className="focus-visible:ring-primary/70 min-h-11 w-full rounded-full bg-white/5 px-5 text-sm font-semibold ring-1 ring-white/10 ring-inset transition duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
+        className="focus-visible:ring-primary/70 min-h-11 w-full rounded-full bg-white/5 px-5 text-sm font-semibold ring-1 ring-white/10 ring-inset transition hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
       >
         Review game
       </button>
@@ -90,7 +90,7 @@ export default function ReviewPanel(props: Props) {
               key={mistake.ply}
               type="button"
               onClick={() => props.onJump(mistake.ply)}
-              className="focus-visible:ring-primary/70 flex min-h-11 items-center gap-2 rounded-xl bg-white/5 px-3 text-left text-sm transition-colors duration-150 hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
+              className="focus-visible:ring-primary/70 flex min-h-11 items-center gap-2 rounded-xl bg-white/5 px-3 text-left text-sm transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
             >
               <QualityIcon quality={mistake.quality} className="w-4 shrink-0" />
               <span className="tabular-nums">

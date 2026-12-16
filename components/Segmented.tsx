@@ -24,7 +24,7 @@ export default function Segmented({ label, value, options, onChange }: Props) {
       <div className="relative flex rounded-full bg-white/5 p-1 ring-1 ring-white/10 ring-inset">
         <span
           aria-hidden
-          className="bg-primary absolute inset-y-1 left-1 rounded-full shadow-sm transition-transform duration-200 ease-out"
+          className="bg-primary absolute inset-y-1 left-1 rounded-full shadow-sm transition-transform"
           style={{
             width: `calc((100% - 0.5rem) / ${options.length})`,
             transform: `translateX(${index * 100}%)`,
@@ -37,7 +37,7 @@ export default function Segmented({ label, value, options, onChange }: Props) {
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
-            className={`focus-visible:ring-primary/70 relative z-10 min-h-11 min-w-0 flex-1 truncate rounded-full px-3 text-sm transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none ${
+            className={`focus-visible:ring-primary/70 relative z-10 min-h-11 min-w-0 flex-1 truncate rounded-full px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none ${
               option.value === value
                 ? "font-semibold text-black"
                 : "text-text-secondary hover:text-white"
