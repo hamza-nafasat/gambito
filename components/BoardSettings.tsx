@@ -4,6 +4,7 @@ import Modal from "./Modal";
 import Toggle from "./Toggle";
 import {
   BOARDS,
+  COORDINATES,
   PIECE_STYLES,
   setSetting,
   type Settings,
@@ -116,11 +117,7 @@ export default function BoardSettings(props: Props) {
         <Row
           label="Coordinates"
           value={settings.coordinates}
-          options={[
-            { value: "squares", label: "Every square" },
-            { value: "edges", label: "Edges only" },
-            { value: "off", label: "Off" },
-          ]}
+          options={COORDINATES.map(([value, label]) => ({ value, label }))}
           onChange={(value) =>
             setSetting("coordinates", value as Settings["coordinates"])
           }

@@ -3,7 +3,7 @@
 export type Settings = {
   pieces: "classic" | "bold" | "mono" | "wood";
   board: "wood" | "green" | "blue" | "grey" | "walnut";
-  coordinates: "squares" | "edges" | "off";
+  coordinates: "squares" | "inside" | "outside";
   notation: "letters" | "figurine";
   animation: "none" | "quick" | "dynamic";
   lastMove: boolean;
@@ -33,6 +33,12 @@ export const BOARDS: Record<Settings["board"], [string, string, string]> = {
   walnut: ["Walnut", "#d8b48c", "#5c4033"],
 };
 
+export const COORDINATES: [Settings["coordinates"], string][] = [
+  ["squares", "Every square"],
+  ["inside", "Inside"],
+  ["outside", "Outside"],
+];
+
 export const PIECE_STYLES: [Settings["pieces"], string][] = [
   ["classic", "Classic"],
   ["bold", "Bold"],
@@ -53,7 +59,12 @@ const listeners = new Set<() => void>();
 function read(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...DEFAULTS, ...JSON.parse(raw) } : DEFAULTS;
+    if (!raw) return DEFAULTS;
+    const saved: Settings = { ...DEFAULTS, ...JSON.parse(raw) };
+    // A store written before the coordinate choices changed can hold a name
+    // that no longer exists.
+    const known = COORDINATES.some(([value]) => value === saved.coordinates);
+    return known ? saved : { ...saved, coordinates: DEFAULTS.coordinates };
   } catch {
     return DEFAULTS;
   }

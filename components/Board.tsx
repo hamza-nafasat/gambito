@@ -60,13 +60,14 @@ const LAST_TO = {
     "inset 0 0 0 3px color-mix(in srgb, var(--color-square-last) 70%, transparent)",
 };
 const CHECK = {
-  background:
+  backgroundImage:
     "radial-gradient(circle, var(--color-square-check) 36%, transparent 72%)",
   animation: "pulse-soft 1.8s ease-in-out infinite",
 };
 // Where the picked piece can go: a dot on an empty square, a ring on a capture.
 const DOT = {
-  background: "radial-gradient(circle, rgba(0,0,0,0.26) 20%, transparent 22%)",
+  backgroundImage:
+    "radial-gradient(circle, rgba(0,0,0,0.26) 20%, transparent 22%)",
   animation: "pop 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2)",
 };
 const CAPTURE = {
@@ -74,12 +75,18 @@ const CAPTURE = {
   animation: "pop 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2)",
 };
 
-// A square's name, in black on every square, with a hairline of light under
-// it so it still reads on the darker squares.
-const LABEL = {
-  color: "#000000",
-  textShadow: "0 1px 0 rgba(255,255,255,0.28)",
-};
+const FILES = "abcdefgh";
+
+// A square's name in the colour of the opposite square, the way a printed
+// diagram marks its edges.
+function labelColour(square: string, light: string, dark: string) {
+  const isLight = (FILES.indexOf(square[0]) + Number(square[1])) % 2 === 0;
+  return { color: isLight ? dark : light };
+}
+
+// Edge coordinates, printed inside the board's own corner squares.
+const EDGE_FILE = { fontSize: "1.1em", fontWeight: 700, bottom: 2, right: 5 };
+const EDGE_RANK = { fontSize: "1.1em", fontWeight: 700, top: 3, left: 4 };
 
 export default function Board({
   fen,
@@ -170,7 +177,7 @@ export default function Board({
     squareStyles[hint.to] = { ...squareStyles[hint.to], ...HINT };
   }
 
-  return (
+  const board = (
     <div
       ref={frame}
       data-pieces={look.pieces}
@@ -199,7 +206,9 @@ export default function Board({
                 },
               ]
             : [],
-          showNotation: look.coordinates === "edges",
+          showNotation: look.coordinates === "inside",
+          alphaNotationStyle: EDGE_FILE,
+          numericNotationStyle: EDGE_RANK,
           // A custom renderer replaces the layer the board paints highlights
           // on, so that layer is rebuilt here, with the square's name on top.
           squareRenderer: ({ square, children }) => (
@@ -209,8 +218,8 @@ export default function Board({
               {children}
               {look.coordinates === "squares" && (
                 <span
-                  className="pointer-events-none absolute right-[3px] bottom-[2px] text-[9px] leading-none font-bold tracking-tight select-none sm:text-[11px]"
-                  style={LABEL}
+                  className="pointer-events-none absolute top-[3px] right-[4px] text-[12px] leading-none font-normal tracking-tight select-none sm:text-[14px]"
+                  style={labelColour(square, light, dark)}
                 >
                   {square}
                 </span>
@@ -260,6 +269,30 @@ export default function Board({
           onCancel={onCancelPromotion}
         />
       )}
+    </div>
+  );
+
+  if (look.coordinates !== "outside") return board;
+
+  // Ranks down the side and files under the board, read from the player's end.
+  const files = orientation === "white" ? "abcdefgh" : "hgfedcba";
+  const ranks = orientation === "white" ? "87654321" : "12345678";
+
+  return (
+    <div className="flex w-full gap-1 sm:gap-1.5">
+      <div className="flex flex-col justify-around pb-6 text-[11px] font-bold text-white/80 sm:text-sm">
+        {[...ranks].map((rank) => (
+          <span key={rank}>{rank}</span>
+        ))}
+      </div>
+      <div className="min-w-0 flex-1">
+        {board}
+        <div className="mt-1 flex justify-around text-[11px] font-bold text-white/80 sm:text-sm">
+          {[...files].map((file) => (
+            <span key={file}>{file}</span>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
