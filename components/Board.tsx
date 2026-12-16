@@ -14,6 +14,7 @@ import Promotion from "./Promotion";
 import type { Mark } from "@/lib/review";
 import {
   BOARDS,
+  GRAIN,
   SPEEDS,
   serverSettings,
   settings as readSettings,
@@ -47,7 +48,7 @@ type Props = {
   onCancelPromotion: () => void;
 };
 
-const HINT = { boxShadow: "inset 0 0 0 4px var(--color-square-hint)" };
+const HINT = { boxShadow: "inset 0 0 0 4px var(--color-arrow)" };
 // A soft wash rather than a block of colour, so the piece stays readable.
 const LAST = {
   backgroundColor: "var(--color-square-last)",
@@ -114,7 +115,7 @@ export default function Board({
   );
   const speed = reduced ? 0 : SPEEDS[look.animation];
   const animate = speed > 0;
-  const [, light, dark] = BOARDS[look.board];
+  const { light, dark, grain } = BOARDS[look.board];
   const frame = useRef<HTMLDivElement>(null);
   // The square tapped first, for moving by clicks instead of dragging. It is
   // stored with its position, so a pick never carries over to the next move.
@@ -179,7 +180,7 @@ export default function Board({
     <div
       ref={frame}
       data-pieces={look.pieces}
-      className="relative overflow-hidden rounded-[20px] shadow-2xl shadow-black/50 ring-1 ring-black/30 max-sm:rounded-none"
+      className="relative overflow-hidden rounded-[6px] shadow-2xl shadow-black/50 ring-1 ring-black/30 max-sm:rounded-none"
     >
       <Chessboard
         options={{
@@ -194,7 +195,7 @@ export default function Board({
                 {
                   startSquare: hint.from,
                   endSquare: hint.to,
-                  color: "var(--color-primary)",
+                  color: "var(--color-arrow)",
                 },
               ]
             : [],
@@ -220,8 +221,14 @@ export default function Board({
           ),
           showAnimations: animate,
           animationDurationInMs: speed,
-          lightSquareStyle: { backgroundColor: light },
-          darkSquareStyle: { backgroundColor: dark },
+          lightSquareStyle: {
+            backgroundColor: light,
+            backgroundImage: grain ? GRAIN : undefined,
+          },
+          darkSquareStyle: {
+            backgroundColor: dark,
+            backgroundImage: grain ? GRAIN : undefined,
+          },
           darkSquareNotationStyle: { color: light },
           lightSquareNotationStyle: { color: dark },
           onSquareClick: ({ square }) => handleClick(square),

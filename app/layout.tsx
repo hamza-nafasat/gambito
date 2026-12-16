@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "OpenSage",
+  title: "Gambito",
   description: "Learn chess openings with a coach that plays them back at you.",
 };
 

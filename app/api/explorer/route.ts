@@ -30,7 +30,7 @@ async function fetchExplorer(fen: string) {
   if (token) {
     try {
       const response = await fetch(explorerUrl(GAMES, fen), {
-        headers: { "User-Agent": "OpenSage", Authorization: `Bearer ${token}` },
+        headers: { "User-Agent": "Gambito", Authorization: `Bearer ${token}` },
         cache: "no-store",
       });
       if (response.ok) return response;
@@ -40,7 +40,7 @@ async function fetchExplorer(fen: string) {
   }
 
   return fetch(explorerUrl(MASTERS, fen), {
-    headers: { "User-Agent": "OpenSage" },
+    headers: { "User-Agent": "Gambito" },
     cache: "no-store",
   });
 }

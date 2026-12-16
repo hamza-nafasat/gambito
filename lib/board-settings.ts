@@ -24,14 +24,28 @@ export const DEFAULTS: Settings = {
   qualityIcons: true,
 };
 
-// Light and dark squares, named the way a player would name them.
-export const BOARDS: Record<Settings["board"], [string, string, string]> = {
-  wood: ["Wood", "#c9aa74", "#825b37"],
-  green: ["Green", "#eeeed2", "#769656"],
-  blue: ["Blue", "#dee3e6", "#8ca2ad"],
-  grey: ["Grey", "#dcdcdc", "#8f8f8f"],
-  walnut: ["Walnut", "#d8b48c", "#5c4033"],
+// Light and dark squares, named the way a player would name them. The wooden
+// ones carry a grain; the painted ones are flat.
+export type Board = {
+  name: string;
+  light: string;
+  dark: string;
+  grain?: boolean;
 };
+
+export const BOARDS: Record<Settings["board"], Board> = {
+  wood: { name: "Wood", light: "#d9b586", dark: "#9a6b43", grain: true },
+  walnut: { name: "Walnut", light: "#d8b48c", dark: "#5c4033", grain: true },
+  green: { name: "Green", light: "#eeeed2", dark: "#769656" },
+  blue: { name: "Blue", light: "#dee3e6", dark: "#8ca2ad" },
+  grey: { name: "Grey", light: "#dcdcdc", dark: "#8f8f8f" },
+};
+
+// Grain drawn with gradients: two spacings so the lines never line up.
+export const GRAIN =
+  "repeating-linear-gradient(90deg, rgba(0,0,0,0.045) 0 1px, transparent 1px 9px)," +
+  "repeating-linear-gradient(90deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 14px)," +
+  "repeating-linear-gradient(90deg, rgba(0,0,0,0.03) 0 2px, transparent 2px 23px)";
 
 export const COORDINATES: [Settings["coordinates"], string][] = [
   ["squares", "Every square"],
@@ -52,13 +66,14 @@ export const SPEEDS: Record<Settings["animation"], number> = {
   dynamic: 190,
 };
 
-const KEY = "opensage-board";
+const KEY = "gambito-board";
+const OLD_KEY = "opensage-board";
 let current: Settings | null = null;
 const listeners = new Set<() => void>();
 
 function read(): Settings {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
     if (!raw) return DEFAULTS;
     const saved: Settings = { ...DEFAULTS, ...JSON.parse(raw) };
     // A store written before the coordinate choices changed can hold a name

@@ -19,10 +19,12 @@
   --color-miss: #ff7769;
   --color-blunder: #fa412d;
 
-  /* Board square overlays */
+  /* Board square overlays. The last move wears the same amber as the move
+     marks, so a highlighted square and its icon read as one thing. */
   --color-square-hint: oklch(0.72 0.14 134 / 0.55);
-  --color-square-last: oklch(0.91 0.14 100 / 0.5);
+  --color-square-last: rgb(247 198 49 / 0.55);
   --color-square-check: oklch(0.58 0.21 25 / 0.55);
+  --color-arrow: rgb(74 156 214 / 0.85);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
@@ -122,6 +124,14 @@ body {
 }
 
 /* Piece styles, made from the board's own artwork rather than shipped sets. */
+/* The default set: charcoal rather than ink, and lifted off the square. */
+[data-piece^="b"] svg {
+  filter: invert(0.17) drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.4));
+}
+[data-piece^="w"] svg {
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.4));
+}
+
 [data-pieces="bold"] [data-piece] svg {
   filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.55)) contrast(1.18);
 }

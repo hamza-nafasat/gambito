@@ -20,7 +20,8 @@ export type Progress = {
   mistakes: Blunder[]; // positions to practise, worst first
 };
 
-const KEY = "opensage-progress";
+const KEY = "gambito-progress";
+const OLD_KEY = "opensage-progress";
 
 export const EMPTY: Progress = {
   lines: {},
@@ -34,7 +35,7 @@ export const EMPTY: Progress = {
 
 export function loadProgress(): Progress {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
     if (!raw) return EMPTY;
     const saved = { ...EMPTY, ...JSON.parse(raw) };
     // Records used to be a plain list of ids. Anything learned back then is

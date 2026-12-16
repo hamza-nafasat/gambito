@@ -222,6 +222,7 @@ export default function Home() {
   // until the review is run, with no scores and no move marks to read.
   const noHelp = mode === "beat" || (mode === "learn" && recall);
   const showQuality = !noHelp || reviewed;
+  const showBar = started && showQuality && look.evalBar;
 
   function scoreAt(position: string) {
     if (endScore && position === fen) return endScore;
@@ -963,9 +964,16 @@ export default function Home() {
             <BoardFrame
               onSettings={() => setLookOpen(true)}
               evalBar={
-                started &&
-                showQuality &&
-                look.evalBar && (
+                showBar && (
+                  <EvalBar
+                    score={shownScore && shownScore.score}
+                    orientation={orientation}
+                    vertical
+                  />
+                )
+              }
+              wideBar={
+                showBar && (
                   <EvalBar
                     score={shownScore && shownScore.score}
                     orientation={orientation}

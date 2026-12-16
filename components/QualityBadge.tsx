@@ -8,17 +8,17 @@ type Props = {
   orientation: "white" | "black";
 };
 
-// Sits in the top corner of the square the move landed on.
+// Sits on the top corner of the square the move landed on, half outside it.
 export default function QualityBadge({ quality, square, orientation }: Props) {
   const { col, row } = squareAt(square, orientation);
 
   return (
     <QualityIcon
       quality={quality}
-      className="pointer-events-none absolute w-[5%]"
+      className="pointer-events-none absolute w-[5.5%]"
       style={{
-        left: `${(col + 0.8) * 12.5}%`,
-        top: `${(row + 0.2) * 12.5}%`,
+        left: `${(col + 1) * 12.5}%`,
+        top: `${row * 12.5}%`,
         transform: "translate(-50%, -50%)",
       }}
     />

@@ -28,14 +28,15 @@ const NOTES: Record<Sound, Note[]> = {
   illegal: [[120, 0, 130, "sawtooth"]],
 };
 
-const KEY = "opensage-sound";
+const KEY = "gambito-sound";
+const OLD_KEY = "opensage-sound";
 let context: AudioContext | null = null;
 let on: boolean | null = null;
 const listeners = new Set<() => void>();
 
 function read() {
   try {
-    return localStorage.getItem(KEY) !== "off";
+    return (localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY)) !== "off";
   } catch {
     return true;
   }

@@ -4,26 +4,45 @@ import type { Score } from "@/lib/stockfish";
 type Props = {
   score: Score | null;
   orientation: "white" | "black";
+  vertical?: boolean;
 };
 
-export default function EvalBar({ score, orientation }: Props) {
+export default function EvalBar({ score, orientation, vertical }: Props) {
   const white = score ? winChance(score) : 50;
+  const ahead = white >= 50;
+  // White's share grows from the end White is playing from.
+  const fromStart = orientation === "white";
+  const label = score ? scoreText(score).replace(/^\+/, "") : "0.0";
+
+  // The number sits at the end of whoever is ahead, in that side's colour.
+  const corner = vertical
+    ? ahead === fromStart
+      ? "bottom-0.5"
+      : "top-0.5"
+    : ahead === fromStart
+      ? "left-1"
+      : "right-1";
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col items-center gap-1.5">
-      {/* White's share grows from whichever end White is playing from. */}
+    <div
+      className={`relative overflow-hidden rounded-[3px] bg-[#403d39] ${
+        vertical ? "min-h-0 w-full flex-1" : "h-5 w-full"
+      }`}
+    >
       <div
-        className={`flex w-2.5 flex-1 overflow-hidden rounded-full bg-black/55 ${
-          orientation === "black" ? "flex-col" : "flex-col-reverse"
+        className={`absolute bg-white transition-all duration-500 ease-out ${
+          vertical
+            ? `inset-x-0 ${fromStart ? "bottom-0" : "top-0"}`
+            : `inset-y-0 ${fromStart ? "left-0" : "right-0"}`
         }`}
+        style={vertical ? { height: `${white}%` } : { width: `${white}%` }}
+      />
+      <span
+        className={`absolute text-[9px] leading-none font-bold tabular-nums ${corner} ${
+          vertical ? "inset-x-0 text-center" : "top-1/2 -translate-y-1/2"
+        } ${ahead ? "text-[#403d39]" : "text-white"}`}
       >
-        <div
-          className="w-full bg-white transition-[height] duration-500 ease-out"
-          style={{ height: `${white}%` }}
-        />
-      </div>
-      <span className="text-[10px] leading-none font-semibold text-white tabular-nums">
-        {score ? scoreText(score) : "–"}
+        {label}
       </span>
     </div>
   );
