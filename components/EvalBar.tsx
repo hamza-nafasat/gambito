@@ -10,19 +10,19 @@ export default function EvalBar({ score, orientation }: Props) {
   const white = score ? winChance(score) : 50;
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-h-0 flex-1 flex-col items-center gap-1.5">
       {/* White's share grows from whichever end White is playing from. */}
       <div
-        className={`flex h-2 flex-1 overflow-hidden rounded-full bg-black/50 ${
-          orientation === "black" ? "flex-row-reverse" : ""
+        className={`flex w-2.5 flex-1 overflow-hidden rounded-full bg-black/55 ${
+          orientation === "black" ? "flex-col" : "flex-col-reverse"
         }`}
       >
         <div
-          className="h-full bg-white transition-[width] duration-500 ease-out"
-          style={{ width: `${white}%` }}
+          className="w-full bg-white transition-[height] duration-500 ease-out"
+          style={{ height: `${white}%` }}
         />
       </div>
-      <span className="w-11 text-right text-xs font-semibold text-white tabular-nums">
+      <span className="text-[10px] leading-none font-semibold text-white tabular-nums">
         {score ? scoreText(score) : "–"}
       </span>
     </div>

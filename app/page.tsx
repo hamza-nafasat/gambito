@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Chess } from "chess.js";
 import type { Move, Square } from "chess.js";
 import Board from "@/components/Board";
+import BoardFrame from "@/components/BoardFrame";
 import EvalBar from "@/components/EvalBar";
 import ActionBar from "@/components/ActionBar";
 import Settings from "@/components/Settings";
@@ -11,16 +12,14 @@ import PlayPanel from "@/components/PlayPanel";
 import Drawer from "@/components/Drawer";
 import StartButton from "@/components/StartButton";
 import Controls from "@/components/Controls";
-import IconButton from "@/components/IconButton";
 import PanelButton from "@/components/PanelButton";
-import { MenuIcon } from "@/components/Icons";
 import ReviewPanel, { type Mistake } from "@/components/ReviewPanel";
 import ProgressSection from "@/components/ProgressSection";
 import IdeaCard from "@/components/IdeaCard";
 import CoachCard from "@/components/CoachCard";
 import Tactics from "@/components/Tactics";
+import BoardSettings from "@/components/BoardSettings";
 import Section from "@/components/Section";
-import Toggle from "@/components/Toggle";
 import {
   play,
   serverSound,
@@ -30,6 +29,11 @@ import {
   subscribeSound,
 } from "@/lib/sounds";
 import { afterLesson } from "@/lib/schedule";
+import {
+  serverSettings,
+  settings as readSettings,
+  subscribeSettings,
+} from "@/lib/board-settings";
 import {
   reset as resetProgress,
   serverSnapshot,
@@ -143,6 +147,8 @@ export default function Home() {
   const [coachTrapId, setCoachTrapId] = useState("");
   const [hintTrapId, setHintTrapId] = useState("");
   const [hint, setHint] = useState<Hint | null>(null);
+  // The engine's second and third choices, drawn faded behind the hint.
+  const [alternates, setAlternates] = useState<Hint[]>([]);
   // The pawn move waiting for a piece to be chosen.
   const [promotion, setPromotion] = useState<Hint | null>(null);
   const [message, setMessage] = useState("");
@@ -164,8 +170,14 @@ export default function Home() {
   // The board is set up first; the panel only shows a game once it starts.
   const [started, setStarted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [lookOpen, setLookOpen] = useState(false);
   const [shake, setShake] = useState(0);
   const sound = useSyncExternalStore(subscribeSound, soundOn, serverSound);
+  const look = useSyncExternalStore(
+    subscribeSettings,
+    readSettings,
+    serverSettings,
+  );
   const progress: Progress = useSyncExternalStore(
     subscribe,
     snapshot,
@@ -505,17 +517,20 @@ export default function Home() {
 
   function handleBack() {
     setHint(null);
+    setAlternates([]);
     setReviewIndex(stepIndex(shown, moves.length, -1));
   }
 
   function handleForward() {
     setHint(null);
+    setAlternates([]);
     setReviewIndex(stepIndex(shown, moves.length, 1));
   }
 
   // Jump to the position a move in the list led to.
   function showPly(ply: number) {
     setHint(null);
+    setAlternates([]);
     setReviewIndex(ply + 1 >= moves.length ? null : ply + 1);
   }
 
@@ -537,6 +552,7 @@ export default function Home() {
       const delta = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
       if (!delta) return;
       setHint(null);
+      setAlternates([]);
       setReviewIndex(stepIndex(shown, moves.length, delta));
     }
 
@@ -601,6 +617,7 @@ export default function Home() {
 
     play(game.isGameOver() ? "end" : soundFor(move));
     setHint(null);
+    setAlternates([]);
     setStats("");
     clearReview();
     countGame();
@@ -663,63 +680,42 @@ export default function Home() {
       // Line over: fall through and let the engine advise.
     }
 
+    // Everywhere else the hint is the engine's first choice at full strength,
+    // with its next two shown faded behind it.
+    setThinking(true);
+    const analysis = await evaluate(game.fen());
+    setThinking(false);
+    const [first, ...rest] = analysis.lines;
+    const top = first?.uci ?? analysis.best;
+    if (top) setHint(uciSquares(top));
+    setAlternates(rest.slice(0, 2).map((line) => uciSquares(line.uci)));
+
     if (mode === "beat") {
-      setThinking(true);
       const best = await bestReply(game.fen(), playerColor);
-      const move = best
-        ? game
-            .moves({ verbose: true })
-            .find((option) => option.san === best.san)
-        : undefined;
-      if (best && move) {
-        setHint({ from: move.from, to: move.to });
-        setStats(describeStats(best));
-        setThinking(false);
-        return;
-      }
-      const fallback = await getBestMove(game.fen(), difficulty);
-      setThinking(false);
-      setStats("No explorer data, using Stockfish");
-      if (fallback) setHint(uciSquares(fallback));
+      setStats(best ? describeStats(best) : "Stockfish's choice");
       return;
     }
 
     const trap = getTrap(hintTrapId);
-    // When the coach is the one setting the trap, the hint is the way out,
-    // so fall through to Stockfish instead of following the line.
+    // When the coach is the one setting the trap, the note is the way out.
     const follow = !trap || playerColor === trap.side;
-    const book = follow
-      ? resolveLine(
-          {
-            family: hintFamily,
-            variationId: hintVariationId,
-            trapId: hintTrapId,
-          },
-          game.history(),
-          false,
-        )
-      : null;
-    const bookMove = book
-      ? game.moves({ verbose: true }).find((move) => move.san === book.move)
-      : undefined;
-
-    if (bookMove && book) {
-      setHint({ from: bookMove.from, to: bookMove.to });
-      setMessage(trap ? trap.note : book.name);
+    if (trap) {
+      setMessage(follow ? trap.note : `Escape: ${trap.note}`);
       return;
     }
-
-    setThinking(true);
-    const best = await getBestMove(game.fen(), difficulty);
-    setThinking(false);
-    if (best) setHint(uciSquares(best));
-    if (trap && !follow) setMessage(`Escape: ${trap.note}`);
+    const book = resolveLine(
+      { family: hintFamily, variationId: hintVariationId, trapId: hintTrapId },
+      game.history(),
+      false,
+    );
+    if (book) setMessage(book.name);
   }
 
   function reset() {
     game.reset();
     setReviewIndex(null);
     setHint(null);
+    setAlternates([]);
     setPromotion(null);
     setMessage("");
     setStats("");
@@ -800,6 +796,7 @@ export default function Home() {
     if (game.turn() !== playerColor[0]) game.undo();
     setReviewIndex(null);
     setHint(null);
+    setAlternates([]);
     setPromotion(null);
     setMessage("");
     clearReview();
@@ -968,47 +965,30 @@ export default function Home() {
   return (
     <>
       <main
-        className={`mx-auto flex w-full max-w-[1560px] flex-col px-4 sm:px-6 lg:h-dvh lg:overflow-hidden lg:pb-6 ${
+        className={`flex w-full flex-col px-4 pt-4 sm:px-6 lg:h-dvh lg:overflow-hidden lg:py-5 ${
           started ? "pb-28 lg:pb-6" : "pb-8"
         }`}
       >
-        <header className="flex shrink-0 items-center justify-between gap-4 py-4">
-          <div className="min-w-0">
-            <h1 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
-              OpenSage
-            </h1>
-            {!started && (
-              <p className="text-text-secondary mt-1 text-sm">
-                Play an opening, learn its theory, or practise beating it.
-              </p>
-            )}
-          </div>
-          {started && (
-            <div className="max-lg:hidden">
-              <IconButton label="Settings" onClick={() => setMenuOpen(true)}>
-                <MenuIcon />
-              </IconButton>
-            </div>
-          )}
-        </header>
-
-        <div className="grid items-start gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch lg:gap-8">
-          <div className="flex flex-col gap-4 lg:min-h-0">
-            {/* Board is capped by viewport height so it never overflows. */}
-            <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl md:max-w-none lg:max-w-[min(100%,calc(100dvh-10.5rem))]">
-              {started && showQuality && (
-                <div className="mb-2.5 px-4 sm:px-0">
+        <div className="grid items-start gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch lg:gap-6">
+          <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl lg:mx-0 lg:w-full lg:max-w-none">
+            <BoardFrame
+              onSettings={() => setLookOpen(true)}
+              evalBar={
+                started &&
+                showQuality &&
+                look.evalBar && (
                   <EvalBar
                     score={shownScore && shownScore.score}
                     orientation={orientation}
                   />
-                </div>
-              )}
-
+                )
+              }
+            >
               <Board
                 fen={viewFen}
                 orientation={orientation}
                 hint={hint}
+                alternates={alternates}
                 lastMove={lastMove}
                 checkSquare={checkSquare}
                 marks={marks}
@@ -1020,10 +1000,10 @@ export default function Home() {
                 onPromote={handlePromote}
                 onCancelPromotion={() => setPromotion(null)}
               />
-            </div>
+            </BoardFrame>
           </div>
 
-          <aside className="bg-panel/80 flex w-full flex-col rounded-[20px] p-5 ring-1 ring-white/10 ring-inset backdrop-blur-xl lg:min-h-0">
+          <aside className="bg-panel/80 panel-edge animate-rise flex w-full flex-col rounded-[20px] p-5 ring-1 ring-white/10 ring-inset backdrop-blur-xl lg:min-h-0">
             {started ? (
               <div className="flex min-h-0 flex-1 flex-col gap-5">
                 {(variation() || learnProgress()) && (
@@ -1059,7 +1039,7 @@ export default function Home() {
                   }
                   history={game.history()}
                   current={shown - 1}
-                  qualities={showQuality ? qualities : []}
+                  qualities={showQuality && look.qualityIcons ? qualities : []}
                   stats={stats}
                   status={status()}
                   message={message}
@@ -1135,13 +1115,33 @@ export default function Home() {
         />
       )}
 
+      <BoardSettings
+        open={lookOpen}
+        settings={look}
+        sound={sound}
+        engine={{
+          difficulty,
+          recall,
+          onDifficulty: setDifficulty,
+          onRecall: setRecall,
+        }}
+        onClose={() => setLookOpen(false)}
+        onSound={setSoundOn}
+      />
+
       <Drawer
         open={menuOpen}
         title="Settings"
         onClose={() => setMenuOpen(false)}
       >
         {settings}
-        <Toggle label="Sounds" on={sound} onChange={setSoundOn} />
+        <PanelButton
+          label="Board settings"
+          onClick={() => {
+            setMenuOpen(false);
+            setLookOpen(true);
+          }}
+        />
         {/* Phones only: on desktop these sit in the panel. */}
         <div className="lg:hidden">
           <Controls onNewGame={reset} onUndo={handleUndo} onFlip={flipBoard} />

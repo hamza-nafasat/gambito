@@ -67,3 +67,24 @@ export const CloseIcon = () => (
     <path d="M5 5l10 10M15 5L5 15" />
   </Icon>
 );
+
+export const GearIcon = () => (
+  <svg
+    aria-hidden
+    viewBox="0 0 20 20"
+    fill="none"
+    stroke="currentColor"
+    className="h-5 w-5"
+  >
+    {/* A toothed ring with a hub: a cog without a hand-drawn path. */}
+    <circle
+      cx="10"
+      cy="10"
+      r="7"
+      strokeWidth="3.2"
+      strokeDasharray="2.4 3.1"
+    />
+    <circle cx="10" cy="10" r="5.2" strokeWidth="1.5" />
+    <circle cx="10" cy="10" r="2.2" strokeWidth="1.5" />
+  </svg>
+);

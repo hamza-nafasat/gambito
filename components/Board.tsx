@@ -12,6 +12,13 @@ import QualityBadge from "./QualityBadge";
 import MoveFlash from "./MoveFlash";
 import Promotion from "./Promotion";
 import type { Mark } from "@/lib/review";
+import {
+  BOARDS,
+  SPEEDS,
+  serverSettings,
+  settings as readSettings,
+  subscribeSettings,
+} from "@/lib/board-settings";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
@@ -28,6 +35,7 @@ type Props = {
   fen: string;
   orientation: "white" | "black";
   hint: Square | null;
+  alternates?: Square[];
   lastMove: Square | null;
   checkSquare: string | null;
   marks: Mark[];
@@ -41,21 +49,44 @@ type Props = {
 };
 
 const HINT = { boxShadow: "inset 0 0 0 4px var(--color-square-hint)" };
-const LAST = { backgroundColor: "var(--color-square-last)" };
+// A soft wash rather than a block of colour, so the piece stays readable.
+const LAST = {
+  backgroundColor: "var(--color-square-last)",
+  animation: "fade 160ms ease-out",
+};
+const LAST_TO = {
+  ...LAST,
+  boxShadow: "inset 0 0 0 3px color-mix(in srgb, var(--color-square-last) 70%, transparent)",
+};
 const CHECK = {
   background:
     "radial-gradient(circle, var(--color-square-check) 36%, transparent 72%)",
+  animation: "pulse-soft 1.8s ease-in-out infinite",
 };
 // Where the picked piece can go: a dot on an empty square, a ring on a capture.
 const DOT = {
   background: "radial-gradient(circle, rgba(0,0,0,0.26) 20%, transparent 22%)",
+  animation: "pop 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2)",
 };
-const CAPTURE = { boxShadow: "inset 0 0 0 5px rgba(0,0,0,0.22)" };
+const CAPTURE = {
+  boxShadow: "inset 0 0 0 5px rgba(0,0,0,0.22)",
+  animation: "pop 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2)",
+};
+
+const FILES = "abcdefgh";
+
+// A square's name is written in the colour of the opposite square, the way a
+// printed diagram marks its edges.
+function labelOn(square: string, light: string, dark: string) {
+  const isLight = (FILES.indexOf(square[0]) + Number(square[1])) % 2 === 0;
+  return isLight ? dark : light;
+}
 
 export default function Board({
   fen,
   orientation,
   hint,
+  alternates,
   lastMove,
   checkSquare,
   marks,
@@ -72,7 +103,14 @@ export default function Board({
     () => window.matchMedia(REDUCED).matches,
     () => false,
   );
-  const animate = !reduced;
+  const look = useSyncExternalStore(
+    subscribeSettings,
+    readSettings,
+    serverSettings,
+  );
+  const speed = reduced ? 0 : SPEEDS[look.animation];
+  const animate = speed > 0;
+  const [, light, dark] = BOARDS[look.board];
   const frame = useRef<HTMLDivElement>(null);
   // The square tapped first, for moving by clicks instead of dragging. It is
   // stored with its position, so a pick never carries over to the next move.
@@ -110,18 +148,20 @@ export default function Board({
   }
 
   const squareStyles: Record<string, CSSProperties> = {};
-  if (lastMove) {
+  if (lastMove && look.lastMove) {
     squareStyles[lastMove.from] = LAST;
-    squareStyles[lastMove.to] = LAST;
+    squareStyles[lastMove.to] = LAST_TO;
   }
   if (checkSquare) squareStyles[checkSquare] = CHECK;
   if (picked) {
     squareStyles[picked] = { ...squareStyles[picked], ...LAST };
-    for (const target of movesFrom(picked)) {
-      squareStyles[target.to] = {
-        ...squareStyles[target.to],
-        ...(target.capture ? CAPTURE : DOT),
-      };
+    if (look.legalMoves) {
+      for (const target of movesFrom(picked)) {
+        squareStyles[target.to] = {
+          ...squareStyles[target.to],
+          ...(target.capture ? CAPTURE : DOT),
+        };
+      }
     }
   }
   if (hint) {
@@ -132,6 +172,7 @@ export default function Board({
   return (
     <div
       ref={frame}
+      data-pieces={look.pieces}
       className="relative overflow-hidden rounded-[20px] shadow-2xl shadow-black/50 ring-1 ring-black/30 max-sm:rounded-none"
     >
       <Chessboard
@@ -141,8 +182,14 @@ export default function Board({
           squareStyles,
           allowDragging: interactive,
           allowDrawingArrows: false,
+          // The engine's first choice in full colour, its next two faded.
           arrows: hint
             ? [
+                ...(alternates ?? []).map((move) => ({
+                  startSquare: move.from,
+                  endSquare: move.to,
+                  color: "color-mix(in srgb, var(--color-primary) 38%, transparent)",
+                })),
                 {
                   startSquare: hint.from,
                   endSquare: hint.to,
@@ -150,13 +197,40 @@ export default function Board({
                 },
               ]
             : [],
-          showNotation: true,
+          showNotation: look.coordinates === "edges",
+          // The board draws its own square: the highlight under the piece,
+          // then the piece, then the square's name in the corner. A custom
+          // renderer replaces the library's own highlight layer, so it is
+          // painted here instead.
+          squareRenderer: ({ square, children }) => (
+            <>
+              {squareStyles[square] && (
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: -1,
+                    ...squareStyles[square],
+                  }}
+                />
+              )}
+              {children}
+              {look.coordinates === "squares" && (
+                <span
+                  className="pointer-events-none absolute right-[3px] bottom-[1px] text-[8px] leading-none font-medium tracking-tight select-none sm:text-[10px]"
+                  style={{ color: labelOn(square, light, dark), opacity: 0.75 }}
+                >
+                  {square}
+                </span>
+              )}
+            </>
+          ),
           showAnimations: animate,
-          animationDurationInMs: animate ? 180 : 0,
-          lightSquareStyle: { backgroundColor: "var(--color-board-light)" },
-          darkSquareStyle: { backgroundColor: "var(--color-board-dark)" },
-          darkSquareNotationStyle: { color: "var(--color-board-light)" },
-          lightSquareNotationStyle: { color: "var(--color-board-dark)" },
+          animationDurationInMs: speed,
+          lightSquareStyle: { backgroundColor: light },
+          darkSquareStyle: { backgroundColor: dark },
+          darkSquareNotationStyle: { color: light },
+          lightSquareNotationStyle: { color: dark },
           onSquareClick: ({ square }) => handleClick(square),
           onPieceDrop: ({ sourceSquare, targetSquare }) =>
             targetSquare ? onDrop(sourceSquare, targetSquare) : false,
@@ -193,4 +267,5 @@ export default function Board({
       )}
     </div>
   );
+
 }

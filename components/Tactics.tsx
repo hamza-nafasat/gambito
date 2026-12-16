@@ -1,15 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Chess } from "chess.js";
 import type { Square } from "chess.js";
 import Board from "./Board";
+import BoardFrame from "./BoardFrame";
 import CoachCard from "./CoachCard";
 import PanelButton from "./PanelButton";
 import StartButton from "./StartButton";
 import TacticsSetup, { type Kind } from "./TacticsSetup";
+import BoardSettings from "./BoardSettings";
 import type { Mode } from "./Segmented";
-import { isPromotion, kingSquare, playUciMove, uciSquares } from "@/lib/helpers";
+import {
+  isPromotion,
+  kingSquare,
+  playUciMove,
+  uciSquares,
+} from "@/lib/helpers";
 import {
   drillById,
   kingRoom,
@@ -23,7 +30,19 @@ import { evaluate, getBestMove } from "@/lib/stockfish";
 import type { Score } from "@/lib/stockfish";
 import { afterLesson } from "@/lib/schedule";
 import { update, type Progress } from "@/lib/progress";
-import { play, soundFor } from "@/lib/sounds";
+import {
+  play,
+  serverSound,
+  setSoundOn,
+  soundFor,
+  soundOn,
+  subscribeSound,
+} from "@/lib/sounds";
+import {
+  serverSettings,
+  settings as readSettings,
+  subscribeSettings,
+} from "@/lib/board-settings";
 
 type Props = { mode: Mode; progress: Progress; onMode: (mode: Mode) => void };
 type Spot = { from: string; to: string };
@@ -51,6 +70,13 @@ export default function Tactics({ mode, progress, onMode }: Props) {
   const [hint, setHint] = useState<Spot | null>(null);
   const [promotion, setPromotion] = useState<Spot | null>(null);
   const [shake, setShake] = useState(0);
+  const [lookOpen, setLookOpen] = useState(false);
+  const sound = useSyncExternalStore(subscribeSound, soundOn, serverSound);
+  const look = useSyncExternalStore(
+    subscribeSettings,
+    readSettings,
+    serverSettings,
+  );
   const [thinking, setThinking] = useState(false);
   const [over, setOver] = useState<"" | "won" | "lost">("");
   // Solved without a wrong move or a peek: only that pushes the motif out.
@@ -195,14 +221,24 @@ export default function Tactics({ mode, progress, onMode }: Props) {
       return;
     }
     if (moves <= 0) {
-      setNote({ text: "Out of moves. Try it again from the start.", tone: "bad" });
+      setNote({
+        text: "Out of moves. Try it again from the start.",
+        tone: "bad",
+      });
       finish(false);
       return;
     }
 
     setThinking(true);
     const after = await evaluate(game.fen());
-    setNote(verdictFor(before.current, after.score, room.current, kingRoom(game.fen())));
+    setNote(
+      verdictFor(
+        before.current,
+        after.score,
+        room.current,
+        kingRoom(game.fen()),
+      ),
+    );
 
     const reply = await getBestMove(game.fen(), "hard");
     setThinking(false);
@@ -237,7 +273,8 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     setFen(game.fen());
     setHint(null);
     const mated = game.isCheckmate();
-    if (solving) answerPuzzle(move.from + move.to + (move.promotion ?? ""), mated);
+    if (solving)
+      answerPuzzle(move.from + move.to + (move.promotion ?? ""), mated);
     else void answerDrill(mated);
     return true;
   }
@@ -311,41 +348,31 @@ export default function Tactics({ mode, progress, onMode }: Props) {
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-[1560px] flex-col px-4 pb-8 sm:px-6 lg:h-dvh lg:overflow-hidden lg:pb-6">
-      <header className="flex shrink-0 items-center justify-between gap-4 py-4">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
-            OpenSage
-          </h1>
-          {!started && (
-            <p className="text-text-secondary mt-1 text-sm">
-              Drill the patterns that decide games, and the endings that win
-              them.
-            </p>
-          )}
-        </div>
-      </header>
-
-      <div className="grid items-start gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch lg:gap-8">
-        <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl md:max-w-none lg:mx-0 lg:max-w-[min(100%,calc(100dvh-10.5rem))]">
-          <Board
-            fen={fen}
-            orientation={orientation}
-            hint={hint}
-            lastMove={lastMove ? { from: lastMove.from, to: lastMove.to } : null}
-            checkSquare={game.isCheck() ? kingSquare(game) : null}
-            marks={[]}
-            shake={shake}
-            interactive={Boolean(live && yourTurn && !thinking)}
-            promotion={promotion}
-            movesFrom={movesFrom}
-            onDrop={handleDrop}
-            onPromote={handlePromote}
-            onCancelPromotion={() => setPromotion(null)}
-          />
+    <main className="flex w-full flex-col px-4 pt-4 pb-8 sm:px-6 lg:h-dvh lg:overflow-hidden lg:py-5">
+      <div className="grid items-start gap-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-stretch lg:gap-6">
+        <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl lg:mx-0 lg:w-full lg:max-w-none">
+          <BoardFrame onSettings={() => setLookOpen(true)}>
+            <Board
+              fen={fen}
+              orientation={orientation}
+              hint={hint}
+              lastMove={
+                lastMove ? { from: lastMove.from, to: lastMove.to } : null
+              }
+              checkSquare={game.isCheck() ? kingSquare(game) : null}
+              marks={[]}
+              shake={shake}
+              interactive={Boolean(live && yourTurn && !thinking)}
+              promotion={promotion}
+              movesFrom={movesFrom}
+              onDrop={handleDrop}
+              onPromote={handlePromote}
+              onCancelPromotion={() => setPromotion(null)}
+            />
+          </BoardFrame>
         </div>
 
-        <aside className="bg-panel/80 flex w-full flex-col rounded-[20px] p-5 ring-1 ring-white/10 ring-inset backdrop-blur-xl lg:min-h-0">
+        <aside className="bg-panel/80 panel-edge animate-rise flex w-full flex-col rounded-[20px] p-5 ring-1 ring-white/10 ring-inset backdrop-blur-xl lg:min-h-0">
           {started ? (
             <div className="flex min-h-0 flex-1 flex-col gap-5">
               <div className="flex flex-wrap items-center justify-center gap-2">
@@ -407,6 +434,14 @@ export default function Tactics({ mode, progress, onMode }: Props) {
           )}
         </aside>
       </div>
+
+      <BoardSettings
+        open={lookOpen}
+        settings={look}
+        sound={sound}
+        onClose={() => setLookOpen(false)}
+        onSound={setSoundOn}
+      />
     </main>
   );
 }

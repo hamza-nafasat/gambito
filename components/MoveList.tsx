@@ -1,7 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { toMovePairs } from "@/lib/helpers";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { figurine, toMovePairs } from "@/lib/helpers";
+import {
+  serverSettings,
+  settings as readSettings,
+  subscribeSettings,
+} from "@/lib/board-settings";
 import QualityIcon from "./QualityIcon";
 import type { Quality } from "@/lib/review";
 
@@ -19,6 +24,11 @@ export default function MoveList({
   onSelect,
 }: Props) {
   const pairs = toMovePairs(history);
+  const look = useSyncExternalStore(
+    subscribeSettings,
+    readSettings,
+    serverSettings,
+  );
   const listRef = useRef<HTMLDivElement>(null);
 
   // Scroll the list itself; scrollIntoView would move the whole page.
@@ -64,7 +74,7 @@ export default function MoveList({
                           : ""
                       }`}
                     >
-                      {san}
+                      {look.notation === "figurine" ? figurine(san) : san}
                       {quality && (
                         <QualityIcon quality={quality} className="w-3.5" />
                       )}

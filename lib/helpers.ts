@@ -28,6 +28,20 @@ export function stepIndex(shown: number, total: number, delta: number) {
   return next >= total ? null : Math.max(0, next);
 }
 
+const FIGURINES: Record<string, string> = {
+  K: "\u2654",
+  Q: "\u2655",
+  R: "\u2656",
+  B: "\u2657",
+  N: "\u2658",
+};
+
+// "Nf3" becomes "\u2658f3". Pawn moves and castling are left as they are.
+export function figurine(san: string) {
+  const glyph = FIGURINES[san[0]];
+  return glyph ? glyph + san.slice(1) : san;
+}
+
 // Players count full moves, chess.js counts halves: ply 0 and 1 are move 1.
 export function moveNumber(ply: number) {
   return Math.floor(ply / 2) + 1;
