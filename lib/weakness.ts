@@ -1,7 +1,7 @@
 import type { Progress } from "./progress";
 import { PATTERNS } from "./puzzles";
 
-export type Weakness = { motif: string; name: string; count: number };
+type Weakness = { motif: string; name: string; count: number };
 
 // The ideas that keep costing the player, worst first. Counted for all time,
 // so clearing the practice deck does not hide a habit.

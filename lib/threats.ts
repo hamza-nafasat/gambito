@@ -12,7 +12,7 @@ export type Threat = {
   rating: number;
 };
 
-export function threatFrom(puzzle: Puzzle): Threat | null {
+function threatFrom(puzzle: Puzzle): Threat | null {
   const line = puzzle.moves.split(" ");
   if (line.length < 2) return null;
 

@@ -6,7 +6,7 @@ export type Kind = "patterns" | "technique" | "sacrifice" | "threats";
 
 // Where a round starts: the position, what is being asked of it, and how the
 // board should be set up.
-export type Round = {
+type Round = {
   fen: string;
   puzzle: Puzzle | null;
   threat: Threat | null;

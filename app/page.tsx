@@ -31,7 +31,6 @@ import {
 } from "@/lib/sounds";
 import { afterLesson, afterMistake } from "@/lib/schedule";
 import { controlById } from "@/lib/clock";
-import { motifOf } from "@/lib/motifs";
 import {
   serverSettings,
   settings as readSettings,
@@ -43,6 +42,8 @@ import {
   snapshot,
   subscribe,
   update,
+  blundersIn,
+  withBlunders,
   type Blunder,
   type Progress,
 } from "@/lib/progress";
@@ -501,50 +502,9 @@ export default function Home() {
     const mine = accuracyOf(playerColor === "white", lookup);
 
     // Keep the positions the player went wrong in, to ask again later.
-    const blunders = moves
-      .filter((move) => (move.color === "w") === (playerColor === "white"))
-      .map((move) => {
-        const before = lookup(move.before);
-        const after = lookup(move.after);
-        if (!before?.best || !after) return null;
-        const lost = Math.round(lostChance(move, before, after));
-        if (lost < 10) return null;
-        const position = new Chess(move.before);
-        const best = playUciMove(position, before.best);
-        return best
-          ? {
-              fen: move.before,
-              played: move.san,
-              best: best.san,
-              lost,
-              motif: motifOf(move.before, before.best),
-              streak: 0,
-              due: Date.now(),
-            }
-          : null;
-      })
-      .filter((entry) => entry !== null);
-
+    const blunders = blundersIn(moves, playerColor === "white", lookup);
     if (blunders.length > 0) {
-      update((current) => {
-        // The tally is kept for all time, so clearing the deck does not hide
-        // an idea that keeps going wrong.
-        const missed = { ...current.missed };
-        for (const blunder of blunders) {
-          if (!blunder.motif) continue;
-          missed[blunder.motif] = (missed[blunder.motif] ?? 0) + 1;
-        }
-        return {
-          ...current,
-          missed,
-          mistakes: [
-            ...blunders,
-            ...current.mistakes.filter(
-              (old) => !blunders.some((fresh) => fresh.fen === old.fen),
-            ),
-          ].slice(0, 30),
-        };
-      });
+      update((current) => withBlunders(current, blunders));
     }
 
     setEvals((current) => ({ ...current, ...found }));

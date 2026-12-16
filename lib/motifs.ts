@@ -69,16 +69,17 @@ function hits(game: Chess, from: string, mover: "w" | "b") {
 }
 
 // Pins and skewers a side holds: a line piece seeing through one enemy man to
-// another. Which of the two it is depends on which one is worth more.
+// another. Which of the two it is depends on which one is worth more. Keyed
+// by the pair of men, so the same line can be recognised after a move.
 function pierced(game: Chess, colour: "w" | "b") {
-  const found = new Set<string>();
+  const found = new Map<string, string>();
   for (const piece of men(game, colour)) {
     for (const step of STEPS[piece.type] ?? []) {
       const [near, far] = along(game, piece.square, step);
       if (!near || !far) continue;
       if (near.color === colour || far.color === colour) continue;
       const kind = VALUE[far.type] >= VALUE[near.type] ? "pin" : "skewer";
-      found.add(`${kind} ${near.square} ${far.square}`);
+      found.set(`${near.square} ${far.square}`, kind);
     }
   }
   return found;
@@ -103,7 +104,6 @@ export function motifOf(fen: string, uci: string) {
   const mover = game.turn();
   const enemy = mover === "w" ? "b" : "w";
   const before = pierced(game, mover);
-  const wasTrapped = trapped(new Chess(fen), enemy);
 
   let move;
   try {
@@ -132,8 +132,10 @@ export function motifOf(fen: string, uci: string) {
   );
   if (forked.length >= 2) return "fork";
 
-  const fresh = [...pierced(game, mover)].filter((line) => !before.has(line));
-  if (fresh.length > 0) return fresh[0].split(" ")[0];
+  // A pin or skewer only counts when this move is what made it.
+  for (const [line, kind] of pierced(game, mover)) {
+    if (!before.has(line)) return kind;
+  }
 
   if (move.captured) {
     const was = new Chess(fen);
@@ -150,7 +152,9 @@ export function motifOf(fen: string, uci: string) {
   }
 
   if (move.promotion) return "advancedPawn";
-  if (!wasTrapped && trapped(game, enemy)) return "trappedPiece";
+  if (trapped(game, enemy) && !trapped(new Chess(fen), enemy)) {
+    return "trappedPiece";
+  }
 
   // The piece left a line open behind it for someone else to use.
   const opened = STEPS.q.some((step) => {

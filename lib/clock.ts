@@ -1,6 +1,6 @@
 // Time controls for a game against the coach, and the per-puzzle limit in
 // Tactics. Seconds in, so the page only deals in whole numbers.
-export type TimeControl = { id: string; label: string; start: number; add: number };
+type TimeControl = { id: string; label: string; start: number; add: number };
 
 export const TIME_CONTROLS: TimeControl[] = [
   { id: "off", label: "No clock", start: 0, add: 0 },

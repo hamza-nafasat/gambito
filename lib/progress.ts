@@ -1,3 +1,10 @@
+import { Chess } from "chess.js";
+import type { Move } from "chess.js";
+import { playUciMove } from "./helpers";
+import { motifOf } from "./motifs";
+import { lostChance } from "./review";
+import type { Analysis } from "./stockfish";
+
 // What a learned line remembers: how many clean recalls in a row, and when
 // it should come round again.
 export type Learned = { streak: number; due: number };
@@ -28,7 +35,7 @@ export type Progress = {
 };
 
 // Where a new player starts before any puzzle has been solved.
-export const START_RATING = 1200;
+const START_RATING = 1200;
 
 const KEY = "gambito-progress";
 const OLD_KEY = "opensage-progress";
@@ -132,4 +139,52 @@ export function reset() {
   cache = EMPTY;
   clearProgress();
   for (const listener of listeners) listener();
+}
+
+// The positions a player went wrong in, kept so they can be asked again, each
+// carrying the idea behind the move that was missed.
+export function blundersIn(
+  moves: Move[],
+  white: boolean,
+  lookup: (fen: string) => Analysis | null,
+): Blunder[] {
+  const found: Blunder[] = [];
+
+  for (const move of moves) {
+    if ((move.color === "w") !== white) continue;
+    const before = lookup(move.before);
+    const after = lookup(move.after);
+    if (!before?.best || !after) continue;
+
+    const lost = Math.round(lostChance(move, before, after));
+    if (lost < 10) continue;
+
+    const best = playUciMove(new Chess(move.before), before.best);
+    if (!best) continue;
+    found.push({
+      fen: move.before,
+      played: move.san,
+      best: best.san,
+      lost,
+      motif: motifOf(move.before, before.best),
+      streak: 0,
+      due: Date.now(),
+    });
+  }
+  return found;
+}
+
+// A fresh set of mistakes folded into the record: the deck keeps the newest
+// thirty, and the tally of missed ideas is kept for all time, so clearing the
+// deck cannot hide a habit.
+export function withBlunders(current: Progress, fresh: Blunder[]): Progress {
+  const missed = { ...current.missed };
+  for (const blunder of fresh) {
+    if (!blunder.motif) continue;
+    missed[blunder.motif] = (missed[blunder.motif] ?? 0) + 1;
+  }
+  const kept = current.mistakes.filter(
+    (old) => !fresh.some((one) => one.fen === old.fen),
+  );
+  return { ...current, missed, mistakes: [...fresh, ...kept].slice(0, 30) };
 }

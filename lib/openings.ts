@@ -91,10 +91,6 @@ type Stats = { games: number; score?: number };
 const openingStats: Record<string, Stats> = stats;
 
 // How much master play a family has behind it.
-export function gamesOf(family: string) {
-  return openingStats[family]?.games ?? 0;
-}
-
 // How well a side scores in a family in master games, or null when the
 // database has too few games to say.
 export function strengthOf(family: string, side: Side) {
@@ -123,10 +119,6 @@ const GENERIC = new Set([
   "Amar Opening",
   "Queen's Gambit",
 ]);
-
-export function isGeneric(family: string) {
-  return GENERIC.has(family);
-}
 
 export type Sort = "played" | "strong";
 

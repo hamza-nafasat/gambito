@@ -268,22 +268,25 @@ export default function Tactics({
     const id = spotting ? "threats" : solving ? pattern : drill;
     const field = solving ? "patterns" : "drills";
 
+    // Only a clean solve counts as a win against the puzzle's own rating.
+    const moved = rated
+      ? nextRating(progress.rating, rated, progress.solves, won && clean)
+      : progress.rating;
+    setGained(moved - progress.rating);
+
     update((current) => {
-      const earned = won && clean;
-      const moved = rated
-        ? nextRating(current.rating, rated, current.solves, earned)
-        : current.rating;
-      setGained(moved - current.rating);
-      return {
+      const next = {
         ...current,
         rating: moved,
         solves: rated ? current.solves + 1 : current.solves,
-        ...(won && {
-          [field]: {
-            ...current[field],
-            [id]: afterLesson(current[field][id], clean),
-          },
-        }),
+      };
+      if (!won) return next;
+      return {
+        ...next,
+        [field]: {
+          ...current[field],
+          [id]: afterLesson(current[field][id], clean),
+        },
       };
     });
   }
