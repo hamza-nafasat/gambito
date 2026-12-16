@@ -139,7 +139,7 @@ export default function Home() {
   const [mode, setMode] = useState<Mode>("play");
   const [playerColor, setPlayerColor] = useState<Color>("white");
   const [orientation, setOrientation] = useState<Color>("white");
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [difficulty, setDifficulty] = useState<Difficulty>("hard");
   const [coachFamily, setCoachFamily] = useState("");
   const [coachVariationId, setCoachVariationId] = useState("");
   const [hintFamily, setHintFamily] = useState("");
