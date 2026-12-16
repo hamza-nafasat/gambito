@@ -29,7 +29,6 @@ export const PATTERNS: Pattern[] = [
   { id: "trappedPiece", name: "Trapped piece", group: "Tactics" },
   { id: "hangingPiece", name: "Hanging piece", group: "Tactics" },
   { id: "intermezzo", name: "In-between move", group: "Tactics" },
-  { id: "sacrifice", name: "Sacrifice", group: "Tactics" },
   { id: "quietMove", name: "Quiet move", group: "Tactics" },
   { id: "backRankMate", name: "Back-rank mate", group: "Mates" },
   { id: "smotheredMate", name: "Smothered mate", group: "Mates" },
