@@ -148,7 +148,6 @@ export default function Home() {
   const [hintTrapId, setHintTrapId] = useState("");
   const [hint, setHint] = useState<Hint | null>(null);
   // The engine's second and third choices, drawn faded behind the hint.
-  const [alternates, setAlternates] = useState<Hint[]>([]);
   // The pawn move waiting for a piece to be chosen.
   const [promotion, setPromotion] = useState<Hint | null>(null);
   const [message, setMessage] = useState("");
@@ -517,20 +516,17 @@ export default function Home() {
 
   function handleBack() {
     setHint(null);
-    setAlternates([]);
     setReviewIndex(stepIndex(shown, moves.length, -1));
   }
 
   function handleForward() {
     setHint(null);
-    setAlternates([]);
     setReviewIndex(stepIndex(shown, moves.length, 1));
   }
 
   // Jump to the position a move in the list led to.
   function showPly(ply: number) {
     setHint(null);
-    setAlternates([]);
     setReviewIndex(ply + 1 >= moves.length ? null : ply + 1);
   }
 
@@ -552,7 +548,6 @@ export default function Home() {
       const delta = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
       if (!delta) return;
       setHint(null);
-      setAlternates([]);
       setReviewIndex(stepIndex(shown, moves.length, delta));
     }
 
@@ -617,7 +612,6 @@ export default function Home() {
 
     play(game.isGameOver() ? "end" : soundFor(move));
     setHint(null);
-    setAlternates([]);
     setStats("");
     clearReview();
     countGame();
@@ -680,15 +674,12 @@ export default function Home() {
       // Line over: fall through and let the engine advise.
     }
 
-    // Everywhere else the hint is the engine's first choice at full strength,
-    // with its next two shown faded behind it.
+    // Everywhere else the hint is the engine's first choice at full strength.
     setThinking(true);
     const analysis = await evaluate(game.fen());
     setThinking(false);
-    const [first, ...rest] = analysis.lines;
-    const top = first?.uci ?? analysis.best;
+    const top = analysis.lines[0]?.uci ?? analysis.best;
     if (top) setHint(uciSquares(top));
-    setAlternates(rest.slice(0, 2).map((line) => uciSquares(line.uci)));
 
     if (mode === "beat") {
       const best = await bestReply(game.fen(), playerColor);
@@ -715,7 +706,6 @@ export default function Home() {
     game.reset();
     setReviewIndex(null);
     setHint(null);
-    setAlternates([]);
     setPromotion(null);
     setMessage("");
     setStats("");
@@ -796,7 +786,6 @@ export default function Home() {
     if (game.turn() !== playerColor[0]) game.undo();
     setReviewIndex(null);
     setHint(null);
-    setAlternates([]);
     setPromotion(null);
     setMessage("");
     clearReview();
@@ -988,7 +977,6 @@ export default function Home() {
                 fen={viewFen}
                 orientation={orientation}
                 hint={hint}
-                alternates={alternates}
                 lastMove={lastMove}
                 checkSquare={checkSquare}
                 marks={marks}

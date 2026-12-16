@@ -35,7 +35,6 @@ type Props = {
   fen: string;
   orientation: "white" | "black";
   hint: Square | null;
-  alternates?: Square[];
   lastMove: Square | null;
   checkSquare: string | null;
   marks: Mark[];
@@ -92,7 +91,6 @@ export default function Board({
   fen,
   orientation,
   hint,
-  alternates,
   lastMove,
   checkSquare,
   marks,
@@ -190,15 +188,9 @@ export default function Board({
           squareStyles,
           allowDragging: interactive,
           allowDrawingArrows: false,
-          // The engine's first choice in full colour, its next two faded.
+          // One arrow: the engine's first choice.
           arrows: hint
             ? [
-                ...(alternates ?? []).map((move) => ({
-                  startSquare: move.from,
-                  endSquare: move.to,
-                  color:
-                    "color-mix(in srgb, var(--color-primary) 38%, transparent)",
-                })),
                 {
                   startSquare: hint.from,
                   endSquare: hint.to,
