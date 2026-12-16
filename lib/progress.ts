@@ -12,6 +12,8 @@ export type Blunder = {
 
 export type Progress = {
   lines: Record<string, Learned>; // lessons finished in Learn mode
+  patterns: Record<string, Learned>; // tactical motifs practised
+  drills: Record<string, Learned>; // endgame technique practised
   traps: string[]; // traps set or escaped
   games: Record<string, number>; // games played per opening family
   accuracy: number[]; // the player's accuracy, one entry per reviewed game
@@ -22,6 +24,8 @@ const KEY = "opensage-progress";
 
 export const EMPTY: Progress = {
   lines: {},
+  patterns: {},
+  drills: {},
   traps: [],
   games: {},
   accuracy: [],

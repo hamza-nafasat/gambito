@@ -18,6 +18,7 @@ import ReviewPanel, { type Mistake } from "@/components/ReviewPanel";
 import ProgressSection from "@/components/ProgressSection";
 import IdeaCard from "@/components/IdeaCard";
 import CoachCard from "@/components/CoachCard";
+import Tactics from "@/components/Tactics";
 import Section from "@/components/Section";
 import Toggle from "@/components/Toggle";
 import {
@@ -932,6 +933,11 @@ export default function Home() {
 
   // Learn mode has nothing to teach without a line.
   const canStart = mode !== "learn" || Boolean(coachFamily || coachVariationId);
+
+  // Tactics is its own board and panel, with none of the opening machinery.
+  if (mode === "tactics") {
+    return <Tactics mode={mode} progress={progress} onMode={handleMode} />;
+  }
 
   const settings = (
     <Settings

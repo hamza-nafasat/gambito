@@ -1,6 +1,6 @@
 "use client";
 
-export type Mode = "play" | "learn" | "beat";
+export type Mode = "play" | "learn" | "beat" | "tactics";
 
 type Props = {
   label?: string;

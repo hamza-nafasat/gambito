@@ -51,6 +51,8 @@ export default function ProgressSection({
   const families = learnedFamilies(progress);
   const average = averageAccuracy(progress);
   const due = dueNow(progress);
+  const patterns = Object.keys(progress.patterns).length;
+  const drills = Object.keys(progress.drills).length;
 
   return (
     <div className="flex flex-col gap-4">
@@ -106,6 +108,18 @@ export default function ProgressSection({
               </span>
             </button>
           ))}
+        </div>
+      )}
+
+      {(patterns > 0 || drills > 0) && (
+        <div className="flex flex-col gap-1.5 rounded-2xl bg-white/5 p-3">
+          <p className="text-text-secondary text-[11px] font-semibold tracking-[0.06em] uppercase">
+            Tactics
+          </p>
+          <p className="text-sm">
+            {patterns} pattern{patterns === 1 ? "" : "s"} practised ·{" "}
+            {drills} drill{drills === 1 ? "" : "s"} won
+          </p>
         </div>
       )}
 

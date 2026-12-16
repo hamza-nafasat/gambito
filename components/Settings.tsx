@@ -24,7 +24,7 @@ import { trapsFor } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
 
 type Props = {
-  mode: Mode;
+  mode: BoardMode;
   playerColor: "white" | "black";
   difficulty: Difficulty;
   coachFamily: string;
@@ -55,13 +55,16 @@ function trapItems(side: Side, family: string): PickerItem[] {
   }));
 }
 
-const LINE_LABEL: Record<Mode, string> = {
+// Tactics has no opening to pick, so it never reaches this panel.
+type BoardMode = Exclude<Mode, "tactics">;
+
+const LINE_LABEL: Record<BoardMode, string> = {
   play: "Coach plays",
   learn: "Line to learn",
   beat: "Opening to beat",
 };
 
-const SIDE_LABEL: Record<Mode, string> = {
+const SIDE_LABEL: Record<BoardMode, string> = {
   play: "Play as",
   learn: "Side to learn",
   beat: "Play as",
@@ -142,6 +145,7 @@ export default function Settings(props: Props) {
           { value: "play", label: "Play" },
           { value: "learn", label: "Learn" },
           { value: "beat", label: "Beat" },
+          { value: "tactics", label: "Tactics" },
         ]}
         onChange={(value) => props.onMode(value as Mode)}
       />
