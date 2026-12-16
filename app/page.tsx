@@ -1119,12 +1119,6 @@ export default function Home() {
         open={lookOpen}
         settings={look}
         sound={sound}
-        engine={{
-          difficulty,
-          recall,
-          onDifficulty: setDifficulty,
-          onRecall: setRecall,
-        }}
         onClose={() => setLookOpen(false)}
         onSound={setSoundOn}
       />
