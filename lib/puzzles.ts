@@ -1,11 +1,15 @@
-import data from "@/data/patterns.json";
+import patternData from "@/data/patterns.json";
+import sacrificeData from "@/data/sacrifices.json";
 
 // A puzzle from the Lichess database: the first move of `moves` is the
 // opponent's blunder, played for you, and the rest is the answer.
 export type Puzzle = { fen: string; moves: string; rating: number };
 export type Band = "easy" | "medium" | "hard";
 
-const puzzles = data as Record<string, Puzzle[]>;
+const puzzles = { ...patternData, ...sacrificeData } as Record<
+  string,
+  Puzzle[]
+>;
 
 export type Pattern = { id: string; name: string; group: string };
 
@@ -50,8 +54,85 @@ export const PATTERNS: Pattern[] = [
   { id: "queenRookEndgame", name: "Queen and rook endings", group: "Endgames" },
 ];
 
+// Giving material away on purpose: what you part with, and what it buys.
+export type Sacrifice = { id: string; name: string; note: string };
+
+export const SACRIFICES: Sacrifice[] = [
+  {
+    id: "queenSac",
+    name: "Queen sacrifice",
+    note: "Hand over the queen when the forced line brings back more than it costs.",
+  },
+  {
+    id: "rookSac",
+    name: "Rook sacrifice",
+    note: "A rook for the lines and squares that tear the king's cover open.",
+  },
+  {
+    id: "exchangeSac",
+    name: "Exchange sacrifice",
+    note: "Rook for a bishop or knight, paid back in squares and activity.",
+  },
+  {
+    id: "minorSac",
+    name: "Bishop or knight sacrifice",
+    note: "A piece for an attack the defence has no time to answer.",
+  },
+  {
+    id: "pawnSac",
+    name: "Pawn sacrifice",
+    note: "A pawn for a file, a diagonal or the tempo that decides it.",
+  },
+  {
+    id: "sacMate",
+    name: "Sacrifice for mate",
+    note: "Material stops counting once the mate is forced.",
+  },
+  {
+    id: "sacAttraction",
+    name: "Drag the king out",
+    note: "Offer a piece to pull the king onto a square where it is lost.",
+  },
+  {
+    id: "sacDeflection",
+    name: "Pull the defender away",
+    note: "Offer material to the piece holding the defence together.",
+  },
+  {
+    id: "sacClearance",
+    name: "Clear the way",
+    note: "Give a piece away so the line or square behind it opens.",
+  },
+  {
+    id: "sacInterference",
+    name: "Cut the defence",
+    note: "Drop a piece in the defender's path, free to be taken.",
+  },
+  {
+    id: "sacPromotion",
+    name: "Clear a path for the pawn",
+    note: "Pay with a piece so the pawn goes through and queens.",
+  },
+  {
+    id: "sacF7",
+    name: "Strike at f7",
+    note: "The classic blow at the weakest square around an uncastled king.",
+  },
+  {
+    id: "sacKingside",
+    name: "Kingside attack",
+    note: "Rip the cover off the king and bring everything to it.",
+  },
+];
+
 export function patternName(id: string) {
-  return PATTERNS.find((pattern) => pattern.id === id)?.name ?? id;
+  const pattern = PATTERNS.find((entry) => entry.id === id);
+  if (pattern) return pattern.name;
+  return SACRIFICES.find((entry) => entry.id === id)?.name ?? id;
+}
+
+export function sacrificeNote(id: string) {
+  return SACRIFICES.find((entry) => entry.id === id)?.note ?? "";
 }
 
 const BANDS: Record<Band, [number, number]> = {
@@ -79,4 +160,8 @@ export function pickPuzzle(id: string, band: Band, seen: string[]) {
 // Every motif with a puzzle in that band, for the picker.
 export function patternsIn(band: Band) {
   return PATTERNS.filter((pattern) => puzzlesFor(pattern.id, band).length > 0);
+}
+
+export function sacrificesIn(band: Band) {
+  return SACRIFICES.filter((entry) => puzzlesFor(entry.id, band).length > 0);
 }

@@ -117,7 +117,7 @@ export default function ProgressSection({
             Tactics
           </p>
           <p className="text-sm">
-            {patterns} pattern{patterns === 1 ? "" : "s"} practised ·{" "}
+            {patterns} motif{patterns === 1 ? "" : "s"} practised ·{" "}
             {drills} drill{drills === 1 ? "" : "s"} won
           </p>
         </div>

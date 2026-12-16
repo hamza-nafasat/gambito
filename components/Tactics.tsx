@@ -25,7 +25,13 @@ import {
   verdictFor,
   type Verdict,
 } from "@/lib/drills";
-import { patternName, pickPuzzle, type Band, type Puzzle } from "@/lib/puzzles";
+import {
+  patternName,
+  pickPuzzle,
+  sacrificeNote,
+  type Band,
+  type Puzzle,
+} from "@/lib/puzzles";
 import { evaluate, getBestMove } from "@/lib/stockfish";
 import type { Score } from "@/lib/stockfish";
 import { afterLesson } from "@/lib/schedule";
@@ -53,7 +59,8 @@ export default function Tactics({ mode, progress, onMode }: Props) {
   const [game] = useState(() => new Chess());
   const [fen, setFen] = useState(game.fen());
   const [kind, setKind] = useState<Kind>("patterns");
-  const [band, setBand] = useState<Band>("easy");
+  const [band, setBand] = useState<Band>("hard");
+  // The motif being solved: a pattern or a sacrifice, never both at once.
   const [pattern, setPattern] = useState("");
   const [drill, setDrill] = useState("");
   const [started, setStarted] = useState(false);
@@ -89,7 +96,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
   const force = useRef(0);
 
   const solution = puzzle ? puzzle.moves.split(" ") : [];
-  const solving = kind === "patterns";
+  const solving = kind !== "technique";
   const yourTurn = solving ? step % 2 === 1 : game.turn() === "w";
   const lastMove = game.history({ verbose: true }).at(-1) ?? null;
   const ready = solving ? Boolean(pattern) : Boolean(drill);
@@ -331,6 +338,13 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     return `${mate}${left} move${left === 1 ? "" : "s"} left`;
   }
 
+  // Pattern ids and sacrifice ids are different lists, so the pick is dropped
+  // when you switch between them.
+  function changeKind(next: Kind) {
+    setKind(next);
+    setPattern("");
+  }
+
   const setup = (
     <TacticsSetup
       mode={mode}
@@ -340,7 +354,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
       drill={drill}
       progress={progress}
       onMode={onMode}
-      onKind={setKind}
+      onKind={changeKind}
       onBand={setBand}
       onPattern={setPattern}
       onDrill={setDrill}
@@ -387,6 +401,11 @@ export default function Tactics({ mode, progress, onMode }: Props) {
               </div>
 
               <p className="text-center text-sm font-medium">{status()}</p>
+              {kind === "sacrifice" && (
+                <p className="text-text-secondary text-center text-xs">
+                  {sacrificeNote(pattern)}
+                </p>
+              )}
               <CoachCard you={note} coach="" />
 
               <div className="mt-auto flex flex-col gap-2">
@@ -407,7 +426,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
                     />
                   )}
                   <PanelButton
-                    label={solving ? "Change pattern" : "Change drill"}
+                    label={solving ? "Change motif" : "Change drill"}
                     onClick={leave}
                   />
                 </div>

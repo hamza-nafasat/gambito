@@ -3,10 +3,16 @@
 import Picker from "./Picker";
 import Segmented, { type Mode } from "./Segmented";
 import { DRILLS, drillById } from "@/lib/drills";
-import { patternsIn, puzzlesFor, type Band } from "@/lib/puzzles";
+import {
+  patternsIn,
+  puzzlesFor,
+  sacrificeNote,
+  sacrificesIn,
+  type Band,
+} from "@/lib/puzzles";
 import type { Progress } from "@/lib/progress";
 
-export type Kind = "patterns" | "technique";
+export type Kind = "patterns" | "technique" | "sacrifice";
 
 type Props = {
   mode: Mode;
@@ -25,11 +31,13 @@ type Props = {
 export default function TacticsSetup(props: Props) {
   const { kind, band, progress } = props;
 
-  const patterns = patternsIn(band).map((pattern) => ({
-    id: pattern.id,
-    name: pattern.name,
-    tag: `${puzzlesFor(pattern.id, band).length} puzzles`,
-    done: Boolean(progress.patterns[pattern.id]),
+  const motifs = (
+    kind === "sacrifice" ? sacrificesIn(band) : patternsIn(band)
+  ).map((motif) => ({
+    id: motif.id,
+    name: motif.name,
+    tag: `${puzzlesFor(motif.id, band).length} puzzles`,
+    done: Boolean(progress.patterns[motif.id]),
   }));
 
   const drills = DRILLS.map((drill) => ({
@@ -58,11 +66,12 @@ export default function TacticsSetup(props: Props) {
         options={[
           { value: "patterns", label: "Patterns" },
           { value: "technique", label: "Technique" },
+          { value: "sacrifice", label: "Sacrifices" },
         ]}
         onChange={(value) => props.onKind(value as Kind)}
       />
 
-      {kind === "patterns" ? (
+      {kind !== "technique" ? (
         <>
           <Segmented
             label="Difficulty"
@@ -75,15 +84,19 @@ export default function TacticsSetup(props: Props) {
             onChange={(value) => props.onBand(value as Band)}
           />
           <Picker
-            label="Pattern"
+            label={kind === "sacrifice" ? "Sacrifice" : "Pattern"}
             value={props.pattern}
-            items={patterns}
-            emptyLabel="Pick a pattern"
+            items={motifs}
+            emptyLabel={
+              kind === "sacrifice" ? "Pick a sacrifice" : "Pick a pattern"
+            }
             onChange={props.onPattern}
           />
           <p className="text-text-secondary text-sm">
-            Real positions from games. The opponent goes wrong, then you find
-            the move that punishes it.
+            {kind === "sacrifice"
+              ? sacrificeNote(props.pattern) ||
+                "Positions where the winning move gives material away. Find what the sacrifice buys."
+              : "Real positions from games. The opponent goes wrong, then you find the move that punishes it."}
           </p>
         </>
       ) : (
