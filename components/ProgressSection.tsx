@@ -60,7 +60,7 @@ export default function ProgressSection({
         {[
           ["Games", String(gamesPlayed(progress))],
           ["Lines", String(Object.keys(progress.lines).length)],
-          ["Accuracy", average ? `${average.toFixed(0)}%` : "—"],
+          ["Accuracy", average ? `${average.toFixed(0)}%` : "Not yet"],
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl bg-white/5 py-2.5">
             <p className="text-text-secondary text-[11px] tracking-[0.06em] uppercase">

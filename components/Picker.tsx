@@ -185,7 +185,7 @@ export default function Picker({
             )}
             {cut && (
               <p className="text-text-secondary px-3 py-2 text-xs">
-                Showing {shown.length} of {items.length} — keep typing to narrow
+                Showing {shown.length} of {items.length}. Keep typing to narrow.
                 it down.
               </p>
             )}

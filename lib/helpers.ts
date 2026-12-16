@@ -1,4 +1,4 @@
-import type { Chess } from "chess.js";
+import { Chess } from "chess.js";
 
 // Stockfish speaks UCI ("e7e8q"), chess.js wants from/to/promotion.
 export function playUciMove(game: Chess, uci: string) {
@@ -65,6 +65,12 @@ export function toMovePairs(history: string[]) {
 }
 
 // Square of the king that is to move, for the check highlight.
+// The king's square when it is in check, for the glow on the board.
+export function checkIn(fen: string) {
+  const position = new Chess(fen);
+  return position.isCheck() ? kingSquare(position) : null;
+}
+
 export function kingSquare(game: Chess) {
   const color = game.turn();
   for (const row of game.board()) {

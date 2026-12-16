@@ -6,15 +6,21 @@ import type { Move, Square } from "chess.js";
 import Board from "./Board";
 import BoardFrame from "./BoardFrame";
 import CoachCard from "./CoachCard";
+import HintButton from "./HintButton";
+import IconButton from "./IconButton";
+import MoveList from "./MoveList";
 import PanelButton from "./PanelButton";
 import StartButton from "./StartButton";
 import TacticsSetup, { type Kind } from "./TacticsSetup";
 import BoardSettings from "./BoardSettings";
 import type { Mode } from "./Segmented";
+import { BackIcon, ForwardIcon } from "./Icons";
 import {
+  checkIn,
   isPromotion,
-  kingSquare,
+  moveNumber,
   playUciMove,
+  stepIndex,
   uciSquares,
 } from "@/lib/helpers";
 import {
@@ -33,7 +39,7 @@ import {
   type Puzzle,
 } from "@/lib/puzzles";
 import { classify } from "@/lib/review";
-import type { Mark } from "@/lib/review";
+import type { Mark, Quality } from "@/lib/review";
 import { evaluate, getBestMove } from "@/lib/stockfish";
 import type { Analysis, Score } from "@/lib/stockfish";
 import { afterLesson } from "@/lib/schedule";
@@ -79,8 +85,12 @@ export default function Tactics({ mode, progress, onMode }: Props) {
   const [hint, setHint] = useState<Spot | null>(null);
   const [promotion, setPromotion] = useState<Spot | null>(null);
   const [shake, setShake] = useState(0);
-  // The mark on the move you just played, as the other modes show it.
+  // The mark on the move you just played, as the other modes show it, and
+  // one mark per ply for the move list.
   const [marks, setMarks] = useState<Mark[]>([]);
+  const [qualities, setQualities] = useState<(Quality | null)[]>([]);
+  // Which ply the board is showing while you look back, or null when live.
+  const [viewIndex, setViewIndex] = useState<number | null>(null);
   const [lookOpen, setLookOpen] = useState(false);
   const sound = useSyncExternalStore(subscribeSound, soundOn, serverSound);
   const look = useSyncExternalStore(
@@ -105,9 +115,16 @@ export default function Tactics({ mode, progress, onMode }: Props) {
   const solution = puzzle ? puzzle.moves.split(" ") : [];
   const solving = kind !== "technique";
   const yourTurn = solving ? step % 2 === 1 : game.turn() === "w";
-  const lastMove = game.history({ verbose: true }).at(-1) ?? null;
   const ready = solving ? Boolean(pattern) : Boolean(drill);
   const live = started && !over;
+
+  // The board shows an earlier move while you look back, the live one otherwise.
+  const moves = game.history({ verbose: true });
+  const browsing = viewIndex !== null;
+  const shown = viewIndex ?? moves.length;
+  const shownMove = shown > 0 ? moves[shown - 1] : null;
+  const viewFen = browsing ? (shownMove?.after ?? startFen) : fen;
+  const lastMove = shownMove ?? null;
 
   // The opponent's moves come from the puzzle's own line, a beat behind so you
   // see them played.
@@ -118,6 +135,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
       const move = playUciMove(game, line[step]);
       if (move) play(soundFor(move));
       setFen(game.fen());
+      setViewIndex(null);
       setStep(step + 1);
     }, REPLY_DELAY);
     return () => clearTimeout(timer);
@@ -145,6 +163,8 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     setNote(null);
     setHint(null);
     setMarks([]);
+    setQualities([]);
+    setViewIndex(null);
     setPromotion(null);
     setOver("");
     setClean(true);
@@ -155,6 +175,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
       if (!next) return;
       seen.current = [...seen.current, next.fen].slice(-30);
       game.load(next.fen);
+      setStartFen(next.fen);
       setPuzzle(next);
       setStep(0);
       setTarget(null);
@@ -191,11 +212,15 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     }));
   }
 
-  // The same drill position again, which is how technique sinks in.
+  // The same position again, which is how both puzzles and technique sink in.
   function retry() {
-    setMarks([]);
     if (!startFen) return;
     game.load(startFen);
+    setMarks([]);
+    setQualities([]);
+    setViewIndex(null);
+    setHint(null);
+    setStep(0);
     setLeft(drillById(drill)?.budget ?? 0);
     setNote(null);
     setOver("");
@@ -217,10 +242,11 @@ export default function Tactics({ mode, progress, onMode }: Props) {
       game.undo();
       setFen(game.fen());
       setMarks([]);
-      refuse("Not the move here. Look again at what is loose.");
+      setQualities((list) => list.slice(0, game.history().length));
+      refuse("Not that one. Look again.");
       return;
     }
-    setNote({ text: "Right — that is the idea.", tone: "good" });
+    setNote({ text: "That is it.", tone: "good" });
     const next = step + 1;
     setStep(next);
     if (mated || next >= solution.length) finish(true);
@@ -236,7 +262,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
       return;
     }
     if (game.isStalemate()) {
-      setNote({ text: "Stalemate — the king needs a square.", tone: "bad" });
+      setNote({ text: "Stalemate. The king needed a square.", tone: "bad" });
       finish(false);
       return;
     }
@@ -270,31 +296,33 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     // The only way to lose a won ending is to let the piece go or to let the
     // position fizzle out.
     if (mating(game.fen()) < force.current) {
-      setNote({ text: "That drops the piece doing the mating.", tone: "bad" });
+      setNote({ text: "That lets go of the piece you mate with.", tone: "bad" });
       finish(false);
       return;
     }
     if (game.isDraw() || game.isStalemate()) {
-      setNote({ text: "Drawn — the win has gone.", tone: "bad" });
+      setNote({ text: "That is a draw. The win has gone.", tone: "bad" });
       finish(false);
     }
   }
 
-  async function mark(move: Move) {
-    const before = facing.current;
-    if (!before) return;
+  async function mark(move: Move, ply: number) {
+    const seenFrom = facing.current;
+    if (!seenFrom) return;
     const after = await evaluate(game.fen());
-    setMarks([
-      {
-        from: move.from,
-        to: move.to,
-        quality: classify(move, before, after, false),
-      },
-    ]);
+    // The move may have been taken back while the engine was thinking.
+    if (ply >= game.history().length) return;
+    const quality = classify(move, seenFrom, after, false);
+    setMarks([{ from: move.from, to: move.to, quality }]);
+    setQualities((list) => {
+      const next = [...list];
+      next[ply] = quality;
+      return next;
+    });
   }
 
   function tryMove(from: string, to: string, piece: string) {
-    if (!live || !yourTurn || thinking) return false;
+    if (!live || !yourTurn || thinking || browsing) return false;
     let move;
     try {
       move = game.move({ from, to, promotion: piece });
@@ -305,7 +333,8 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     play(soundFor(move));
     setFen(game.fen());
     setHint(null);
-    void mark(move);
+    setViewIndex(null);
+    void mark(move, game.history().length - 1);
     const mated = game.isCheckmate();
     if (solving)
       answerPuzzle(move.from + move.to + (move.promotion ?? ""), mated);
@@ -338,15 +367,33 @@ export default function Tactics({ mode, progress, onMode }: Props) {
       .map((move) => ({ to: move.to, capture: Boolean(move.captured) }));
   }
 
-  function showAnswer() {
-    const uci = solution[step];
-    if (!uci) return;
-    setHint(uciSquares(uci));
+  // In a puzzle the hint is the move the line asks for; in a drill it is the
+  // engine's choice, since any legal move is allowed there.
+  async function showHint() {
+    if (!live || !yourTurn) return;
     setClean(false);
+    if (solving) {
+      const uci = solution[step];
+      if (uci) setHint(uciSquares(uci));
+      return;
+    }
+    const best = await getBestMove(game.fen(), "hard");
+    if (best) setHint(uciSquares(best));
+  }
+
+  function jump(delta: number) {
+    setViewIndex(stepIndex(shown, moves.length, delta));
+  }
+
+  // Picking the last move means going back to the live position.
+  function showPly(ply: number) {
+    setViewIndex(ply + 1 >= moves.length ? null : ply + 1);
   }
 
   function leave() {
     setStarted(false);
+    setQualities([]);
+    setViewIndex(null);
     setOver("");
     setNote(null);
     setHint(null);
@@ -354,12 +401,13 @@ export default function Tactics({ mode, progress, onMode }: Props) {
   }
 
   function status() {
+    if (browsing) return `Looking back at move ${moveNumber(shown - 1)}.`;
     if (over === "won") return solving ? "Solved." : "Drill complete.";
     if (over === "lost") return "Not this time.";
     if (!yourTurn) return "…";
     if (solving) {
       const side = orientation === "white" ? "White" : "Black";
-      return `${side} to move — find the ${patternName(pattern).toLowerCase()}.`;
+      return `${side} to move. Find the best move.`;
     }
     const fresh = game.history().length === 0;
     const mate = fresh && target ? `Mate in ${target} · ` : "";
@@ -395,16 +443,16 @@ export default function Tactics({ mode, progress, onMode }: Props) {
         <div className="-mx-4 sm:mx-auto sm:w-full sm:max-w-xl lg:mx-0 lg:w-full lg:max-w-none">
           <BoardFrame onSettings={() => setLookOpen(true)}>
             <Board
-              fen={fen}
+              fen={viewFen}
               orientation={orientation}
               hint={hint}
               lastMove={
                 lastMove ? { from: lastMove.from, to: lastMove.to } : null
               }
-              checkSquare={game.isCheck() ? kingSquare(game) : null}
-              marks={look.qualityIcons ? marks : []}
+              checkSquare={checkIn(viewFen)}
+              marks={look.qualityIcons && !browsing ? marks : []}
               shake={shake}
-              interactive={Boolean(live && yourTurn && !thinking)}
+              interactive={Boolean(live && yourTurn && !thinking && !browsing)}
               promotion={promotion}
               movesFrom={movesFrom}
               onDrop={handleDrop}
@@ -436,27 +484,45 @@ export default function Tactics({ mode, progress, onMode }: Props) {
               )}
               <CoachCard you={note} coach="" />
 
-              <div className="mt-auto flex flex-col gap-2">
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-center gap-2">
+                  <IconButton
+                    label="Previous move"
+                    onClick={() => jump(-1)}
+                    disabled={shown === 0}
+                  >
+                    <BackIcon />
+                  </IconButton>
+                  <IconButton
+                    label="Next move"
+                    onClick={() => jump(1)}
+                    disabled={!browsing}
+                  >
+                    <ForwardIcon />
+                  </IconButton>
+                </div>
+                {live && (
+                  <HintButton thinking={thinking} onClick={showHint} />
+                )}
+              </div>
+
+              <MoveList
+                history={game.history()}
+                current={shown - 1}
+                qualities={look.qualityIcons ? qualities : []}
+                onSelect={showPly}
+              />
+
+              <div className="flex flex-col gap-2">
                 {over && (
                   <StartButton
                     label={solving ? "Next puzzle" : "Another position"}
                     onClick={begin}
                   />
                 )}
-                {!over && solving && (
-                  <PanelButton label="Show me" onClick={showAnswer} />
-                )}
                 <div className="flex gap-2">
-                  {!solving && (
-                    <PanelButton
-                      label={over ? "Try again" : "Restart"}
-                      onClick={retry}
-                    />
-                  )}
-                  <PanelButton
-                    label={solving ? "Change motif" : "Change drill"}
-                    onClick={leave}
-                  />
+                  <PanelButton label="Retry" onClick={retry} />
+                  <PanelButton label="Reset" onClick={leave} />
                 </div>
               </div>
             </div>

@@ -83,8 +83,8 @@ import {
 import { bestReply, describeStats } from "@/lib/explorer";
 import {
   bookMoveAt,
+  checkIn,
   isPromotion,
-  kingSquare,
   moveNumber,
   playUciMove,
   stepIndex,
@@ -127,11 +127,6 @@ function messageFor(choice: Choice, history: string[], playerColor: Color) {
 }
 
 const START_FEN = new Chess().fen();
-
-function checkIn(fen: string) {
-  const position = new Chess(fen);
-  return position.isCheck() ? kingSquare(position) : null;
-}
 
 export default function Home() {
   const [game] = useState(() => new Chess());

@@ -92,14 +92,14 @@ export function verdictFor(
     after.mate != null &&
     after.mate > 0 &&
     after.mate < before.mate;
-  if (closer) return { text: "Good — the mate is a move closer.", tone: "good" };
+  if (closer) return { text: "Good. The mate is a move closer.", tone: "good" };
 
   if (roomAfter < roomBefore) {
     const squares = `${roomAfter} square${roomAfter === 1 ? "" : "s"}`;
-    return { text: `Good — the king is down to ${squares}.`, tone: "good" };
+    return { text: `Good. The king is down to ${squares}.`, tone: "good" };
   }
   if (roomAfter > roomBefore) {
     return { text: `That gives the king room: ${roomAfter} squares now.`, tone: "note" };
   }
-  return { text: "No change — the king's box is the same size.", tone: "note" };
+  return { text: "No change. The king's box is the same size.", tone: "note" };
 }

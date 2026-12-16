@@ -136,7 +136,7 @@ export const ANY_SACRIFICE = "anySac";
 
 export function sacrificeNote(id: string) {
   if (id === ANY_SACRIFICE) {
-    return "Every kind of sacrifice, drawn at random. You are not told what the idea is.";
+    return "A mix of every kind of sacrifice. You will not be told which one it is.";
   }
   return SACRIFICES.find((entry) => entry.id === id)?.note ?? "";
 }

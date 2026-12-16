@@ -136,7 +136,7 @@
     "plan": "Trade the dark-squared bishop, then play ...d5 or ...d6 and ...e5 for a comfortable, equal game."
   },
   "King's Indian Defense": {
-    "idea": "Black hands White the whole centre, then attacks it — and later the king — from a fianchettoed fortress.",
+    "idea": "Black hands White the whole centre, then attacks it from a fianchettoed fortress, and goes for the king later.",
     "plan": "Castle, close the centre with ...e5, and storm the kingside with ...f5, ...g5 and ...f4 while White breaks through on the queenside."
   },
   "Grünfeld Defense": {
@@ -152,7 +152,7 @@
     "plan": "Fianchetto, castle, and push ...b5 on the queenside while White attacks with e4 and f4 in the centre."
   },
   "Benko Gambit": {
-    "idea": "Black gives a wing pawn for lasting pressure down the half-open a- and b-files — the clearest long-term compensation in the openings.",
+    "idea": "Black gives a wing pawn for lasting pressure down the half-open a and b files. Few openings pay a pawn back so clearly.",
     "plan": "Fianchetto, double rooks on the queenside, and press the a2 and b2 pawns; the pressure lasts into the endgame."
   },
   "Blumenfeld Countergambit": {
@@ -161,7 +161,7 @@
   },
   "Dutch Defense": {
     "idea": "Black grabs kingside space with ...f5 and plays for an attack, accepting a slightly loose king.",
-    "plan": "Pick a set-up — Leningrad with ...g6, Stonewall with ...d5 and ...e6, or Classical with ...e6 and ...d6 — and attack down the f-file."
+    "plan": "Pick a set-up, Leningrad with ...g6, Stonewall with ...d5 and ...e6, or Classical with ...e6 and ...d6, then attack down the f-file."
   },
   "English Opening": {
     "idea": "White takes the centre from the side, controlling d5 with a pawn and keeping every structure available.",
