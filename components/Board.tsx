@@ -56,7 +56,8 @@ const LAST = {
 };
 const LAST_TO = {
   ...LAST,
-  boxShadow: "inset 0 0 0 3px color-mix(in srgb, var(--color-square-last) 70%, transparent)",
+  boxShadow:
+    "inset 0 0 0 3px color-mix(in srgb, var(--color-square-last) 70%, transparent)",
 };
 const CHECK = {
   background:
@@ -73,14 +74,12 @@ const CAPTURE = {
   animation: "pop 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2)",
 };
 
-const FILES = "abcdefgh";
-
-// A square's name is written in the colour of the opposite square, the way a
-// printed diagram marks its edges.
-function labelOn(square: string, light: string, dark: string) {
-  const isLight = (FILES.indexOf(square[0]) + Number(square[1])) % 2 === 0;
-  return isLight ? dark : light;
-}
+// A square's name, in black on every square, with a hairline of light under
+// it so it still reads on the darker squares.
+const LABEL = {
+  color: "#000000",
+  textShadow: "0 1px 0 rgba(255,255,255,0.28)",
+};
 
 export default function Board({
   fen,
@@ -114,7 +113,9 @@ export default function Board({
   const frame = useRef<HTMLDivElement>(null);
   // The square tapped first, for moving by clicks instead of dragging. It is
   // stored with its position, so a pick never carries over to the next move.
-  const [pick, setPick] = useState<{ square: string; fen: string } | null>(null);
+  const [pick, setPick] = useState<{ square: string; fen: string } | null>(
+    null,
+  );
   const picked = pick && pick.fen === fen && interactive ? pick.square : null;
 
   // Nudge the board when a move is refused. Animating straight on the element
@@ -188,7 +189,8 @@ export default function Board({
                 ...(alternates ?? []).map((move) => ({
                   startSquare: move.from,
                   endSquare: move.to,
-                  color: "color-mix(in srgb, var(--color-primary) 38%, transparent)",
+                  color:
+                    "color-mix(in srgb, var(--color-primary) 38%, transparent)",
                 })),
                 {
                   startSquare: hint.from,
@@ -217,8 +219,8 @@ export default function Board({
               {children}
               {look.coordinates === "squares" && (
                 <span
-                  className="pointer-events-none absolute right-[3px] bottom-[1px] text-[8px] leading-none font-medium tracking-tight select-none sm:text-[10px]"
-                  style={{ color: labelOn(square, light, dark), opacity: 0.75 }}
+                  className="pointer-events-none absolute right-[3px] bottom-[2px] text-[9px] leading-none font-bold tracking-tight select-none sm:text-[11px]"
+                  style={LABEL}
                 >
                   {square}
                 </span>
@@ -267,5 +269,4 @@ export default function Board({
       )}
     </div>
   );
-
 }
