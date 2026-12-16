@@ -10,12 +10,14 @@ import {
   type Blunder,
   type Progress,
 } from "@/lib/progress";
-import { dueNow } from "@/lib/schedule";
+import { dueMistakes, dueNow } from "@/lib/schedule";
+import { weaknesses } from "@/lib/weakness";
 
 type Props = {
   progress: Progress;
   onReview: (id: string) => void;
   onDrill: (blunder: Blunder) => void;
+  onPractise: (motif: string) => void;
   onReset: () => void;
 };
 
@@ -45,6 +47,7 @@ export default function ProgressSection({
   progress,
   onReview,
   onDrill,
+  onPractise,
   onReset,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
@@ -53,11 +56,14 @@ export default function ProgressSection({
   const due = dueNow(progress);
   const patterns = Object.keys(progress.patterns).length;
   const drills = Object.keys(progress.drills).length;
+  const waiting = dueMistakes(progress);
+  const weak = weaknesses(progress);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-3 gap-2 text-center">
+      <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
         {[
+          ["Rating", String(progress.rating)],
           ["Games", String(gamesPlayed(progress))],
           ["Lines", String(Object.keys(progress.lines).length)],
           ["Accuracy", average ? `${average.toFixed(0)}%` : "Not yet"],
@@ -90,12 +96,39 @@ export default function ProgressSection({
         </div>
       )}
 
+      {weak.length > 0 && (
+        <div className="flex flex-col gap-1.5 rounded-2xl bg-white/5 p-3">
+          <p className="text-text-secondary text-[11px] font-semibold tracking-[0.06em] uppercase">
+            What keeps costing you
+          </p>
+          {weak.map((entry) => (
+            <button
+              key={entry.motif}
+              type="button"
+              onClick={() => onPractise(entry.motif)}
+              className="focus-visible:ring-primary/70 flex items-center gap-2 rounded-lg px-2 py-1 text-left text-sm transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:outline-none"
+            >
+              <span className="font-medium">{entry.name}</span>
+              <span className="text-text-secondary ml-auto text-xs tabular-nums">
+                {entry.count} missed
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {progress.mistakes.length > 0 && (
         <div className="flex flex-col gap-1.5 rounded-2xl bg-white/5 p-3">
           <p className="text-text-secondary text-[11px] font-semibold tracking-[0.06em] uppercase">
-            Your mistakes · {progress.mistakes.length}
+            Your mistakes · {waiting.length} due
           </p>
-          {progress.mistakes.slice(0, 3).map((blunder) => (
+          {waiting.length === 0 && (
+            <p className="text-text-secondary text-sm">
+              All {progress.mistakes.length} are resting. Each one comes back
+              on its own day.
+            </p>
+          )}
+          {waiting.slice(0, 3).map((blunder) => (
             <button
               key={blunder.fen}
               type="button"

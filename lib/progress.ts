@@ -2,12 +2,16 @@
 // it should come round again.
 export type Learned = { streak: number; due: number };
 
-// A position you went wrong in, kept so it can be asked again.
+// A position you went wrong in, kept so it can be asked again. It is
+// scheduled like a learned line, so answering it once does not retire it.
 export type Blunder = {
   fen: string;
   played: string;
   best: string;
   lost: number;
+  motif: string; // the idea behind the move you missed
+  streak: number;
+  due: number;
 };
 
 export type Progress = {
@@ -18,7 +22,13 @@ export type Progress = {
   games: Record<string, number>; // games played per opening family
   accuracy: number[]; // the player's accuracy, one entry per reviewed game
   mistakes: Blunder[]; // positions to practise, worst first
+  rating: number; // the player's puzzle rating
+  solves: number; // puzzles answered, right or wrong, so the rating settles
+  missed: Record<string, number>; // ideas gone wrong, counted for all time
 };
+
+// Where a new player starts before any puzzle has been solved.
+export const START_RATING = 1200;
 
 const KEY = "gambito-progress";
 const OLD_KEY = "opensage-progress";
@@ -31,6 +41,9 @@ export const EMPTY: Progress = {
   games: {},
   accuracy: [],
   mistakes: [],
+  rating: START_RATING,
+  solves: 0,
+  missed: {},
 };
 
 export function loadProgress(): Progress {
@@ -45,6 +58,14 @@ export function loadProgress(): Progress {
       for (const id of saved.lines) lines[id] = { streak: 0, due: Date.now() };
       saved.lines = lines;
     }
+    // Mistakes used to be kept without a schedule, and were dropped the first
+    // time they were answered. Old ones come back straight away instead.
+    saved.mistakes = saved.mistakes.map((old: Blunder) => ({
+      ...old,
+      motif: old.motif ?? "",
+      streak: old.streak ?? 0,
+      due: old.due ?? Date.now(),
+    }));
     return saved;
   } catch {
     return EMPTY;

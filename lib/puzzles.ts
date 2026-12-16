@@ -4,7 +4,7 @@ import sacrificeData from "@/data/sacrifices.json";
 // A puzzle from the Lichess database: the first move of `moves` is the
 // opponent's blunder, played for you, and the rest is the answer.
 export type Puzzle = { fen: string; moves: string; rating: number };
-export type Band = "easy" | "medium" | "hard";
+export type Band = "level" | "easy" | "medium" | "hard";
 
 const puzzles = { ...patternData, ...sacrificeData } as Record<
   string,
@@ -142,6 +142,7 @@ export function sacrificeNote(id: string) {
 }
 
 const BANDS: Record<Band, [number, number]> = {
+  level: [0, 9999],
   easy: [0, 1200],
   medium: [1201, 1800],
   hard: [1801, 9999],
@@ -163,6 +164,21 @@ export function pickPuzzle(id: string, band: Band, seen: string[]) {
   const fresh = list.filter((puzzle) => !seen.includes(puzzle.fen));
   const from = fresh.length > 0 ? fresh : list;
   return from[Math.floor(Math.random() * from.length)] ?? null;
+}
+
+// A puzzle close to the player's rating, widening the window until one turns
+// up. Keeping it near the rating is what makes practice follow the player.
+export function pickRated(id: string, rating: number, seen: string[]) {
+  const list = puzzlesFor(id, "level");
+  for (let span = 150; span <= 1200; span += 150) {
+    const near = list.filter(
+      (puzzle) => Math.abs(puzzle.rating - rating) <= span,
+    );
+    const fresh = near.filter((puzzle) => !seen.includes(puzzle.fen));
+    const from = fresh.length > 0 ? fresh : near;
+    if (from.length > 0) return from[Math.floor(Math.random() * from.length)];
+  }
+  return pickPuzzle(id, "level", seen);
 }
 
 // Every motif with a puzzle in that band, for the picker.

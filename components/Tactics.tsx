@@ -5,21 +5,19 @@ import { Chess } from "chess.js";
 import type { Move, Square } from "chess.js";
 import Board from "./Board";
 import BoardFrame from "./BoardFrame";
-import CoachCard from "./CoachCard";
-import HintButton from "./HintButton";
-import IconButton from "./IconButton";
-import MoveList from "./MoveList";
-import PanelButton from "./PanelButton";
 import StartButton from "./StartButton";
-import TacticsSetup, { type Kind } from "./TacticsSetup";
+import TacticsSetup from "./TacticsSetup";
+import TacticsPanel from "./TacticsPanel";
+import Commit from "./Commit";
 import BoardSettings from "./BoardSettings";
 import type { Mode } from "./Segmented";
-import { BackIcon, ForwardIcon } from "./Icons";
 import {
   checkIn,
   isPromotion,
   moveNumber,
   playUciMove,
+  repliesTo,
+  sanOf,
   stepIndex,
   uciSquares,
 } from "@/lib/helpers";
@@ -27,17 +25,20 @@ import {
   drillById,
   kingRoom,
   mating,
-  pickStart,
+  pawnVerdict,
   verdictFor,
   type Verdict,
 } from "@/lib/drills";
 import {
   patternName,
-  pickPuzzle,
   sacrificeNote,
   type Band,
   type Puzzle,
 } from "@/lib/puzzles";
+import type { Threat } from "@/lib/threats";
+import { pickRound, type Kind } from "@/lib/rounds";
+import { nextRating } from "@/lib/rating";
+import { PUZZLE_SECONDS } from "@/lib/clock";
 import { classify } from "@/lib/review";
 import type { Mark, Quality } from "@/lib/review";
 import { evaluate, getBestMove } from "@/lib/stockfish";
@@ -58,22 +59,44 @@ import {
   subscribeSettings,
 } from "@/lib/board-settings";
 
-type Props = { mode: Mode; progress: Progress; onMode: (mode: Mode) => void };
+type Props = {
+  mode: Mode;
+  progress: Progress;
+  startPattern: string;
+  onMode: (mode: Mode) => void;
+};
 type Spot = { from: string; to: string };
 
 const REPLY_DELAY = 600;
 
-export default function Tactics({ mode, progress, onMode }: Props) {
+export default function Tactics({
+  mode,
+  progress,
+  startPattern,
+  onMode,
+}: Props) {
   const [game] = useState(() => new Chess());
   const [fen, setFen] = useState(game.fen());
   const [kind, setKind] = useState<Kind>("patterns");
-  const [band, setBand] = useState<Band>("hard");
+  const [band, setBand] = useState<Band>("level");
   // The motif being solved: a pattern or a sacrifice, never both at once.
-  const [pattern, setPattern] = useState("");
+  const [pattern, setPattern] = useState(startPattern);
   const [drill, setDrill] = useState("");
   const [started, setStarted] = useState(false);
   const [orientation, setOrientation] = useState<"white" | "black">("white");
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
+  // The blow the opponent is about to land, when that is what is being asked.
+  const [threat, setThreat] = useState<Threat | null>(null);
+  // Work it out first: the move you say you will play and their answer to it.
+  const [calculate, setCalculate] = useState(true);
+  const [candidate, setCandidate] = useState("");
+  const [reply, setReply] = useState("");
+  const [committed, setCommitted] = useState(false);
+  // One clock per puzzle, for deciding under the pressure a game has.
+  const [timed, setTimed] = useState(false);
+  const [seconds, setSeconds] = useState(PUZZLE_SECONDS);
+  // How the rating moved on the puzzle just finished.
+  const [gained, setGained] = useState(0);
   // How much of the puzzle's solution has been played, the opponent's opening
   // blunder included, so an odd number means it is your turn.
   const [step, setStep] = useState(0);
@@ -111,12 +134,25 @@ export default function Tactics({ mode, progress, onMode }: Props) {
   // The king's room before your move, and the men you started the drill with.
   const room = useRef(0);
   const force = useRef(0);
+  // When the clock on this puzzle runs out, as a moment in time.
+  const deadline = useRef(0);
 
-  const solution = puzzle ? puzzle.moves.split(" ") : [];
+  // A threat round asks for one move, so it starts on the answer.
+  const solution = threat
+    ? ["", threat.uci]
+    : puzzle
+      ? puzzle.moves.split(" ")
+      : [];
   const solving = kind !== "technique";
+  const spotting = kind === "threats";
+  const rated = puzzle?.rating ?? threat?.rating ?? 0;
   const yourTurn = solving ? step % 2 === 1 : game.turn() === "w";
-  const ready = solving ? Boolean(pattern) : Boolean(drill);
+  const ready = spotting ? true : solving ? Boolean(pattern) : Boolean(drill);
   const live = started && !over;
+  // Nothing may be touched until the line has been worked out, and a threat
+  // is a single guess, so there is nothing to calculate ahead there.
+  const asking =
+    calculate && solving && !spotting && live && yourTurn && !committed;
 
   // The board shows an earlier move while you look back, the live one otherwise.
   const moves = game.history({ verbose: true });
@@ -137,6 +173,11 @@ export default function Tactics({ mode, progress, onMode }: Props) {
       setFen(game.fen());
       setViewIndex(null);
       setStep(step + 1);
+      setCommitted(false);
+      setCandidate("");
+      setReply("");
+      setSeconds(PUZZLE_SECONDS);
+      deadline.current = 0;
     }, REPLY_DELAY);
     return () => clearTimeout(timer);
   }, [live, solving, step, puzzle, game]);
@@ -159,6 +200,26 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     };
   }, [live, yourTurn, fen]);
 
+  // The clock on one puzzle. The deadline is held in a ref so the countdown
+  // keeps its place, and running out counts the same as getting it wrong.
+  useEffect(() => {
+    if (!timed || !solving || !live || !yourTurn) return;
+    if (deadline.current === 0) {
+      deadline.current = Date.now() + PUZZLE_SECONDS * 1000;
+    }
+    const timer = setInterval(() => {
+      const rest = Math.ceil((deadline.current - Date.now()) / 1000);
+      setSeconds(Math.max(0, rest));
+      if (rest > 0) return;
+      setNote({ text: "Time. The clock decided that one.", tone: "bad" });
+      finish(false);
+    }, 500);
+    return () => clearInterval(timer);
+    // finish is rebuilt every render; the values it reads cannot change while
+    // one puzzle is waiting for an answer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timed, solving, live, yourTurn]);
+
   function begin() {
     setNote(null);
     setHint(null);
@@ -168,48 +229,63 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     setPromotion(null);
     setOver("");
     setClean(true);
+    setCommitted(false);
+    setCandidate("");
+    setReply("");
+    setSeconds(PUZZLE_SECONDS);
+    setGained(0);
+    deadline.current = 0;
     before.current = null;
 
-    if (solving) {
-      const next = pickPuzzle(pattern, band, seen.current);
-      if (!next) return;
-      seen.current = [...seen.current, next.fen].slice(-30);
-      game.load(next.fen);
-      setStartFen(next.fen);
-      setPuzzle(next);
-      setStep(0);
-      setTarget(null);
-      setOrientation(game.turn() === "w" ? "black" : "white");
-    } else {
-      const start = pickStart(drill, seen.current);
-      const budget = drillById(drill)?.budget ?? 0;
-      if (!start) return;
-      seen.current = [...seen.current, start.fen].slice(-30);
-      game.load(start.fen);
-      setStartFen(start.fen);
-      force.current = mating(start.fen);
-      setPuzzle(null);
-      setStep(0);
-      setLeft(budget);
-      setTarget(start.mate);
-      setOrientation("white");
-    }
+    const round = pickRound(
+      kind,
+      pattern,
+      drill,
+      band,
+      progress.rating,
+      seen.current,
+    );
+    if (!round) return;
+
+    seen.current = [...seen.current, round.fen].slice(-30);
+    game.load(round.fen);
+    force.current = mating(round.fen);
+    setStartFen(round.fen);
+    setPuzzle(round.puzzle);
+    setThreat(round.threat);
+    setStep(round.step);
+    setLeft(round.budget);
+    setTarget(round.mate);
+    setOrientation(round.orientation);
     setFen(game.fen());
     setStarted(true);
   }
 
   function finish(won: boolean) {
     setOver(won ? "won" : "lost");
-    if (!won) return;
-    const id = solving ? pattern : drill;
+    // Threats are practised as a whole rather than motif by motif, since the
+    // motif is never shown.
+    const id = spotting ? "threats" : solving ? pattern : drill;
     const field = solving ? "patterns" : "drills";
-    update((current) => ({
-      ...current,
-      [field]: {
-        ...current[field],
-        [id]: afterLesson(current[field][id], clean),
-      },
-    }));
+
+    update((current) => {
+      const earned = won && clean;
+      const moved = rated
+        ? nextRating(current.rating, rated, current.solves, earned)
+        : current.rating;
+      setGained(moved - current.rating);
+      return {
+        ...current,
+        rating: moved,
+        solves: rated ? current.solves + 1 : current.solves,
+        ...(won && {
+          [field]: {
+            ...current[field],
+            [id]: afterLesson(current[field][id], clean),
+          },
+        }),
+      };
+    });
   }
 
   // The same position again, which is how both puzzles and technique sink in.
@@ -220,13 +296,30 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     setQualities([]);
     setViewIndex(null);
     setHint(null);
-    setStep(0);
+    setStep(spotting ? 1 : 0);
     setLeft(drillById(drill)?.budget ?? 0);
     setNote(null);
     setOver("");
     setClean(true);
+    setCommitted(false);
+    setCandidate("");
+    setReply("");
+    setSeconds(PUZZLE_SECONDS);
+    deadline.current = 0;
     before.current = null;
     setFen(game.fen());
+  }
+
+  // Choosing the move plays it: the line was given, so there is no taking it
+  // back on second thoughts.
+  function submitCommit() {
+    const move = game
+      .moves({ verbose: true })
+      .find((option) => option.san === candidate);
+    if (!move) return;
+    setCommitted(true);
+    // Straight past the gate: this is the move the gate was waiting for.
+    tryMove(move.from, move.to, move.promotion ?? "q", true);
   }
 
   function refuse(text: string) {
@@ -243,11 +336,27 @@ export default function Tactics({ mode, progress, onMode }: Props) {
       setFen(game.fen());
       setMarks([]);
       setQualities((list) => list.slice(0, game.history().length));
+      // The line was wrong, so it has to be worked out again rather than
+      // guessed at on the board.
+      setCommitted(false);
+      setCandidate("");
+      setReply("");
       refuse("Not that one. Look again.");
       return;
     }
     setNote({ text: "That is it.", tone: "good" });
     const next = step + 1;
+    // The move was right; now see whether the answer to it was read as well.
+    if (reply) {
+      const coming = sanOf(game.fen(), solution[next]);
+      if (coming && coming !== reply) {
+        setClean(false);
+        setNote({
+          text: `Right move. Their answer is ${coming} though, not ${reply}.`,
+          tone: "note",
+        });
+      }
+    }
     setStep(next);
     if (mated || next >= solution.length) finish(true);
   }
@@ -278,12 +387,14 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     setThinking(true);
     const after = await evaluate(game.fen());
     setNote(
-      verdictFor(
-        before.current,
-        after.score,
-        room.current,
-        kingRoom(game.fen()),
-      ),
+      drillById(drill)?.kind === "pawn"
+        ? pawnVerdict(before.current, after.score)
+        : verdictFor(
+            before.current,
+            after.score,
+            room.current,
+            kingRoom(game.fen()),
+          ),
     );
 
     const reply = await getBestMove(game.fen(), "hard");
@@ -321,8 +432,9 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     });
   }
 
-  function tryMove(from: string, to: string, piece: string) {
+  function tryMove(from: string, to: string, piece: string, given = false) {
     if (!live || !yourTurn || thinking || browsing) return false;
+    if (asking && !given) return false;
     let move;
     try {
       move = game.move({ from, to, promotion: piece });
@@ -361,7 +473,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
 
   // Where the piece on a square can go, for moving by clicks.
   function movesFrom(square: string) {
-    if (!live || !yourTurn || promotion) return [];
+    if (!live || !yourTurn || promotion || asking) return [];
     return game
       .moves({ square: square as Square, verbose: true })
       .map((move) => ({ to: move.to, capture: Boolean(move.captured) }));
@@ -402,9 +514,19 @@ export default function Tactics({ mode, progress, onMode }: Props) {
 
   function status() {
     if (browsing) return `Looking back at move ${moveNumber(shown - 1)}.`;
-    if (over === "won") return solving ? "Solved." : "Drill complete.";
-    if (over === "lost") return "Not this time.";
+    if (over === "won") {
+      if (spotting) return "You saw it coming.";
+      return solving ? "Solved." : "Drill complete.";
+    }
+    if (over === "lost") {
+      return spotting && threat ? `It was ${threat.san}.` : "Not this time.";
+    }
     if (!yourTurn) return "…";
+    if (spotting) {
+      const them = orientation === "white" ? "Black" : "White";
+      return `${them} is about to strike. Play the move you see coming.`;
+    }
+    if (asking) return "Work the line out, then give it.";
     if (solving) {
       const side = orientation === "white" ? "White" : "Black";
       return `${side} to move. Find the best move.`;
@@ -419,6 +541,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
   function changeKind(next: Kind) {
     setKind(next);
     setPattern("");
+    setThreat(null);
   }
 
   const setup = (
@@ -432,8 +555,12 @@ export default function Tactics({ mode, progress, onMode }: Props) {
       onMode={onMode}
       onKind={changeKind}
       onBand={setBand}
+      calculate={calculate}
+      timed={timed}
       onPattern={setPattern}
       onDrill={setDrill}
+      onCalculate={setCalculate}
+      onTimed={setTimed}
     />
   );
 
@@ -452,7 +579,9 @@ export default function Tactics({ mode, progress, onMode }: Props) {
               checkSquare={checkIn(viewFen)}
               marks={look.qualityIcons && !browsing ? marks : []}
               shake={shake}
-              interactive={Boolean(live && yourTurn && !thinking && !browsing)}
+              interactive={Boolean(
+                live && yourTurn && !thinking && !browsing && !asking,
+              )}
               promotion={promotion}
               movesFrom={movesFrom}
               onDrop={handleDrop}
@@ -464,68 +593,59 @@ export default function Tactics({ mode, progress, onMode }: Props) {
 
         <aside className="bg-panel/80 panel-edge animate-rise flex w-full flex-col rounded-[20px] p-5 ring-1 ring-white/10 ring-inset backdrop-blur-xl lg:min-h-0">
           {started ? (
-            <div className="flex min-h-0 flex-1 flex-col gap-5">
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <span className="rounded-full bg-white/5 px-3 py-1.5 text-xs font-medium ring-1 ring-white/10 ring-inset">
-                  {solving ? patternName(pattern) : drillById(drill)?.name}
-                </span>
-                {solving && puzzle && (
-                  <span className="text-text-secondary rounded-full bg-white/5 px-3 py-1.5 text-xs tabular-nums">
-                    {puzzle.rating}
-                  </span>
-                )}
-              </div>
-
-              <p className="text-center text-sm font-medium">{status()}</p>
-              {kind === "sacrifice" && (
-                <p className="text-text-secondary text-center text-xs">
-                  {sacrificeNote(pattern)}
-                </p>
-              )}
-              <CoachCard you={note} coach="" />
-
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-center gap-2">
-                  <IconButton
-                    label="Previous move"
-                    onClick={() => jump(-1)}
-                    disabled={shown === 0}
-                  >
-                    <BackIcon />
-                  </IconButton>
-                  <IconButton
-                    label="Next move"
-                    onClick={() => jump(1)}
-                    disabled={!browsing}
-                  >
-                    <ForwardIcon />
-                  </IconButton>
-                </div>
-                {live && (
-                  <HintButton thinking={thinking} onClick={showHint} />
-                )}
-              </div>
-
-              <MoveList
-                history={game.history()}
-                current={shown - 1}
-                qualities={look.qualityIcons ? qualities : []}
-                onSelect={showPly}
-              />
-
-              <div className="flex flex-col gap-2">
-                {over && (
-                  <StartButton
-                    label={solving ? "Next puzzle" : "Another position"}
-                    onClick={begin}
+            <TacticsPanel
+              title={
+                spotting
+                  ? "Their threat"
+                  : solving
+                    ? patternName(pattern)
+                    : (drillById(drill)?.name ?? "")
+              }
+              rating={rated}
+              seconds={timed && solving && live ? seconds : null}
+              gained={gained}
+              over={Boolean(over)}
+              status={status()}
+              note={note}
+              aside={kind === "sacrifice" ? sacrificeNote(pattern) : ""}
+              commit={
+                asking && (
+                  <Commit
+                    moves={game.moves()}
+                    candidate={candidate}
+                    replies={candidate ? repliesTo(game.fen(), candidate) : []}
+                    reply={reply}
+                    onCandidate={(san) => {
+                      setCandidate(san);
+                      setReply("");
+                    }}
+                    onReply={setReply}
+                    onSubmit={submitCommit}
                   />
-                )}
-                <div className="flex gap-2">
-                  <PanelButton label="Retry" onClick={retry} />
-                  <PanelButton label="Reset" onClick={leave} />
-                </div>
-              </div>
-            </div>
+                )
+              }
+              history={game.history()}
+              current={shown - 1}
+              qualities={look.qualityIcons ? qualities : []}
+              live={Boolean(live)}
+              thinking={thinking}
+              canBack={shown > 0}
+              canForward={browsing}
+              nextLabel={
+                spotting
+                  ? "Another one"
+                  : solving
+                    ? "Next puzzle"
+                    : "Another position"
+              }
+              onBack={() => jump(-1)}
+              onForward={() => jump(1)}
+              onHint={showHint}
+              onSelect={showPly}
+              onNext={begin}
+              onRetry={retry}
+              onLeave={leave}
+            />
           ) : (
             <div className="flex min-h-0 flex-1 flex-col gap-5">
               <div className="scroll-soft flex min-h-0 flex-1 flex-col gap-5 lg:overflow-y-auto">
@@ -533,7 +653,13 @@ export default function Tactics({ mode, progress, onMode }: Props) {
               </div>
               <div className="flex shrink-0 flex-col gap-2">
                 <StartButton
-                  label={solving ? "Start solving" : "Start drill"}
+                  label={
+                    spotting
+                      ? "Start"
+                      : solving
+                        ? "Start solving"
+                        : "Start drill"
+                  }
                   disabled={!ready}
                   onClick={begin}
                 />

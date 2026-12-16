@@ -22,6 +22,7 @@ import Toggle from "./Toggle";
 import { ANY } from "@/lib/learn";
 import { trapsFor } from "@/lib/traps";
 import type { Difficulty } from "@/lib/stockfish";
+import { TIME_CONTROLS } from "@/lib/clock";
 
 type Props = {
   mode: BoardMode;
@@ -35,6 +36,7 @@ type Props = {
   hintTrapId: string;
   doneLines: string[];
   recall: boolean;
+  control: string;
   onMode: (mode: Mode) => void;
   onPlayerColor: (color: "white" | "black") => void;
   onDifficulty: (difficulty: Difficulty) => void;
@@ -45,6 +47,7 @@ type Props = {
   onCoachTrapId: (id: string) => void;
   onHintTrapId: (id: string) => void;
   onRecall: (on: boolean) => void;
+  onControl: (id: string) => void;
 };
 
 function trapItems(side: Side, family: string): PickerItem[] {
@@ -170,6 +173,18 @@ export default function Settings(props: Props) {
               { value: "hard", label: "Hard" },
             ]}
             onChange={(value) => props.onDifficulty(value as Difficulty)}
+          />
+        )}
+        {/* A clock belongs in the mode that is meant to be a real test. */}
+        {mode === "beat" && (
+          <Segmented
+            label="Clock"
+            value={props.control}
+            options={TIME_CONTROLS.map((entry) => ({
+              value: entry.id,
+              label: entry.label,
+            }))}
+            onChange={props.onControl}
           />
         )}
       </div>

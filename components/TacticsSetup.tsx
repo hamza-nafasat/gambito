@@ -11,8 +11,8 @@ import {
   type Band,
 } from "@/lib/puzzles";
 import type { Progress } from "@/lib/progress";
-
-export type Kind = "patterns" | "technique" | "sacrifice";
+import Toggle from "./Toggle";
+import type { Kind } from "@/lib/rounds";
 
 type Props = {
   mode: Mode;
@@ -24,8 +24,12 @@ type Props = {
   onMode: (mode: Mode) => void;
   onKind: (kind: Kind) => void;
   onBand: (band: Band) => void;
+  calculate: boolean;
+  timed: boolean;
   onPattern: (id: string) => void;
   onDrill: (id: string) => void;
+  onCalculate: (on: boolean) => void;
+  onTimed: (on: boolean) => void;
 };
 
 export default function TacticsSetup(props: Props) {
@@ -65,18 +69,32 @@ export default function TacticsSetup(props: Props) {
         value={kind}
         options={[
           { value: "patterns", label: "Patterns" },
-          { value: "technique", label: "Technique" },
           { value: "sacrifice", label: "Sacrifices" },
+          { value: "threats", label: "Threats" },
+          { value: "technique", label: "Technique" },
         ]}
         onChange={(value) => props.onKind(value as Kind)}
       />
 
-      {kind !== "technique" ? (
+      {kind === "threats" ? (
+        <>
+          <p className="text-text-secondary text-sm">
+            Their move, not yours. The board shows the position from your side
+            and they are about to strike. Play the move you think is coming.
+          </p>
+          <Toggle
+            label="Clock each one"
+            on={props.timed}
+            onChange={props.onTimed}
+          />
+        </>
+      ) : kind !== "technique" ? (
         <>
           <Segmented
             label="Difficulty"
             value={band}
             options={[
+              { value: "level", label: "My level" },
               { value: "easy", label: "Easy" },
               { value: "medium", label: "Medium" },
               { value: "hard", label: "Hard" },
@@ -98,6 +116,16 @@ export default function TacticsSetup(props: Props) {
                 "Positions where the winning move gives material away. Find what the sacrifice buys."
               : "Real positions from games. The opponent goes wrong, then you find the move that punishes it."}
           </p>
+          <Toggle
+            label="Work it out before moving"
+            on={props.calculate}
+            onChange={props.onCalculate}
+          />
+          <Toggle
+            label="Clock each one"
+            on={props.timed}
+            onChange={props.onTimed}
+          />
         </>
       ) : (
         <>

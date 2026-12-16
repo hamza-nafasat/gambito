@@ -6,7 +6,14 @@ import type { Score } from "./stockfish";
 // A verified won position to convert. White is always the winning side, so
 // every drill is played from White's point of view.
 export type Start = { fen: string; mate: number | null };
-export type Drill = { name: string; budget: number; starts: Start[] };
+// Mating drills are judged by the box around the king; pawn endings by
+// whether the win is still there at all.
+export type Drill = {
+  name: string;
+  kind: "mate" | "pawn";
+  budget: number;
+  starts: Start[];
+};
 
 const drills = data as Record<string, Drill>;
 
@@ -78,6 +85,22 @@ export function mating(fen: string) {
 }
 
 export type Verdict = { text: string; tone: "good" | "bad" | "note" };
+
+// A pawn ending is won or it is drawn, and that is the only thing the moves
+// can change. Shrinking a box means nothing here.
+export function pawnVerdict(before: Score | null, after: Score): Verdict {
+  const winning = after.mate !== null || after.cp >= 200;
+  if (!winning) {
+    return { text: "That lets the win go. It is only a draw now.", tone: "bad" };
+  }
+  const closer =
+    before?.mate != null &&
+    after.mate != null &&
+    after.mate > 0 &&
+    after.mate < before.mate;
+  if (closer) return { text: "Good. That is a move nearer.", tone: "good" };
+  return { text: "Still won. Keep making ground.", tone: "note" };
+}
 
 // What a move did. The engine only sees mate once it is close, so the honest
 // measure most of the time is how much room the king has left.

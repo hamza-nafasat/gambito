@@ -91,3 +91,21 @@ export function squareAt(square: string, orientation: "white" | "black") {
     ? { col: file, row: 7 - rank }
     : { col: 7 - file, row: rank };
 }
+
+// A move written the way it reads on the board, for a line given in UCI.
+export function sanOf(fen: string, uci: string) {
+  if (!uci) return "";
+  const position = new Chess(fen);
+  return playUciMove(position, uci)?.san ?? "";
+}
+
+// What the opponent can answer with, once a move has been chosen.
+export function repliesTo(fen: string, san: string) {
+  const position = new Chess(fen);
+  try {
+    position.move(san);
+  } catch {
+    return [];
+  }
+  return position.moves();
+}
