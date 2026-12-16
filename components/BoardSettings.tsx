@@ -5,7 +5,6 @@ import Toggle from "./Toggle";
 import {
   BOARDS,
   COORDINATES,
-  GRAIN,
   PIECE_STYLES,
   setSetting,
   type Settings,
@@ -71,7 +70,7 @@ function Row({
 
 // A strip of the chosen board, so a theme can be judged before picking it.
 function Preview({ board }: { board: Settings["board"] }) {
-  const { light, dark, grain } = BOARDS[board];
+  const { light, dark } = BOARDS[board];
   return (
     <div className="mb-5 flex justify-center">
       <div className="grid w-44 grid-cols-8 overflow-hidden rounded-lg ring-1 ring-white/10 ring-inset">
@@ -82,10 +81,7 @@ function Preview({ board }: { board: Settings["board"] }) {
             <div
               key={index}
               className="aspect-square transition-colors duration-200"
-              style={{
-                backgroundColor: even ? light : dark,
-                backgroundImage: grain ? GRAIN : undefined,
-              }}
+              style={{ backgroundColor: even ? light : dark }}
             />
           );
         })}
@@ -141,7 +137,8 @@ export default function BoardSettings(props: Props) {
           label="Piece animations"
           value={settings.animation}
           options={[
-            { value: "dynamic", label: "Dynamic" },
+            { value: "slow", label: "Slow" },
+            { value: "medium", label: "Medium" },
             { value: "quick", label: "Quick" },
             { value: "none", label: "None" },
           ]}

@@ -126,12 +126,19 @@ export const SACRIFICES: Sacrifice[] = [
 ];
 
 export function patternName(id: string) {
+  if (id === ANY_SACRIFICE) return "Random sacrifice";
   const pattern = PATTERNS.find((entry) => entry.id === id);
   if (pattern) return pattern.name;
   return SACRIFICES.find((entry) => entry.id === id)?.name ?? id;
 }
 
+// Any sacrifice at all, for when you would rather not know which is coming.
+export const ANY_SACRIFICE = "anySac";
+
 export function sacrificeNote(id: string) {
+  if (id === ANY_SACRIFICE) {
+    return "Every kind of sacrifice, drawn at random. You are not told what the idea is.";
+  }
   return SACRIFICES.find((entry) => entry.id === id)?.note ?? "";
 }
 
@@ -143,9 +150,11 @@ const BANDS: Record<Band, [number, number]> = {
 
 export function puzzlesFor(id: string, band: Band) {
   const [low, high] = BANDS[band];
-  return (puzzles[id] ?? []).filter(
-    (puzzle) => puzzle.rating >= low && puzzle.rating <= high,
-  );
+  const list =
+    id === ANY_SACRIFICE
+      ? SACRIFICES.flatMap((entry) => puzzles[entry.id] ?? [])
+      : (puzzles[id] ?? []);
+  return list.filter((puzzle) => puzzle.rating >= low && puzzle.rating <= high);
 }
 
 // A puzzle of that motif, keeping away from the ones already seen until the
@@ -163,5 +172,12 @@ export function patternsIn(band: Band) {
 }
 
 export function sacrificesIn(band: Band) {
-  return SACRIFICES.filter((entry) => puzzlesFor(entry.id, band).length > 0);
+  const picked = SACRIFICES.filter(
+    (entry) => puzzlesFor(entry.id, band).length > 0,
+  );
+  if (picked.length === 0) return picked;
+  return [
+    { id: ANY_SACRIFICE, name: "Random", note: sacrificeNote(ANY_SACRIFICE) },
+    ...picked,
+  ];
 }

@@ -5,7 +5,7 @@ export type Settings = {
   board: "wood" | "green" | "blue" | "grey" | "walnut";
   coordinates: "squares" | "inside" | "outside";
   notation: "letters" | "figurine";
-  animation: "none" | "quick" | "dynamic";
+  animation: "none" | "quick" | "medium" | "slow";
   lastMove: boolean;
   legalMoves: boolean;
   evalBar: boolean;
@@ -17,35 +17,28 @@ export const DEFAULTS: Settings = {
   board: "wood",
   coordinates: "squares",
   notation: "figurine",
-  animation: "dynamic",
+  animation: "medium",
   lastMove: true,
   legalMoves: true,
   evalBar: true,
   qualityIcons: true,
 };
 
-// Light and dark squares, named the way a player would name them. The wooden
-// ones carry a grain; the painted ones are flat.
+// Light and dark squares, named the way a player would name them. Flat
+// colours only, so every board stays clean and easy to read.
 export type Board = {
   name: string;
   light: string;
   dark: string;
-  grain?: boolean;
 };
 
 export const BOARDS: Record<Settings["board"], Board> = {
-  wood: { name: "Wood", light: "#d9b586", dark: "#9a6b43", grain: true },
-  walnut: { name: "Walnut", light: "#d8b48c", dark: "#5c4033", grain: true },
+  wood: { name: "Wood", light: "#e8cfa9", dark: "#b58863" },
+  walnut: { name: "Walnut", light: "#dcc0a0", dark: "#7a5230" },
   green: { name: "Green", light: "#eeeed2", dark: "#769656" },
   blue: { name: "Blue", light: "#dee3e6", dark: "#8ca2ad" },
   grey: { name: "Grey", light: "#dcdcdc", dark: "#8f8f8f" },
 };
-
-// Grain drawn with gradients: two spacings so the lines never line up.
-export const GRAIN =
-  "repeating-linear-gradient(90deg, rgba(0,0,0,0.045) 0 1px, transparent 1px 9px)," +
-  "repeating-linear-gradient(90deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 14px)," +
-  "repeating-linear-gradient(90deg, rgba(0,0,0,0.03) 0 2px, transparent 2px 23px)";
 
 export const COORDINATES: [Settings["coordinates"], string][] = [
   ["squares", "Every square"],
@@ -62,8 +55,9 @@ export const PIECE_STYLES: [Settings["pieces"], string][] = [
 
 export const SPEEDS: Record<Settings["animation"], number> = {
   none: 0,
-  quick: 110,
-  dynamic: 190,
+  quick: 130,
+  medium: 220,
+  slow: 340,
 };
 
 const KEY = "gambito-board";
@@ -76,10 +70,13 @@ function read(): Settings {
     const raw = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
     if (!raw) return DEFAULTS;
     const saved: Settings = { ...DEFAULTS, ...JSON.parse(raw) };
-    // A store written before the coordinate choices changed can hold a name
-    // that no longer exists.
-    const known = COORDINATES.some(([value]) => value === saved.coordinates);
-    return known ? saved : { ...saved, coordinates: DEFAULTS.coordinates };
+    // A store written before these choices were renamed can hold a name that
+    // no longer exists, which would leave the board with no setting at all.
+    if (!COORDINATES.some(([value]) => value === saved.coordinates)) {
+      saved.coordinates = DEFAULTS.coordinates;
+    }
+    if (!(saved.animation in SPEEDS)) saved.animation = DEFAULTS.animation;
+    return saved;
   } catch {
     return DEFAULTS;
   }

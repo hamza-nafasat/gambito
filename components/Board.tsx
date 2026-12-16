@@ -9,12 +9,10 @@ import {
 } from "react";
 import { Chessboard } from "react-chessboard";
 import QualityBadge from "./QualityBadge";
-import MoveFlash from "./MoveFlash";
 import Promotion from "./Promotion";
 import type { Mark } from "@/lib/review";
 import {
   BOARDS,
-  GRAIN,
   SPEEDS,
   serverSettings,
   settings as readSettings,
@@ -50,10 +48,7 @@ type Props = {
 
 const HINT = { boxShadow: "inset 0 0 0 4px var(--color-arrow)" };
 // A soft wash rather than a block of colour, so the piece stays readable.
-const LAST = {
-  backgroundColor: "var(--color-square-last)",
-  animation: "fade 160ms ease-out",
-};
+const LAST = { backgroundColor: "var(--color-square-last)" };
 const LAST_TO = {
   ...LAST,
   boxShadow:
@@ -115,7 +110,7 @@ export default function Board({
   );
   const speed = reduced ? 0 : SPEEDS[look.animation];
   const animate = speed > 0;
-  const { light, dark, grain } = BOARDS[look.board];
+  const { light, dark } = BOARDS[look.board];
   const frame = useRef<HTMLDivElement>(null);
   // The square tapped first, for moving by clicks instead of dragging. It is
   // stored with its position, so a pick never carries over to the next move.
@@ -158,6 +153,22 @@ export default function Board({
   if (lastMove && look.lastMove) {
     squareStyles[lastMove.from] = LAST;
     squareStyles[lastMove.to] = LAST_TO;
+  }
+  // A marked move takes the colour of its icon, so the square and the badge
+  // say the same thing.
+  if (look.lastMove) {
+    for (const mark of marks) {
+      const colour = `var(--color-${mark.quality})`;
+      const wash = {
+        backgroundColor: `color-mix(in srgb, ${colour} 45%, transparent)`,
+      };
+      squareStyles[mark.from] = { ...squareStyles[mark.from], ...wash };
+      squareStyles[mark.to] = {
+        ...squareStyles[mark.to],
+        ...wash,
+        boxShadow: `inset 0 0 0 3px color-mix(in srgb, ${colour} 70%, transparent)`,
+      };
+    }
   }
   if (checkSquare) squareStyles[checkSquare] = CHECK;
   if (picked) {
@@ -221,14 +232,8 @@ export default function Board({
           ),
           showAnimations: animate,
           animationDurationInMs: speed,
-          lightSquareStyle: {
-            backgroundColor: light,
-            backgroundImage: grain ? GRAIN : undefined,
-          },
-          darkSquareStyle: {
-            backgroundColor: dark,
-            backgroundImage: grain ? GRAIN : undefined,
-          },
+          lightSquareStyle: { backgroundColor: light },
+          darkSquareStyle: { backgroundColor: dark },
           darkSquareNotationStyle: { color: light },
           lightSquareNotationStyle: { color: dark },
           onSquareClick: ({ square }) => handleClick(square),
@@ -239,18 +244,6 @@ export default function Board({
             targetSquare ? onDrop(sourceSquare, targetSquare) : false,
         }}
       />
-
-      {/* Keyed by position so the tint replays on every new move. */}
-      {marks.flatMap((mark) =>
-        [mark.from, mark.to].map((square) => (
-          <MoveFlash
-            key={`${fen}-${square}`}
-            quality={mark.quality}
-            square={square}
-            orientation={orientation}
-          />
-        )),
-      )}
 
       {marks.map((mark) => (
         <QualityBadge

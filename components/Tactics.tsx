@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Chess } from "chess.js";
-import type { Square } from "chess.js";
+import type { Move, Square } from "chess.js";
 import Board from "./Board";
 import BoardFrame from "./BoardFrame";
 import CoachCard from "./CoachCard";
@@ -32,8 +32,10 @@ import {
   type Band,
   type Puzzle,
 } from "@/lib/puzzles";
+import { classify } from "@/lib/review";
+import type { Mark } from "@/lib/review";
 import { evaluate, getBestMove } from "@/lib/stockfish";
-import type { Score } from "@/lib/stockfish";
+import type { Analysis, Score } from "@/lib/stockfish";
 import { afterLesson } from "@/lib/schedule";
 import { update, type Progress } from "@/lib/progress";
 import {
@@ -77,6 +79,8 @@ export default function Tactics({ mode, progress, onMode }: Props) {
   const [hint, setHint] = useState<Spot | null>(null);
   const [promotion, setPromotion] = useState<Spot | null>(null);
   const [shake, setShake] = useState(0);
+  // The mark on the move you just played, as the other modes show it.
+  const [marks, setMarks] = useState<Mark[]>([]);
   const [lookOpen, setLookOpen] = useState(false);
   const sound = useSyncExternalStore(subscribeSound, soundOn, serverSound);
   const look = useSyncExternalStore(
@@ -91,6 +95,9 @@ export default function Tactics({ mode, progress, onMode }: Props) {
   const seen = useRef<string[]>([]);
   // The engine's view before your move, to judge what the move did.
   const before = useRef<Score | null>(null);
+  // The engine's read on the position you are looking at, kept so the move
+  // you play out of it can be marked.
+  const facing = useRef<Analysis | null>(null);
   // The king's room before your move, and the men you started the drill with.
   const room = useRef(0);
   const force = useRef(0);
@@ -116,24 +123,28 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     return () => clearTimeout(timer);
   }, [live, solving, step, puzzle, game]);
 
-  // The engine's read of the position you are about to move in, kept for the
-  // verdict on the move you make.
+  // The engine's read of the position you are about to move in: the verdict
+  // on a drill move comes from it, and so does the mark on any move.
   useEffect(() => {
-    if (!live || solving || !yourTurn) return;
+    if (!live || !yourTurn) return;
     let current = true;
     before.current = null;
+    facing.current = null;
     room.current = kingRoom(fen);
     evaluate(fen).then((analysis) => {
-      if (current) before.current = analysis.score;
+      if (!current) return;
+      before.current = analysis.score;
+      facing.current = analysis;
     });
     return () => {
       current = false;
     };
-  }, [live, solving, yourTurn, fen]);
+  }, [live, yourTurn, fen]);
 
   function begin() {
     setNote(null);
     setHint(null);
+    setMarks([]);
     setPromotion(null);
     setOver("");
     setClean(true);
@@ -182,6 +193,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
 
   // The same drill position again, which is how technique sinks in.
   function retry() {
+    setMarks([]);
     if (!startFen) return;
     game.load(startFen);
     setLeft(drillById(drill)?.budget ?? 0);
@@ -204,6 +216,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     if (uci !== solution[step] && !mated) {
       game.undo();
       setFen(game.fen());
+      setMarks([]);
       refuse("Not the move here. Look again at what is loose.");
       return;
     }
@@ -267,6 +280,19 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     }
   }
 
+  async function mark(move: Move) {
+    const before = facing.current;
+    if (!before) return;
+    const after = await evaluate(game.fen());
+    setMarks([
+      {
+        from: move.from,
+        to: move.to,
+        quality: classify(move, before, after, false),
+      },
+    ]);
+  }
+
   function tryMove(from: string, to: string, piece: string) {
     if (!live || !yourTurn || thinking) return false;
     let move;
@@ -279,6 +305,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     play(soundFor(move));
     setFen(game.fen());
     setHint(null);
+    void mark(move);
     const mated = game.isCheckmate();
     if (solving)
       answerPuzzle(move.from + move.to + (move.promotion ?? ""), mated);
@@ -323,6 +350,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
     setOver("");
     setNote(null);
     setHint(null);
+    setMarks([]);
   }
 
   function status() {
@@ -374,7 +402,7 @@ export default function Tactics({ mode, progress, onMode }: Props) {
                 lastMove ? { from: lastMove.from, to: lastMove.to } : null
               }
               checkSquare={game.isCheck() ? kingSquare(game) : null}
-              marks={[]}
+              marks={look.qualityIcons ? marks : []}
               shake={shake}
               interactive={Boolean(live && yourTurn && !thinking)}
               promotion={promotion}

@@ -987,7 +987,7 @@ export default function Home() {
                 hint={hint}
                 lastMove={lastMove}
                 checkSquare={checkSquare}
-                marks={marks}
+                marks={look.qualityIcons ? marks : []}
                 shake={shake}
                 interactive={started && !reviewing}
                 promotion={promotion}
