@@ -200,22 +200,12 @@ export default function Board({
               ]
             : [],
           showNotation: look.coordinates === "edges",
-          // The board draws its own square: the highlight under the piece,
-          // then the piece, then the square's name in the corner. A custom
-          // renderer replaces the library's own highlight layer, so it is
-          // painted here instead.
+          // A custom renderer replaces the layer the board paints highlights
+          // on, so that layer is rebuilt here, with the square's name on top.
           squareRenderer: ({ square, children }) => (
-            <>
-              {squareStyles[square] && (
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    zIndex: -1,
-                    ...squareStyles[square],
-                  }}
-                />
-              )}
+            <div
+              style={{ width: "100%", height: "100%", ...squareStyles[square] }}
+            >
               {children}
               {look.coordinates === "squares" && (
                 <span
@@ -225,7 +215,7 @@ export default function Board({
                   {square}
                 </span>
               )}
-            </>
+            </div>
           ),
           showAnimations: animate,
           animationDurationInMs: speed,
@@ -234,6 +224,9 @@ export default function Board({
           darkSquareNotationStyle: { color: light },
           lightSquareNotationStyle: { color: dark },
           onSquareClick: ({ square }) => handleClick(square),
+          // Dragging a piece shows its moves too, not just tapping it.
+          onPieceDrag: ({ square }) => setPick(square ? { square, fen } : null),
+          onPieceDragCancel: () => setPick(null),
           onPieceDrop: ({ sourceSquare, targetSquare }) =>
             targetSquare ? onDrop(sourceSquare, targetSquare) : false,
         }}
